@@ -50,9 +50,9 @@ const GRADES = [
 ];
 
 function testDateParts(iso: string | null): { main: string; sub: string } {
-  if (!iso) return { main: "No date found", sub: "Add it so Cue can space out prep" };
+  if (!iso) return { main: "No date found", sub: "Add it so Kokako can space out prep" };
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return { main: "No date found", sub: "Add it so Cue can space out prep" };
+  if (Number.isNaN(d.getTime())) return { main: "No date found", sub: "Add it so Kokako can space out prep" };
   return {
     main: new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(d),
     sub: new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(d),
@@ -131,7 +131,7 @@ export default function SuggestionsClient() {
     try {
       const next = await api<SuggestionsResponse>("/api/suggestions");
       setData(next);
-      window.dispatchEvent(new CustomEvent("cue:suggestions-changed", { detail: { count: next.suggestions.length } }));
+      window.dispatchEvent(new CustomEvent("kokako:suggestions-changed", { detail: { count: next.suggestions.length } }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't scan your school tools.");
     } finally {
@@ -182,7 +182,7 @@ export default function SuggestionsClient() {
             needsHandIn: task.needsHandIn,
             dueAt: due.toISOString(),
             source: "manual",
-            sourceLabel: `Cue · ${suggestion.subject} prep`,
+            sourceLabel: `Kokako · ${suggestion.subject} prep`,
             notes: `Prep for: ${suggestion.title}`,
           }),
         });
@@ -194,7 +194,7 @@ export default function SuggestionsClient() {
       } else {
         setAddedPlans((prev) => new Set(prev).add(suggestion.id));
         toast(`${added} prep task${added === 1 ? "" : "s"} added before the test.`, "success");
-        window.dispatchEvent(new CustomEvent("cue:tasks-changed"));
+        window.dispatchEvent(new CustomEvent("kokako:tasks-changed"));
       }
     } catch (err) {
       toast(err instanceof ApiError ? err.message : "Couldn't add prep tasks. Try again.", "error");
@@ -222,7 +222,7 @@ export default function SuggestionsClient() {
           <div className="state-icon state-icon--warn">
             <RefreshCw size={22} aria-hidden="true" />
           </div>
-          <h2>Cue couldn&apos;t scan your school tools.</h2>
+          <h2>Kokako couldn&apos;t scan your school tools.</h2>
           <p>{error}</p>
           <button type="button" className="btn btn--ink" onClick={() => void load(true)}>
             Try again
@@ -241,10 +241,10 @@ export default function SuggestionsClient() {
         <div>
           <p className="eyebrow">Suggestions</p>
           <h2 className="page-title">Tests, before they sneak up.</h2>
-          <p className="page-sub">Cue connects clues from your school tools, shows the evidence, and maps a study plan.</p>
+          <p className="page-sub">Kokako connects clues from your school tools, shows the evidence, and maps a study plan.</p>
         </div>
         <button type="button" className="btn btn--ink" onClick={() => setReportFor({ suggestion: null })}>
-          <Plus size={17} aria-hidden="true" /> Cue missed a test
+          <Plus size={17} aria-hidden="true" /> Kokako missed a test
         </button>
       </section>
 
@@ -279,12 +279,12 @@ export default function SuggestionsClient() {
           </div>
           <h2>Nothing jumping out yet.</h2>
           <p>
-            Cue didn&apos;t find a test cluster across your connected tools. If you have a test coming up that Cue missed,
+            Kokako didn&apos;t find a test cluster across your connected tools. If you have a test coming up that Kokako missed,
             tell it your grade, school, subject and topic — it will build a likely test shape and a prep plan.
           </p>
           <div className="state-actions">
             <button type="button" className="btn btn--ink" onClick={() => setReportFor({ suggestion: null })}>
-              <Plus size={16} aria-hidden="true" /> Tell Cue about a test
+              <Plus size={16} aria-hidden="true" /> Tell Kokako about a test
             </button>
             <Link href="/app/connectors" className="btn btn--ghost">
               Check connectors
@@ -311,7 +311,7 @@ export default function SuggestionsClient() {
                       </span>
                       <span className="tag tag--quiet">
                         {suggestion.basis === "connected"
-                          ? "Cue inferred this"
+                          ? "Kokako inferred this"
                           : suggestion.basis === "reported"
                             ? "Reported by you"
                             : "Your report + connected clues"}
@@ -347,7 +347,7 @@ export default function SuggestionsClient() {
                 <div className="suggestion-body">
                   <div className="evidence-panel">
                     <div className="panel-title">
-                      <h4>Why Cue thinks so</h4>
+                      <h4>Why Kokako thinks so</h4>
                       <span className="count-bubble">{suggestion.evidence.length}</span>
                     </div>
                     <ul className="evidence-list">
@@ -383,7 +383,7 @@ export default function SuggestionsClient() {
                         </li>
                       ))}
                     </ul>
-                    <p className="shape-note">Cue&apos;s best guess from the topic and grade — confirm the format with your teacher.</p>
+                    <p className="shape-note">Kokako&apos;s best guess from the topic and grade — confirm the format with your teacher.</p>
 
                     <h4 className="next-title">Your next 3 moves</h4>
                     <ol className="prep-list">
@@ -430,7 +430,7 @@ export default function SuggestionsClient() {
 
                 <div className="suggestion-foot">
                   <span>
-                    <ShieldCheck size={14} aria-hidden="true" /> Cue can be wrong. Confirm test details with your teacher.
+                    <ShieldCheck size={14} aria-hidden="true" /> Kokako can be wrong. Confirm test details with your teacher.
                   </span>
                   <div className="suggestion-foot-actions">
                     {hasReport && (
@@ -500,11 +500,11 @@ function TestReportModal({
     event.preventDefault();
     setError("");
     if (!school.trim()) {
-      setError("Add your school so Cue can tailor the test shape.");
+      setError("Add your school so Kokako can tailor the test shape.");
       return;
     }
     if (!topic.trim()) {
-      setError("Tell Cue what the test is on — for example, animals.");
+      setError("Tell Kokako what the test is on — for example, animals.");
       return;
     }
     setBusy(true);
@@ -537,11 +537,11 @@ function TestReportModal({
     <Modal
       open
       onClose={onClose}
-      title={editingReportId ? "Update this test" : "Tell Cue about a test"}
+      title={editingReportId ? "Update this test" : "Tell Kokako about a test"}
       size="md"
     >
       <p className="report-lede">
-        If Cue missed a test — or got the details wrong — tell it what you&apos;re taking, your grade and school. Cue adds
+        If Kokako missed a test — or got the details wrong — tell it what you&apos;re taking, your grade and school. Kokako adds
         it to Suggestions and builds a likely test shape plus a 3-step prep plan.
       </p>
       <form className="report-form" onSubmit={submit}>

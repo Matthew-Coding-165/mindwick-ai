@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   BookOpen,
   CalendarDays,
+  Feather,
   Home,
   Lightbulb,
   LogOut,
@@ -27,7 +28,8 @@ import { cx, modeLabel } from "@/lib/format";
 const NAV = [
   { href: "/app", label: "Today", icon: Home, title: "Today" },
   { href: "/app/suggestions", label: "Suggestions", icon: Lightbulb, title: "Suggestions" },
-  { href: "/app/ask", label: "Ask Cue", icon: Sparkles, title: "Ask Cue" },
+  { href: "/app/ask", label: "Ask Kokako", icon: Sparkles, title: "Ask Kokako" },
+  { href: "/app/humanizer", label: "Humanizer", icon: Feather, title: "AI Humanizer" },
   { href: "/app/planner", label: "Planner", icon: CalendarDays, title: "Planner" },
   { href: "/app/focus", label: "Focus", icon: Timer, title: "Focus" },
   { href: "/app/library", label: "Library", icon: BookOpen, title: "Library" },
@@ -35,9 +37,9 @@ const NAV = [
   { href: "/app/settings", label: "Settings", icon: Settings, title: "Settings" },
 ];
 
-const PRIMARY = NAV.slice(0, 6);
-const SECONDARY = NAV.slice(6);
-const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[5]];
+const PRIMARY = NAV.slice(0, 7);
+const SECONDARY = NAV.slice(7);
+const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[4]];
 
 function initialsOf(name: string): string {
   return name
@@ -63,8 +65,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
       setCaptureDefaults(detail);
       setCaptureOpen(true);
     };
-    window.addEventListener("cue:open-capture", onCapture);
-    return () => window.removeEventListener("cue:open-capture", onCapture);
+    window.addEventListener("kokako:open-capture", onCapture);
+    return () => window.removeEventListener("kokako:open-capture", onCapture);
   }, []);
 
   useEffect(() => {
@@ -105,12 +107,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
       else void loadCount();
     };
     const onChange = () => void loadCount();
-    window.addEventListener("cue:suggestions-changed", onCount);
-    window.addEventListener("cue:tasks-changed", onChange);
+    window.addEventListener("kokako:suggestions-changed", onCount);
+    window.addEventListener("kokako:tasks-changed", onChange);
     return () => {
       alive = false;
-      window.removeEventListener("cue:suggestions-changed", onCount);
-      window.removeEventListener("cue:tasks-changed", onChange);
+      window.removeEventListener("kokako:suggestions-changed", onCount);
+      window.removeEventListener("kokako:tasks-changed", onChange);
     };
   }, []);
 
@@ -136,7 +138,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      <aside className="sidebar" aria-label="Cue navigation">
+      <aside className="sidebar" aria-label="Kokako navigation">
         <div className="sidebar-brand">
           <Logo href="/app" light />
           <span className="side-motto">Never wonder what&apos;s next.</span>
@@ -192,7 +194,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {!isPlus ? (
             <div className="side-upgrade side-upgrade--compact">
               <div className="side-upgrade-copy">
-                <span className="eyebrow eyebrow--lime">Cue Plus</span>
+                <span className="eyebrow eyebrow--lime">Kokako Plus</span>
                 <p>Unlimited AI</p>
               </div>
               <button type="button" className="btn btn--lime btn--sm" onClick={() => openUpgrade()}>
@@ -287,6 +289,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   <X size={16} aria-hidden="true" />
                 </button>
               </div>
+              <Link href="/app/humanizer" className="topbar-menu-link" role="menuitem">
+                <Feather size={16} aria-hidden="true" /> Humanizer
+              </Link>
               <Link href="/app/connectors" className="topbar-menu-link" role="menuitem">
                 <Plug size={16} aria-hidden="true" /> Connectors
               </Link>
@@ -350,7 +355,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         onClose={() => setCaptureOpen(false)}
         defaults={captureDefaults}
         onCreated={() => {
-          window.dispatchEvent(new CustomEvent("cue:tasks-changed"));
+          window.dispatchEvent(new CustomEvent("kokako:tasks-changed"));
         }}
       />
       <UpgradeModal />

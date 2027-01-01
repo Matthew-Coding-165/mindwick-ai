@@ -75,7 +75,7 @@ export async function GET(req: NextRequest) {
     clearState();
     return NextResponse.redirect(new URL(decodeNext(state), origin));
   } catch (err) {
-    console.error("[cue] Google OAuth callback failed", err);
+    console.error("[kokako] Google OAuth callback failed", err);
     clearState();
     return NextResponse.redirect(new URL("/login?error=google_failed", origin));
   }

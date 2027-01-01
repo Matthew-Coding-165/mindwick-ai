@@ -48,7 +48,7 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
       await refreshUser();
       setDone(true);
       setApiKey("");
-      toast("AI connected. Ask Cue anything — on the house for your first 5 helps a day.", "success");
+      toast("AI connected. Ask Kokako anything — on the house for your first 5 helps a day.", "success");
       window.setTimeout(() => {
         setDone(false);
         setShowKey(false);
@@ -67,7 +67,7 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logos/nvidia.svg" alt="NVIDIA" className="setup-brand-wide" />
         <p>
-          Cue uses <strong>NVIDIA NIM</strong> with <strong>Nemotron 3 Ultra</strong> — a powerful model you can try with a
+          Kokako uses <strong>NVIDIA NIM</strong> with <strong>Nemotron 3 Ultra</strong> — a powerful model you can try with a
           free NVIDIA API key. No credit card needed.
         </p>
       </div>
@@ -78,7 +78,7 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
             <Check size={22} aria-hidden="true" />
           </span>
           <h3>AI is connected.</h3>
-          <p>Ask Cue now gives real, live answers. Your 5 free helps a day are ready to use.</p>
+          <p>Ask Kokako now gives real, live answers. Your 5 free helps a day are ready to use.</p>
         </div>
       ) : (
         <form className="setup-form" onSubmit={saveKey}>
@@ -155,7 +155,7 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
           </button>
           <p className="setup-privacy">
             <ShieldCheck size={14} aria-hidden="true" />
-            Your key is stored only on this Cue server and is never shown to students or visitors. Cue uses Nemotron 3 Ultra
+            Your key is stored only on this Kokako server and is never shown to students or visitors. Kokako uses Nemotron 3 Ultra
             for text; photo questions use a Nemotron vision model. You can remove the key in Settings at any time.
           </p>
         </form>

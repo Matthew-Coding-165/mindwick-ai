@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Cue — workspace app
+   Kokako — workspace app
    ========================================================================== */
 
 .app-frame {
@@ -2467,23 +2467,23 @@ textarea.input {
 
 /* markdown prose */
 
-.prose-cue {
+.prose-kokako {
   font-size: 15.5px;
   line-height: 1.65;
   color: var(--ink-2);
 }
 
-.prose-cue > :first-child {
+.prose-kokako > :first-child {
   margin-top: 0;
 }
 
-.prose-cue > :last-child {
+.prose-kokako > :last-child {
   margin-bottom: 0;
 }
 
-.prose-cue h1,
-.prose-cue h2,
-.prose-cue h3 {
+.prose-kokako h1,
+.prose-kokako h2,
+.prose-kokako h3 {
   font-family: var(--font-display);
   font-weight: 560;
   line-height: 1.12;
@@ -2492,56 +2492,56 @@ textarea.input {
   margin: 20px 0 8px;
 }
 
-.prose-cue h1 {
+.prose-kokako h1 {
   font-size: 30px;
 }
 
-.prose-cue h2 {
+.prose-kokako h2 {
   font-size: 27px;
 }
 
-.prose-cue h3 {
+.prose-kokako h3 {
   font-size: 24px;
 }
 
-.prose-cue p {
+.prose-kokako p {
   margin: 10px 0;
 }
 
-.prose-cue strong {
+.prose-kokako strong {
   color: var(--ink);
   font-weight: 750;
 }
 
-.prose-cue em {
+.prose-kokako em {
   font-style: italic;
 }
 
-.prose-cue ul,
-.prose-cue ol {
+.prose-kokako ul,
+.prose-kokako ol {
   margin: 10px 0;
   padding-left: 22px;
 }
 
-.prose-cue ul {
+.prose-kokako ul {
   list-style: disc;
 }
 
-.prose-cue ol {
+.prose-kokako ol {
   list-style: decimal;
 }
 
-.prose-cue li {
+.prose-kokako li {
   margin: 5px 0;
   padding-left: 2px;
 }
 
-.prose-cue li::marker {
+.prose-kokako li::marker {
   color: var(--coral-deep);
   font-weight: 700;
 }
 
-.prose-cue blockquote {
+.prose-kokako blockquote {
   margin: 12px 0;
   padding: 10px 14px;
   border-left: 3px solid var(--coral);
@@ -2550,11 +2550,11 @@ textarea.input {
   color: var(--muted);
 }
 
-.prose-cue code {
+.prose-kokako code {
   font-size: 0.87em;
 }
 
-.prose-cue pre {
+.prose-kokako pre {
   margin: 12px 0;
   padding: 12px 14px;
   border-radius: 12px;
@@ -2563,13 +2563,13 @@ textarea.input {
   overflow-x: auto;
 }
 
-.prose-cue pre code {
+.prose-kokako pre code {
   background: transparent;
   padding: 0;
   color: inherit;
 }
 
-.prose-cue table {
+.prose-kokako table {
   width: 100%;
   margin: 12px 0;
   border-collapse: collapse;
@@ -2582,16 +2582,16 @@ textarea.input {
   overflow-x: auto;
 }
 
-.prose-cue thead,
-.prose-cue tbody {
+.prose-kokako thead,
+.prose-kokako tbody {
   width: 100%;
 }
 
-.prose-cue table {
+.prose-kokako table {
   display: table;
 }
 
-.prose-cue th {
+.prose-kokako th {
   text-align: left;
   padding: 9px 11px;
   background: var(--paper);
@@ -2600,17 +2600,17 @@ textarea.input {
   border-bottom: 1px solid var(--line-strong);
 }
 
-.prose-cue td {
+.prose-kokako td {
   padding: 9px 11px;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
 
-.prose-cue tr:last-child td {
+.prose-kokako tr:last-child td {
   border-bottom: 0;
 }
 
-.prose-cue hr {
+.prose-kokako hr {
   margin: 18px 0;
   border: 0;
   border-top: 1px solid var(--line);
@@ -3851,7 +3851,7 @@ textarea.input {
   opacity: 0.4;
 }
 
-.orbit-cue {
+.orbit-kokako {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -3862,7 +3862,7 @@ textarea.input {
   box-shadow: 0 20px 34px -22px rgba(0, 0, 0, 0.65);
 }
 
-.orbit-cue-dot {
+.orbit-kokako-dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -3871,13 +3871,13 @@ textarea.input {
   flex: none;
 }
 
-.orbit-cue strong {
+.orbit-kokako strong {
   display: block;
   font-size: 14px;
   font-weight: 800;
 }
 
-.orbit-cue span {
+.orbit-kokako span {
   display: block;
   font-size: 11.5px;
   color: rgba(22, 35, 29, 0.7);
@@ -5614,7 +5614,7 @@ textarea.input {
     padding: 0 4px;
   }
 
-  .orbit-cue {
+  .orbit-kokako {
     margin-left: 4px;
   }
 
@@ -5912,15 +5912,15 @@ textarea.input {
     width: 100%;
   }
 
-  .prose-cue {
+  .prose-kokako {
     font-size: 15px;
   }
 
-  .prose-cue h2 {
+  .prose-kokako h2 {
     font-size: 24px;
   }
 
-  .prose-cue h3 {
+  .prose-kokako h3 {
     font-size: 22px;
   }
 
@@ -6752,4 +6752,157 @@ textarea.input {
 
 .now-empty .lime-tag {
   align-self: flex-start;
+}
+
+/* ------------------------------- humanizer ------------------------------- */
+.humanize-tone-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.humanize-tone-row .ask-subject-label {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.humanize-tone-hint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.humanize-textarea {
+  min-height: 232px;
+  margin-top: 10px;
+}
+
+.humanize-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.humanize-empty-warning {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--coral-soft);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.humanize-result {
+  padding: 24px 26px 20px;
+}
+
+.humanize-counts {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.humanize-result-title {
+  margin: 2px 0 12px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 560;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.humanize-output {
+  white-space: pre-wrap;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.humanize-notes {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.humanize-notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.humanize-notes svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--leaf);
+}
+
+.humanize-tells {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.humanize-tells strong {
+  color: var(--ink-2);
+}
+
+.humanize-foot-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.humanize-rules {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.humanize-rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.humanize-rules svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--leaf);
+}
+
+.humanize-ethics-copy {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+@media (max-width: 560px) {
+  .humanize-result {
+    padding: 20px 16px 18px;
+  }
+
+  .humanize-result .answer-head {
+    flex-wrap: wrap;
+  }
 }

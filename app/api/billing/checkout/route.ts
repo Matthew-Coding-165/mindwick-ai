@@ -8,8 +8,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const PRICES = {
-  monthly: { amount: 499, label: "Cue Plus — monthly", interval: "month" as const, days: 30 },
-  yearly: { amount: 3499, label: "Cue Plus — annual", interval: "year" as const, days: 365 },
+  monthly: { amount: 499, label: "Kokako Plus — monthly", interval: "month" as const, days: 30 },
+  yearly: { amount: 3499, label: "Kokako Plus — annual", interval: "year" as const, days: 365 },
 };
 
 export async function POST(req: Request) {
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    console.error("[cue] Stripe checkout failed", res.status, text.slice(0, 300));
+    console.error("[kokako] Stripe checkout failed", res.status, text.slice(0, 300));
     return NextResponse.json(
       { error: "Couldn't start checkout. Check your Stripe configuration." },
       { status: 502 },

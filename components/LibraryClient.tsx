@@ -162,7 +162,7 @@ export default function LibraryClient() {
             <BookOpen size={24} aria-hidden="true" />
           </div>
           <h2>Nothing saved yet.</h2>
-          <p>Ask Cue a question or connect a class doc, and it will show up here automatically.</p>
+          <p>Ask Kokako a question or connect a class doc, and it will show up here automatically.</p>
           <div className="state-actions">
             <Link href="/app/ask" className="btn btn--ink">
               Ask a question
@@ -204,11 +204,11 @@ export default function LibraryClient() {
                   </span>
                   <div>
                     <strong>{q ? "No helps match that search." : "No saved helps yet."}</strong>
-                    <p>{q ? "Try a different word." : "Ask Cue something and it will be saved here."}</p>
+                    <p>{q ? "Try a different word." : "Ask Kokako something and it will be saved here."}</p>
                   </div>
                   {!q && (
                     <Link href="/app/ask" className="btn btn--ghost btn--sm">
-                      Ask Cue
+                      Ask Kokako
                     </Link>
                   )}
                 </div>
@@ -331,7 +331,7 @@ export default function LibraryClient() {
                         ) : null}
                         <div className="doc-card-actions">
                           <Link href={askHref} className="btn btn--tiny btn--coral-soft">
-                            <BookOpen size={13} aria-hidden="true" /> Study with Cue
+                            <BookOpen size={13} aria-hidden="true" /> Study with Kokako
                           </Link>
                           {doc.url ? (
                             <a href={doc.url} target="_blank" rel="noopener noreferrer" className="quiet-link">
@@ -344,7 +344,7 @@ export default function LibraryClient() {
                               onClick={() => {
                                 setExpandedDoc(open ? null : doc.id);
                                 if (!open && !doc.excerpt)
-                                  toast("This doc has no preview text yet. Ask Cue to explain what you remember from it.", "default");
+                                  toast("This doc has no preview text yet. Ask Kokako to explain what you remember from it.", "default");
                               }}
                             >
                               {open ? "Hide preview" : "Preview notes"} <ChevronDown size={13} aria-hidden="true" />

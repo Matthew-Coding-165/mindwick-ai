@@ -44,16 +44,16 @@ export async function POST(req: Request) {
       signal: AbortSignal.timeout(60_000),
     });
   } catch (error) {
-    console.error("[cue] NVIDIA key test failed", error);
+    console.error("[kokako] NVIDIA key test failed", error);
     return NextResponse.json(
-      { error: "Cue couldn't reach NVIDIA just now. Check your internet connection and try again." },
+      { error: "Kokako couldn't reach NVIDIA just now. Check your internet connection and try again." },
       { status: 502 },
     );
   }
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    console.error("[cue] NVIDIA key test rejected", res.status, text.slice(0, 300));
+    console.error("[kokako] NVIDIA key test rejected", res.status, text.slice(0, 300));
     const message =
       res.status === 401 || res.status === 403
         ? "NVIDIA rejected that key. Copy it again from build.nvidia.com and make sure there are no extra spaces."

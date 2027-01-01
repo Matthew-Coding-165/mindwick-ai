@@ -52,7 +52,7 @@ export default async function LoginPage({
             Stop juggling <em>five</em> apps before you can start one assignment.
           </h1>
           <p className="auth-pitch-sub">
-            Cue connects your school tools, finds what&apos;s due, and turns it into one small next step — with study help
+            Kokako connects your school tools, finds what&apos;s due, and turns it into one small next step — with study help
             that teaches instead of just answering.
           </p>
 
@@ -71,7 +71,7 @@ export default async function LoginPage({
                 <Sparkles size={17} aria-hidden="true" />
               </span>
               <div>
-                <strong>Ask Cue anything</strong>
+                <strong>Ask Kokako anything</strong>
                 <p>Steps, quizzes and flashcards from text or a photo.</p>
               </div>
             </li>
@@ -105,7 +105,7 @@ export default async function LoginPage({
 
       <div className="auth-panel">
         <div className="auth-card">
-          <p className="eyebrow">Welcome to Cue</p>
+          <p className="eyebrow">Welcome to Kokako</p>
           <h2>Pick up where you left off.</h2>
           <p className="auth-card-sub">Sign in with Google to bring your school tools along — or explore the demo first.</p>
 
@@ -141,7 +141,7 @@ export default async function LoginPage({
                 <ArrowRight size={17} aria-hidden="true" />
               </a>
               <p className="auth-scope-note">
-                Read-only access to Gmail, Calendar, Docs and Classroom. Cue never sends email, edits files or changes your
+                Read-only access to Gmail, Calendar, Docs and Classroom. Kokako never sends email, edits files or changes your
                 calendar.
               </p>
               <div className="auth-divider">
@@ -174,7 +174,7 @@ export default async function LoginPage({
         </div>
 
         <p className="auth-legal">
-          By continuing, you agree to use Cue for learning — not to cheat or share another student&apos;s work.
+          By continuing, you agree to use Kokako for learning — not to cheat or share another student&apos;s work.
         </p>
       </div>
     </main>

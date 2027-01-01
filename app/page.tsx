@@ -2,26 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
-  ArrowUpRight,
-  Brain,
-  Camera,
-  CalendarDays,
   Check,
-  CheckCircle2,
-  FileText,
-  GraduationCap,
-  Layers,
-  Lightbulb,
-  ListOrdered,
-  Lock,
-  Mail,
-  Play,
-  Plug,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import BrandLogo from "@/components/BrandLogo";
+import LandingCtas from "@/components/LandingCtas";
 import {
   OG_IMAGE,
   SITE_DESCRIPTION,
@@ -61,23 +47,28 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const REPO_URL = "https://github.com/Matthew-Coding-165/kokako-ai";
 
 const FAQ = [
   {
-    q: "What does Cue do?",
-    a: "Cue connects Gmail, Calendar, Docs and Classroom (read-only), spots tests from clues across all of them, and turns what's due into one small next step. Ask Cue adds step-by-step study help that teaches instead of just answering.",
+    q: "What is Kokako AI?",
+    a: "Kokako AI connects your Gmail, Calendar, Docs and Classroom (read-only), spots tests from clues across all of them, turns what's due into one small next step, adds step-by-step AI study help, and includes an AI humanizer for your own writing.",
   },
   {
     q: "Is it really free?",
-    a: "Yes. The planner, focus timer, library and connectors are free, with 5 AI helps a day. Cue Plus ($4.99/mo or $34.99/yr, 7 days free) removes the cap and adds live photo questions.",
+    a: "Yes. The planner, focus timer, library, connectors and Suggestions are free, with 5 AI helps and 3 humanizer rewrites a day. Kokako Plus ($4.99/mo or $34.99/yr, 7 days free) removes the AI cap and gives 30 humanizer rewrites a day.",
   },
   {
-    q: "Does Cue do my homework for me?",
-    a: "No. Ask Cue shows the steps, a common trap and a quick check, plus quiz and flashcard follow-ups. It won't impersonate you or sit a live exam.",
+    q: "What does the AI humanizer do?",
+    a: "Paste your own draft and Kokako rewrites it in a natural, casual or concise voice — keeping your facts and meaning while cutting stiff, AI-sounding phrases. It's limited to 3 rewrites a day on Free and 30 on Plus, and it's meant for your own writing, not for faking someone else's work.",
+  },
+  {
+    q: "Does Kokako do my homework for me?",
+    a: "No. Ask Kokako shows the steps, a common trap and a quick check, plus quiz and flashcard follow-ups. It won't impersonate you or sit a live exam.",
   },
   {
     q: "Does it work on my phone and computer?",
-    a: "Yes. Cue is an installable web app (PWA) for iPhone, Android, Chromebook, Mac and Windows. Add it to your home screen and it opens like an app.",
+    a: "Yes. Kokako installs from your browser as an app (PWA) on iPhone, iPad, Android, Chromebook, Mac and Windows — no app store needed — or you can just open it in your browser.",
   },
   {
     q: "What happens to my data?",
@@ -85,57 +76,60 @@ const FAQ = [
   },
 ];
 
-function buildJsonLd(siteUrlBase: string) {
+function buildJsonLd(base: string) {
   return {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": `${siteUrlBase}/#website`,
-      url: `${siteUrlBase}/`,
-      name: "Cue",
-      alternateName: ["Cue AI", "Cue study app"],
-      description: "Cue AI — Never wonder what's next. The AI study planner and homework helper that connects your school tools.",
-      publisher: { "@id": `${siteUrlBase}/#organization` },
-    },
-    {
-      "@type": "Organization",
-      "@id": `${siteUrlBase}/#organization`,
-      name: "Cue",
-      url: `${siteUrlBase}/`,
-      logo: `${siteUrlBase}/icons/icon-512.png`,
-    },
-    {
-      "@type": "SoftwareApplication",
-      name: "Cue",
-      alternateName: ["Cue AI", "Cue study app"],
-      applicationCategory: "EducationalApplication",
-      operatingSystem: "Web, iOS, Android",
-      url: `${siteUrlBase}/`,
-      description:
-        "Cue AI connects Gmail, Calendar, Docs and Classroom, spots upcoming tests, turns work into one tiny next step, and gives step-by-step AI study help that teaches.",
-      offers: [
-        { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
-        { "@type": "Offer", name: "Cue Plus monthly", price: "4.99", priceCurrency: "USD" },
-        { "@type": "Offer", name: "Cue Plus yearly", price: "34.99", priceCurrency: "USD" },
-      ],
-      featureList: [
-        "Upcoming test suggestions across Gmail, Calendar, Docs and Classroom",
-        "One tiny next step every day",
-        "Week planner and focus timer",
-        "AI study help: explain, step-by-step, quiz and flashcards",
-        "Installable web app for phone, tablet and computer",
-      ],
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: FAQ.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: { "@type": "Answer", text: item.a },
-      })),
-    },
-  ],
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${base}/#website`,
+        url: `${base}/`,
+        name: "Kokako",
+        alternateName: ["Kokako AI", "Kokako study app"],
+        description: "Kokako AI — Never wonder what's next. The study app with test suggestions, step-by-step AI help and an AI humanizer.",
+        publisher: { "@id": `${base}/#organization` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${base}/#organization`,
+        name: "Kokako",
+        url: `${base}/`,
+        logo: `${base}/icons/icon-512.png`,
+        sameAs: [REPO_URL],
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: "Kokako",
+        alternateName: ["Kokako AI", "Kokako study app"],
+        applicationCategory: "EducationalApplication",
+        operatingSystem: "Web, iOS, Android",
+        url: `${base}/`,
+        description:
+          "Kokako AI connects Gmail, Calendar, Docs and Classroom, spots upcoming tests, turns work into one tiny next step, gives step-by-step AI study help, and includes a limited AI humanizer that makes your own writing sound natural.",
+        sameAs: [REPO_URL],
+        offers: [
+          { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
+          { "@type": "Offer", name: "Kokako Plus monthly", price: "4.99", priceCurrency: "USD" },
+          { "@type": "Offer", name: "Kokako Plus yearly", price: "34.99", priceCurrency: "USD" },
+        ],
+        featureList: [
+          "Upcoming test suggestions across Gmail, Calendar, Docs and Classroom",
+          "One tiny next step every day",
+          "Week planner and focus timer",
+          "AI study help: explain, step-by-step, quiz and flashcards",
+          "AI humanizer that rewrites your own drafts naturally (3 free rewrites a day, 30 on Plus)",
+          "Installable web app for phone, tablet and computer",
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: FAQ.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
+    ],
   };
 }
 
@@ -144,24 +138,25 @@ export default async function LandingPage() {
   const jsonLd = buildJsonLd(baseUrl);
 
   return (
-    <div className="landing">
+    <div className="dk">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <header className="lp-nav">
-        <div className="lp-container lp-nav-inner">
-          <Logo href="/" />
-          <nav className="lp-nav-links" aria-label="Primary">
+      <header className="dk-nav">
+        <div className="dk-container dk-nav-inner">
+          <Logo href="/" light />
+          <nav className="dk-nav-links" aria-label="Primary">
             <Link href="#features">Features</Link>
+            <Link href="#humanizer">Humanizer</Link>
             <Link href="#connectors">Connectors</Link>
-            <Link href="#ask">Ask Cue</Link>
             <Link href="#pricing">Pricing</Link>
+            <Link href="#faq">FAQ</Link>
           </nav>
-          <div className="lp-nav-actions">
-            <Link href="/login" className="lp-nav-login">
+          <div className="dk-nav-actions">
+            <Link href="/login" className="dk-nav-login">
               Log in
             </Link>
-            <Link href="/login" className="btn btn--ink btn--sm">
-              Start free <ArrowRight size={15} aria-hidden="true" />
+            <Link href="/login" className="dk-btn dk-btn--white dk-btn--sm">
+              Open Kokako
             </Link>
           </div>
         </div>
@@ -169,388 +164,335 @@ export default async function LandingPage() {
 
       <main>
         {/* HERO */}
-        <section className="lp-hero">
-          <div className="lp-container lp-hero-grid">
-            <div className="lp-hero-copy">
-              <p className="lp-kicker">
-                <span className="lp-kicker-dot" aria-hidden="true" />
-                Never wonder what&apos;s next.
+        <section className="dk-hero">
+          <div className="dk-hero-bg" aria-hidden="true">
+            <span className="dk-blob dk-blob--a" />
+            <span className="dk-blob dk-blob--b" />
+            <span className="dk-blob dk-blob--c" />
+            <span className="dk-star dk-star--1">✦</span>
+            <span className="dk-star dk-star--2">✦</span>
+            <span className="dk-star dk-star--3">✧</span>
+            <span className="dk-star dk-star--4">✦</span>
+            <span className="dk-star dk-star--5">✧</span>
+          </div>
+
+          <div className="dk-container dk-hero-inner">
+            <div className="dk-hero-copy">
+              <p className="dk-kicker">
+                <span aria-hidden="true" /> Kokako AI · Never wonder what&apos;s next.
               </p>
-              <h1 className="lp-hero-title">
+              <h1>
                 School,
                 <br />
                 <em>already sorted.</em>
               </h1>
-              <p className="lp-hero-sub">
-                Cue connects your school tools, flags tests before they sneak up, and turns what&apos;s due into{" "}
-                <strong>one tiny next step</strong> — then helps you learn it for real.
-              </p>
-              <div className="lp-hero-actions">
-                <Link href="/login" className="btn btn--coral btn--lg">
-                  Start free <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-                <a href="/api/auth/demo?next=/app" className="btn btn--ghost btn--lg">
-                  <span className="lp-play-dot">
-                    <Play size={13} fill="currentColor" aria-hidden="true" />
-                  </span>
-                  Try the live demo
-                </a>
-              </div>
-              <p className="lp-hero-note">
-                <CheckCircle2 size={15} aria-hidden="true" /> Free forever
-                <span>·</span>
-                <CheckCircle2 size={15} aria-hidden="true" /> 7-day Plus trial
-                <span>·</span>
-                <CheckCircle2 size={15} aria-hidden="true" /> No card for free
+              <p className="dk-hero-sub">
+                Your school tools, one tiny next step, tests spotted early, and an AI that helps you learn it, write it
+                and sound like <strong>you</strong>.
               </p>
             </div>
 
-            <div className="lp-hero-art" aria-label="Preview of Cue showing a connected assignment and one next step">
-              <svg className="hero-thread" viewBox="0 0 620 600" fill="none" aria-hidden="true">
-                <path d="M120 88 C 200 150, 235 170, 292 218" stroke="var(--coral)" strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" />
-                <path d="M500 120 C 440 160, 410 180, 355 220" stroke="var(--coral)" strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" />
-                <path d="M86 410 C 180 390, 240 350, 300 330" stroke="var(--coral)" strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" />
-                <path d="M520 470 C 440 430, 380 400, 335 360" stroke="var(--coral)" strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" />
-                <circle cx="292" cy="218" r="4" fill="var(--coral)" />
-                <circle cx="355" cy="220" r="4" fill="var(--coral)" />
-                <circle cx="300" cy="330" r="4" fill="var(--coral)" />
-                <circle cx="335" cy="360" r="4" fill="var(--coral)" />
-              </svg>
-
-              <div className="hero-chip hero-chip--gmail">
-                <BrandLogo name="gmail" size={30} />
-                <div>
-                  <span>Gmail · Ms. Alvarez</span>
-                  <strong>Lab report due Thu</strong>
-                </div>
-                <span className="hero-chip-plus" aria-hidden="true">+</span>
-              </div>
-
-              <div className="hero-chip hero-chip--calendar">
-                <BrandLogo name="calendar" size={30} />
-                <div>
-                  <span>Calendar</span>
-                  <strong>Algebra II quiz · 9:00</strong>
-                </div>
-              </div>
-
-              <div className="hero-now-card">
-                <div className="hero-now-top">
-                  <span className="lime-tag">Now</span>
-                  <span>Math · Algebra II</span>
-                  <span className="hero-now-time">12 min</span>
+            <div className="dk-hero-art" aria-hidden="true">
+              <div className="dk-art-glow" />
+              <div className="dk-mock dk-mock--now">
+                <div className="dk-mock-top">
+                  <span className="dk-pill dk-pill--lime">NOW</span>
+                  <span className="dk-mock-meta">Math · Algebra II</span>
+                  <span className="dk-mock-time">25 min</span>
                 </div>
                 <h2>Quadratic functions worksheet</h2>
-                <div className="hero-now-first">
-                  <span>
-                    <Sparkles size={13} aria-hidden="true" /> First step · just 2 minutes
-                  </span>
-                  <p>Open to page 142 and do just the first problem.</p>
+                <div className="dk-mock-first">
+                  <span>First step · just 2 minutes</span>
+                  <strong>Open to page 142 and do the first problem.</strong>
                 </div>
-                <div className="hero-now-steps" aria-hidden="true">
-                  <span className="is-current">1</span>
-                  <i />
-                  <span>2</span>
-                  <i />
-                  <span>3</span>
-                  <i />
-                  <span>4</span>
-                  <em>Then hand it in</em>
-                </div>
-                <div className="hero-now-btn">
-                  <Play size={14} fill="currentColor" aria-hidden="true" /> Start focus
+                <div className="dk-mock-actions">
+                  <span className="dk-mock-btn dk-mock-btn--dark">Start focus</span>
+                  <span className="dk-mock-btn dk-mock-btn--ghost">I&apos;m stuck</span>
                 </div>
               </div>
 
-              <div className="hero-chip hero-chip--docs">
-                <BrandLogo name="drive" size={30} />
-                <div>
-                  <span>Docs · just edited</span>
-                  <strong>Unit 4: Quadratic notes</strong>
-                </div>
-                <span className="hero-chip-state">Study</span>
-              </div>
-
-              <div className="hero-chip hero-chip--ask">
-                <span className="hero-chip-icon tone-amber">
-                  <Sparkles size={15} aria-hidden="true" />
-                </span>
-                <div>
-                  <span>Ask Cue · Step-by-step</span>
-                  <strong>2x + 5 = 17 → x = 6</strong>
-                </div>
-              </div>
-
-              <span className="hero-asterisk" aria-hidden="true">
-                ✳
-              </span>
-            </div>
-          </div>
-
-          <div className="lp-container">
-            <div className="lp-works-with">
-              <span>Works with your school&apos;s tools</span>
-              <div className="lp-works-with-list">
-                <span><BrandLogo name="gmail" size={20} /> Gmail</span>
-                <span><BrandLogo name="calendar" size={20} /> Google Calendar</span>
-                <span><BrandLogo name="docs" size={20} /> Google Docs</span>
-                <span><BrandLogo name="classroom" size={20} /> Google Classroom</span>
-                <span className="is-next"><Plug size={15} aria-hidden="true" /> Outlook &amp; more soon</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* FEATURES */}
-        <section className="lp-section" id="features">
-          <div className="lp-container">
-            <div className="lp-section-head">
-              <p className="eyebrow">Why Cue</p>
-              <h2>
-                More than a planner.
-                <br />
-                <em>Less than a panic.</em>
-              </h2>
-              <p>Most school apps hand you another list. Cue starts with what&apos;s already in your school tools and carries it to handed in.</p>
-            </div>
-
-            <div className="lp-feature-grid">
-              <article className="lp-feature lp-feature--coral">
-                <span className="lp-feature-num">01</span>
-                <span className="lp-feature-icon">
-                  <Camera size={22} aria-hidden="true" />
-                </span>
-                <h3>Capture once, from anywhere.</h3>
-                <p>Snap it, paste it, or let Cue pull it from Gmail, Classroom or Drive — then it breaks the work into tiny steps.</p>
-                <div className="lp-feature-visual lp-capture-visual" aria-hidden="true">
-                  <span className="lp-mini-chip"><Mail size={13} /> lab report due Thu</span>
-                  <span className="lp-mini-arrow"><ArrowRight size={13} /></span>
-                  <span className="lp-mini-chip lp-mini-chip--dark"><Sparkles size={13} /> 5 tiny steps</span>
-                </div>
-              </article>
-
-              <article className="lp-feature lp-feature--lime">
-                <span className="lp-feature-num">02</span>
-                <span className="lp-feature-icon">
-                  <ListOrdered size={22} aria-hidden="true" />
-                </span>
-                <h3>One next step. Always.</h3>
-                <p>Open Cue to one two-minute move — never a wall of overdue red. The rest waits its turn, and missed work gets re-planned without the shame.</p>
-                <div className="lp-feature-visual lp-step-visual" aria-hidden="true">
-                  <span className="lp-step-pill is-current"><Check size={12} /> 1. Open to p.142</span>
-                  <span className="lp-step-pill">2. First two problems</span>
-                  <span className="lp-step-pill">3. Star anything stuck</span>
-                </div>
-              </article>
-
-              <article className="lp-feature lp-feature--sky">
-                <span className="lp-feature-num">03</span>
-                <span className="lp-feature-icon">
-                  <Lightbulb size={22} aria-hidden="true" />
-                </span>
-                <h3>Cue connects the dots.</h3>
-                <p>Emails, calendar, docs and slides read together. When clues point to a test — like a science test on animals — Cue says so and builds the prep plan.</p>
-                <div className="lp-feature-visual lp-dots-visual" aria-hidden="true">
-                  <BrandLogo name="gmail" size={24} />
-                  <BrandLogo name="calendar" size={24} />
-                  <BrandLogo name="docs" size={24} />
+              <div className="dk-float dk-float--test">
+                <span className="dk-logo-tile">
                   <BrandLogo name="classroom" size={24} />
-                  <span className="lp-dots-arrow"><ArrowRight size={14} /></span>
-                  <span className="lp-mini-chip lp-mini-chip--dark"><Lightbulb size={13} /> Science test on animals</span>
+                </span>
+                <div>
+                  <span>Test spotted</span>
+                  <strong>Science · animals</strong>
                 </div>
-              </article>
+              </div>
+
+              <div className="dk-float dk-float--human">
+                <span className="dk-float-tag">Humanizer</span>
+                <p>
+                  <s>delve into the tapestry</s>
+                </p>
+                <p className="dk-float-after">dig into the mix</p>
+              </div>
+
+              <div className="dk-float dk-float--logos">
+                <span className="dk-logo-tile">
+                  <BrandLogo name="gmail" size={24} />
+                </span>
+                <span className="dk-logo-tile">
+                  <BrandLogo name="calendar" size={24} />
+                </span>
+                <span className="dk-logo-tile">
+                  <BrandLogo name="docs" size={24} />
+                </span>
+                <span className="dk-logo-tile">
+                  <BrandLogo name="classroom" size={24} />
+                </span>
+                <span>4 sources · read-only</span>
+              </div>
             </div>
+          </div>
+
+          <div className="dk-container dk-hero-cta">
+            <LandingCtas />
+            <p className="dk-hero-note">
+              Free forever · 5 AI helps + 3 humanizer rewrites a day · No card · iPhone, Android, Mac &amp; Windows
+            </p>
           </div>
         </section>
 
-        {/* CONNECTORS */}
-        <section className="lp-dark" id="connectors">
-          <div className="lp-container lp-dark-grid">
-            <div className="lp-dark-copy">
-              <p className="eyebrow eyebrow--lime">Built-in connectors</p>
+        {/* TODAY */}
+        <section className="dk-panel dk-panel--violet" id="features">
+          <div className="dk-container dk-panel-grid">
+            <div className="dk-panel-art" aria-hidden="true">
+              <div className="dk-panel-mock dk-panel-mock--today">
+                <div className="dk-mock-top">
+                  <span className="dk-pill dk-pill--lime">TODAY</span>
+                  <span className="dk-mock-meta">5 on deck · 1 due today</span>
+                </div>
+                <div className="dk-step-line">
+                  <span className="dk-step-num">1</span>
+                  <div>
+                    <strong>Quadratic functions worksheet</strong>
+                    <small>Open to page 142 · 2 min first step</small>
+                  </div>
+                  <span className="dk-check" />
+                </div>
+                <div className="dk-step-line">
+                  <span className="dk-step-num">2</span>
+                  <div>
+                    <strong>Read Act 2, Scene 1</strong>
+                    <small>Tomorrow 8:45 PM · 25 min</small>
+                  </div>
+                  <span className="dk-check" />
+                </div>
+                <div className="dk-step-line">
+                  <span className="dk-step-num">3</span>
+                  <div>
+                    <strong>Cell division lab report</strong>
+                    <small>Sat 8:30 AM · 45 min</small>
+                  </div>
+                  <span className="dk-check" />
+                </div>
+                <div className="dk-panel-float">
+                  <span className="dk-pill dk-pill--dark">Start focus</span>
+                  <span className="dk-float-note">2 minutes counts</span>
+                </div>
+              </div>
+            </div>
+            <div className="dk-panel-copy">
+              <span className="dk-panel-chip">Today</span>
               <h2>
-                Connect once.
+                One tiny step.
                 <br />
-                <em>Cue handles the rest.</em>
+                <em>Then the next.</em>
               </h2>
-              <p>Read-only connectors bring the schoolwork already in your inbox, calendar and Drive into one calm plan.</p>
-              <ul className="lp-dark-list">
+              <p>
+                Open Kokako to one two-minute move — not a wall of red overdue items. Everything else waits its turn in Up
+                next, and nothing makes you feel behind.
+              </p>
+              <ul className="dk-ticks">
                 <li>
-                  <span><Mail size={18} aria-hidden="true" /></span>
-                  <div>
-                    <strong>Gmail → tasks</strong>
-                    <p>Teacher emails with deadlines become one-tap tasks.</p>
-                  </div>
+                  <Check size={16} aria-hidden="true" /> A Now card that tells you exactly where to start
                 </li>
                 <li>
-                  <span><CalendarDays size={18} aria-hidden="true" /></span>
-                  <div>
-                    <strong>Calendar → context</strong>
-                    <p>Quizzes, practices and meetings sit beside your plan.</p>
-                  </div>
+                  <Check size={16} aria-hidden="true" /> Tiny steps instead of giant assignments
                 </li>
                 <li>
-                  <span><FileText size={18} aria-hidden="true" /></span>
-                  <div>
-                    <strong>Docs &amp; Drive → study sessions</strong>
-                    <p>Notes and review sheets become quizzes and flashcards.</p>
-                  </div>
-                </li>
-                <li>
-                  <span><GraduationCap size={18} aria-hidden="true" /></span>
-                  <div>
-                    <strong>Classroom → everything due</strong>
-                    <p>Assignments from every class, in one place.</p>
-                  </div>
+                  <Check size={16} aria-hidden="true" /> A focus timer that counts starts, not broken streaks
                 </li>
               </ul>
-              <div className="lp-trust-row">
-                <span><ShieldCheck size={15} aria-hidden="true" /> Read-only access</span>
-                <span><Lock size={15} aria-hidden="true" /> Revoke anytime</span>
-                <span><CheckCircle2 size={15} aria-hidden="true" /> Never sells your data</span>
-              </div>
             </div>
+          </div>
+        </section>
 
-            <div className="lp-pipe" aria-label="Connected sources flowing into Cue's plan">
-              <div className="lp-pipe-head">
-                <span className="status-dot status-dot--live" aria-hidden="true" /> 4 sources synced
-                <span>just now</span>
-              </div>
-              <div className="lp-pipe-row">
-                <BrandLogo name="gmail" size={34} />
-                <div>
-                  <em>Gmail · Ms. Alvarez</em>
-                  <strong>Cell division lab report — due soon</strong>
+        {/* SUGGESTIONS */}
+        <section className="dk-panel dk-panel--teal" id="suggestions">
+          <div className="dk-container dk-panel-grid dk-panel-grid--flip">
+            <div className="dk-panel-copy">
+              <span className="dk-panel-chip">Suggestions</span>
+              <h2>
+                Tests, before
+                <br />
+                <em>they sneak up.</em>
+              </h2>
+              <p>
+                Kokako reads your emails, calendar, docs and Classroom together. When several clues point to the same
+                test, it says so, shows the evidence, and builds a three-step prep plan.
+              </p>
+              <ul className="dk-ticks">
+                <li>
+                  <Check size={16} aria-hidden="true" /> &ldquo;Kokako assumes you have an upcoming Science test on animals&rdquo;
+                </li>
+                <li>
+                  <Check size={16} aria-hidden="true" /> 6 clues across Gmail, Calendar, Docs &amp; Classroom
+                </li>
+                <li>
+                  <Check size={16} aria-hidden="true" /> Missed one? Tell Kokako the subject and date
+                </li>
+              </ul>
+            </div>
+            <div className="dk-panel-art" aria-hidden="true">
+              <div className="dk-panel-mock dk-panel-mock--suggest">
+                <div className="dk-logos-row">
+                  <span className="dk-logo-tile">
+                    <BrandLogo name="gmail" size={26} />
+                  </span>
+                  <span className="dk-logo-tile">
+                    <BrandLogo name="calendar" size={26} />
+                  </span>
+                  <span className="dk-logo-tile">
+                    <BrandLogo name="docs" size={26} />
+                  </span>
+                  <span className="dk-logo-tile">
+                    <BrandLogo name="classroom" size={26} />
+                  </span>
+                  <span className="dk-arrow">→</span>
+                  <span className="dk-pill dk-pill--lime">6 clues</span>
                 </div>
-                <span className="pipe-action">+ Add task</span>
-              </div>
-              <div className="lp-pipe-row">
-                <BrandLogo name="calendar" size={34} />
-                <div>
-                  <em>Calendar · Tuesday 9:00 AM</em>
-                  <strong>Algebra II quiz · Room 214</strong>
+                <h3>
+                  Kokako assumes you have an upcoming <span>Science test on animals</span>
+                </h3>
+                <div className="dk-evidence">
+                  <span>Calendar</span>
+                  <p>Science — Animals Unit Test · Mon, Jan 4</p>
                 </div>
-                <span className="pipe-tag">Quiz</span>
-              </div>
-              <div className="lp-pipe-row">
-                <BrandLogo name="drive" size={34} />
-                <div>
-                  <em>Docs · edited 3 hr ago</em>
-                  <strong>Quadratic Functions — Unit 4 Notes</strong>
+                <div className="dk-evidence">
+                  <span>Email</span>
+                  <p>Science test on animals — study guide</p>
                 </div>
-                <span className="pipe-action">Study</span>
-              </div>
-              <div className="lp-pipe-row">
-                <BrandLogo name="classroom" size={34} />
-                <div>
-                  <em>Classroom · 4 classes</em>
-                  <strong>Science test on animals — clues found</strong>
+                <div className="dk-evidence">
+                  <span>Classroom</span>
+                  <p>Animals unit test review · due Jan 1</p>
                 </div>
-                <span className="pipe-tag">Spotted</span>
-              </div>
-              <div className="lp-pipe-flow" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <ArrowRight size={18} />
-              </div>
-              <div className="lp-pipe-result">
-                <span className="lime-tag">Now</span>
-                <div>
-                  <strong>Open to p.142 and do the first problem.</strong>
-                  <span>2 minutes · then the rest of the steps wait for you</span>
+                <div className="dk-panel-float">
+                  <span className="dk-pill dk-pill--dark">+ Add 3 prep tasks</span>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ASK CUE */}
-        <section className="lp-section" id="ask">
-          <div className="lp-container lp-ask-grid">
-            <div className="lp-ask-copy">
-              <p className="eyebrow">Ask Cue</p>
-              <h2>
-                Answers fast.
-                <br />
-                <em>Teaches faster.</em>
-              </h2>
-              <p>Snap a photo or paste a question. Choose how you want to learn it — a plain explanation, a walk-through, a quick quiz or flashcards.</p>
-              <div className="lp-mode-grid">
-                <div>
-                  <span className="lp-mode-icon lp-mode-icon--coral"><ListOrdered size={18} aria-hidden="true" /></span>
-                  <strong>Step-by-step</strong>
-                  <p>Reasoning, not just the last line.</p>
+        {/* HUMANIZER */}
+        <section className="dk-panel dk-panel--rose" id="humanizer">
+          <div className="dk-container dk-panel-grid">
+            <div className="dk-panel-art" aria-hidden="true">
+              <div className="dk-panel-mock dk-panel-mock--human">
+                <div className="dk-human-row">
+                  <span className="dk-human-label">Before</span>
+                  <p className="dk-human-before">
+                    &ldquo;In today&apos;s fast-paced world, it is important to note that plants <mark>utilize</mark> sunlight
+                    to <mark>facilitate</mark> the <mark>seamless tapestry</mark> of nature. <mark>Furthermore</mark>, we
+                    must <mark>delve into</mark> this <mark>multifaceted landscape</mark>.&rdquo;
+                  </p>
                 </div>
-                <div>
-                  <span className="lp-mode-icon lp-mode-icon--lime"><Brain size={18} aria-hidden="true" /></span>
-                  <strong>Quiz me</strong>
-                  <p>Five questions, easy to stretch.</p>
+                <div className="dk-human-arrow">↓</div>
+                <div className="dk-human-row dk-human-row--after">
+                  <span className="dk-human-label dk-human-label--after">After · Natural</span>
+                  <p className="dk-human-after">
+                    &ldquo;Now, remember that plants use sunlight to help the smooth mix of nature. Also, we must dig
+                    into this complex scene.&rdquo;
+                  </p>
                 </div>
-                <div>
-                  <span className="lp-mode-icon lp-mode-icon--sky"><Layers size={18} aria-hidden="true" /></span>
-                  <strong>Flashcards</strong>
-                  <p>Eight cards to cover and self-test.</p>
-                </div>
-                <div>
-                  <span className="lp-mode-icon lp-mode-icon--amber"><Sparkles size={18} aria-hidden="true" /></span>
-                  <strong>Explain</strong>
-                  <p>The idea in plain words.</p>
+                <div className="dk-panel-float">
+                  <span className="dk-pill dk-pill--dark">3 free rewrites a day</span>
+                  <span className="dk-float-note">30 on Plus</span>
                 </div>
               </div>
-              <p className="lp-ask-integrity">
-                <ShieldCheck size={17} aria-hidden="true" /> Plans, never pretends — Cue won&apos;t impersonate you, sit a live exam or dump answers without reasoning.
+            </div>
+            <div className="dk-panel-copy">
+              <span className="dk-panel-chip dk-panel-chip--new">New · Humanizer</span>
+              <h2>
+                Sound like you.
+                <br />
+                <em>Not a robot.</em>
+              </h2>
+              <p>
+                Paste your own draft and get it back natural — same facts, fewer stiff phrases. Pick Natural, Casual or
+                Concise. Limited on purpose: 3 free rewrites a day, 30 on Plus.
               </p>
-              <Link href="/login?next=%2Fapp%2Fask" className="btn btn--ink">
-                Try a question <ArrowUpRight size={17} aria-hidden="true" />
+              <ul className="dk-ticks">
+                <li>
+                  <Check size={16} aria-hidden="true" /> Keeps your meaning, facts and point of view
+                </li>
+                <li>
+                  <Check size={16} aria-hidden="true" /> Swaps &ldquo;delve into the tapestry&rdquo; for words you&apos;d actually say
+                </li>
+                <li>
+                  <Check size={16} aria-hidden="true" /> For your own writing — never to fake someone else&apos;s work
+                </li>
+              </ul>
+              <Link href="/login?next=%2Fapp%2Fhumanizer" className="dk-inline-link">
+                Try the humanizer <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
+          </div>
+        </section>
 
-            <div className="lp-ask-demo" aria-label="Example Ask Cue answer">
-              <div className="lp-ask-demo-top">
-                <div className="lp-ask-modes">
-                  <span>Explain</span>
-                  <span className="is-active"><ListOrdered size={13} aria-hidden="true" /> Step-by-step</span>
-                  <span>Quiz me</span>
-                  <span>Flashcards</span>
+        {/* CONNECTORS + ASK */}
+        <section className="dk-panel dk-panel--blue" id="connectors">
+          <div className="dk-container dk-panel-grid dk-panel-grid--flip">
+            <div className="dk-panel-copy">
+              <span className="dk-panel-chip">Connectors + Ask Kokako</span>
+              <h2>
+                All your school.
+                <br />
+                <em>One calm place.</em>
+              </h2>
+              <p>
+                Read-only Gmail, Calendar, Docs and Classroom turn what&apos;s due into one-tap tasks. Stuck? Ask Kokako gives
+                you the steps, the trap to avoid and a quick check — not just an answer.
+              </p>
+              <ul className="dk-ticks">
+                <li>
+                  <Check size={16} aria-hidden="true" /> Read-only connectors — revoke anytime, never sold
+                </li>
+                <li>
+                  <Check size={16} aria-hidden="true" /> Explain · Step-by-step · Quiz · Flashcards
+                </li>
+                <li>
+                  <Check size={16} aria-hidden="true" /> Photo or text questions, with a demo built in
+                </li>
+              </ul>
+            </div>
+            <div className="dk-panel-art" aria-hidden="true">
+              <div className="dk-panel-mock dk-panel-mock--ask">
+                <div className="dk-ask-top">
+                  <span className="dk-pill dk-pill--dark">Step-by-step</span>
+                  <span className="dk-mock-meta">Math · 2x + 5 = 17</span>
                 </div>
-                <span className="tag tag--demo">Live answer preview</span>
-              </div>
-              <div className="lp-ask-q">
-                <span className="lp-ask-q-label">Math · your question</span>
-                <p>Solve 2x + 5 = 17</p>
-              </div>
-              <div className="lp-ask-a">
                 <h3>Let&apos;s solve 2x + 5 = 17</h3>
-                <p className="lp-ask-goal"><strong>Goal:</strong> get <strong>x</strong> by itself.</p>
-                <ol>
+                <ol className="dk-ask-steps">
                   <li>
-                    <strong>Undo the addition first.</strong> Subtract 5 from both sides:
-                    <span className="lp-math">2x = 17 − 5 → 2x = 12</span>
+                    <strong>Undo the addition.</strong> Subtract 5 from both sides: 2x = 12
                   </li>
                   <li>
-                    <strong>Undo the multiplication.</strong> Divide both sides by 2:
-                    <span className="lp-math">x = 12 ÷ 2 → x = 6</span>
+                    <strong>Undo the multiplication.</strong> Divide by 2: x = 6
                   </li>
                   <li>
-                    <strong>Check it.</strong> 2(6) + 5 = 17. Both sides match.
+                    <strong>Check it.</strong> 2(6) + 5 = 17 ✓
                   </li>
                 </ol>
-                <div className="lp-answer-box">Final answer: <strong>x = 6</strong></div>
-                <div className="lp-trap">
-                  <strong>Common trap</strong>
-                  <p>Subtract 5 from both sides — and keep signs when you divide by a negative.</p>
+                <div className="dk-ask-answer">
+                  Final answer: <strong>x = 6</strong>
                 </div>
-                <div className="lp-quickcheck">
-                  <strong>Quick check</strong>
-                  <p>What would you do first to solve 3x − 4 = 11?</p>
-                </div>
-              </div>
-              <div className="lp-ask-demo-foot">
-                <span><CheckCircle2 size={14} aria-hidden="true" /> Saved to Library</span>
-                <div>
-                  <span className="lp-demo-chip">Quiz me</span>
-                  <span className="lp-demo-chip">Explain simpler</span>
+                <div className="dk-panel-float">
+                  <span className="dk-pill dk-pill--lime">Quiz me</span>
+                  <span className="dk-float-tag-dark">Explain simpler</span>
                 </div>
               </div>
             </div>
@@ -558,84 +500,100 @@ export default async function LandingPage() {
         </section>
 
         {/* PRICING */}
-        <section className="lp-section lp-section--tint" id="pricing">
-          <div className="lp-container">
-            <div className="lp-section-head lp-section-head--center">
-              <p className="eyebrow">Pricing</p>
+        <section className="dk-pricing" id="pricing">
+          <div className="dk-container">
+            <div className="dk-section-head">
+              <span className="dk-panel-chip">Pricing</span>
               <h2>
                 Free to get sorted.
                 <br />
                 <em>Plus when you want more.</em>
               </h2>
-              <p>Start free. Upgrade for unlimited AI help.</p>
+              <p>Start free. Upgrade for unlimited AI help and 30 humanizer rewrites a day.</p>
             </div>
-
-            <div className="lp-pricing-grid">
-              <article className="lp-price-card">
-                <div className="lp-price-head">
-                  <span className="lp-price-name">Free</span>
-                  <div className="lp-price-amount">
-                    <strong>$0</strong>
-                    <span>forever</span>
-                  </div>
-                  <p>Planner, focus, library and connectors.</p>
+            <div className="dk-price-grid">
+              <article className="dk-price-card">
+                <span className="dk-price-name">Free</span>
+                <div className="dk-price-amount">
+                  <strong>$0</strong>
+                  <span>forever</span>
                 </div>
-                <ul className="lp-price-features">
-                  <li><Check size={16} aria-hidden="true" /> One next step, tiny steps and planner</li>
-                  <li><Check size={16} aria-hidden="true" /> Focus timer and saved study library</li>
-                  <li><Check size={16} aria-hidden="true" /> 5 AI helps per day</li>
-                  <li><Check size={16} aria-hidden="true" /> Read-only Gmail, Calendar, Docs &amp; Classroom</li>
+                <p className="dk-price-sub">Everything you need to get sorted and try it all.</p>
+                <ul>
+                  <li>
+                    <Check size={16} aria-hidden="true" /> One next step, planner and focus timer
+                  </li>
+                  <li>
+                    <Check size={16} aria-hidden="true" /> Read-only Gmail, Calendar, Docs &amp; Classroom
+                  </li>
+                  <li>
+                    <Check size={16} aria-hidden="true" /> 5 AI helps + 3 humanizer rewrites a day
+                  </li>
+                  <li>
+                    <Check size={16} aria-hidden="true" /> Saved library on phone, tablet &amp; computer
+                  </li>
                 </ul>
-                <Link href="/login?next=%2Fapp" className="btn btn--ghost btn--full">
+                <Link href="/login?next=%2Fapp" className="dk-btn dk-btn--outline dk-btn--full">
                   Start free <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </article>
 
-              <article className="lp-price-card lp-price-card--plus">
-                <span className="lp-price-ribbon">Most popular</span>
-                <div className="lp-price-head">
-                  <span className="lp-price-name">Cue Plus</span>
-                  <div className="lp-price-amount">
-                    <strong>$34.99</strong>
-                    <span>/year · or $4.99/mo</span>
-                  </div>
-                  <p>Unlimited study help. 7 days free.</p>
+              <article className="dk-price-card dk-price-card--plus">
+                <span className="dk-price-ribbon">Most popular</span>
+                <span className="dk-price-name">Kokako Plus</span>
+                <div className="dk-price-amount">
+                  <strong>$34.99</strong>
+                  <span>/year · or $4.99/mo</span>
                 </div>
-                <ul className="lp-price-features">
-                  <li><Check size={16} aria-hidden="true" /> <strong>Unlimited AI helps</strong> — no daily cap</li>
-                  <li><Check size={16} aria-hidden="true" /> Photo questions with live vision AI</li>
-                  <li><Check size={16} aria-hidden="true" /> All four study modes + follow-ups</li>
-                  <li><Check size={16} aria-hidden="true" /> One Plus plan on every device</li>
+                <p className="dk-price-sub">Unlimited study help and more room to write. 7 days free.</p>
+                <ul>
+                  <li>
+                    <Check size={16} aria-hidden="true" /> <strong>Unlimited AI helps</strong> — no daily cap
+                  </li>
+                  <li>
+                    <Check size={16} aria-hidden="true" /> Photo questions with live vision AI
+                  </li>
+                  <li>
+                    <Check size={16} aria-hidden="true" /> 30 AI humanizer rewrites a day
+                  </li>
+                  <li>
+                    <Check size={16} aria-hidden="true" /> All four study modes + follow-ups
+                  </li>
+                  <li>
+                    <Check size={16} aria-hidden="true" /> One Plus plan on every device
+                  </li>
                 </ul>
-                <Link href="/login?next=%2Fapp%2Fsettings%3Ftab%3Dplan" className="btn btn--coral btn--full">
+                <Link href="/login?next=%2Fapp%2Fsettings%3Ftab%3Dplan" className="dk-btn dk-btn--browser dk-btn--full">
                   Start 7-day free trial <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <p className="lp-price-fine">Cancel anytime. Save 42% with yearly billing.</p>
+                <p className="dk-price-fine">Cancel anytime. Save 42% with yearly billing.</p>
               </article>
             </div>
-
-            <p className="lp-pricing-foot">
+            <p className="dk-price-foot">
               <ShieldCheck size={15} aria-hidden="true" /> No ads for minors. No selling student data. Cancel in two taps.
             </p>
           </div>
         </section>
 
         {/* FAQ */}
-        <section className="lp-section" id="faq">
-          <div className="lp-container lp-faq-grid">
+        <section className="dk-faq" id="faq">
+          <div className="dk-container dk-faq-grid">
             <div>
-              <p className="eyebrow">FAQ</p>
+              <span className="dk-panel-chip">FAQ</span>
               <h2>
                 Good to know
                 <br />
                 <em>before you start.</em>
               </h2>
-              <p className="lp-faq-intro">Still curious? Try the demo — one tap, sample data, nothing connected until you choose.</p>
-              <a href="/api/auth/demo?next=/app" className="btn btn--ink">
+              <p className="dk-faq-intro">
+                Still curious? Tap &ldquo;Open in your browser&rdquo; above — it takes one tap and uses sample data, so
+                nothing is connected until you choose.
+              </p>
+              <a href="/api/auth/demo?next=/app" className="dk-btn dk-btn--outline">
                 Try the demo <ArrowRight size={16} aria-hidden="true" />
               </a>
             </div>
-            <div className="lp-faq-list">
+            <div className="dk-faq-list">
               {FAQ.map((item, index) => (
                 <details key={item.q} open={index === 0}>
                   <summary>{item.q}</summary>
@@ -647,61 +605,61 @@ export default async function LandingPage() {
         </section>
 
         {/* FINAL CTA */}
-        <section className="lp-cta">
-          <div className="lp-container lp-cta-inner">
-            <div>
-              <p className="eyebrow eyebrow--lime">Never wonder what&apos;s next.</p>
-              <h2>
-                The assignment is already in your inbox.
-                <br />
-                <em>Let&apos;s make it smaller.</em>
-              </h2>
-            </div>
-            <div className="lp-cta-actions">
-              <Link href="/login" className="btn btn--lime btn--lg">
-                Start free <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <a href="/api/auth/demo?next=/app" className="btn btn--on-dark btn--lg">
-                Try the demo
-              </a>
-            </div>
+        <section className="dk-final">
+          <div className="dk-container dk-final-inner">
+            <span className="dk-panel-chip">Kokako AI</span>
+            <h2>
+              Never wonder
+              <br />
+              <em>what&apos;s next.</em>
+            </h2>
+            <p>Your school tools, one tiny next step, and an AI that helps you learn — and write — like you.</p>
+            <LandingCtas size="md" className="dk-cta-row--center" />
           </div>
         </section>
       </main>
 
-      <footer className="lp-footer">
-        <div className="lp-container lp-footer-inner">
-          <div className="lp-footer-brand">
+      <footer className="dk-footer">
+        <div className="dk-container dk-footer-grid">
+          <div className="dk-footer-brand">
             <Logo href="/" light />
             <p>Never wonder what&apos;s next. Built for students — and the grown-ups who love them.</p>
+            <div className="dk-footer-logos" aria-hidden="true">
+              <BrandLogo name="gmail" size={22} />
+              <BrandLogo name="calendar" size={22} />
+              <BrandLogo name="docs" size={22} />
+              <BrandLogo name="classroom" size={22} />
+            </div>
           </div>
-          <div className="lp-footer-cols">
+          <div className="dk-footer-cols">
             <div>
               <strong>Product</strong>
-              <Link href="#features">Why Cue</Link>
+              <Link href="#features">Today</Link>
+              <Link href="#suggestions">Suggestions</Link>
+              <Link href="#humanizer">Humanizer</Link>
               <Link href="#connectors">Connectors</Link>
-              <Link href="#ask">Ask Cue</Link>
               <Link href="#pricing">Pricing</Link>
             </div>
             <div>
               <strong>Get started</strong>
               <Link href="/login">Log in</Link>
               <a href="/api/auth/demo?next=/app">Demo workspace</a>
-              <Link href="/login?next=%2Fapp%2Fsettings%3Ftab%3Dplan">Cue Plus</Link>
+              <Link href="/login?next=%2Fapp%2Fsettings%3Ftab%3Dplan">Kokako Plus</Link>
+              <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
             </div>
             <div>
               <strong>Legal</strong>
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
-              <a href="mailto:support@cue.study">support@cue.study</a>
+              <a href="mailto:support@kokako.ai">support@kokako.ai</a>
             </div>
           </div>
         </div>
-        <div className="lp-container lp-footer-bottom">
-          <span>© 2026 Cue. Never wonder what&apos;s next.</span>
-          <span className="lp-footer-legal">
-            <span>Read-only connectors · No ads for minors</span>
-          </span>
+        <div className="dk-container dk-footer-bottom">
+          <span>© 2026 Kokako AI. Never wonder what&apos;s next.</span>
+          <span>Read-only connectors · No ads for minors · Made for students</span>
         </div>
       </footer>
     </div>

@@ -136,7 +136,7 @@ export default function ConnectorsClient() {
       setAddedIds((prev) => new Set(prev).add(itemId));
       setTaskTitles((prev) => new Set(prev).add(key));
       toast("Added to your plan.", "success");
-      window.dispatchEvent(new CustomEvent("cue:tasks-changed"));
+      window.dispatchEvent(new CustomEvent("kokako:tasks-changed"));
     } catch (err) {
       toast(err instanceof ApiError ? err.message : "Couldn't add that task.", "error");
     } finally {
@@ -214,7 +214,7 @@ export default function ConnectorsClient() {
           <p className="eyebrow">Connectors</p>
           <h2 className="page-title">School, connected.</h2>
           <p className="page-sub">
-            Gmail, Calendar, Docs and Classroom — read-only. Connect once and Cue keeps your plan in sync.
+            Gmail, Calendar, Docs and Classroom — read-only. Connect once and Kokako keeps your plan in sync.
           </p>
         </div>
         <div className="connector-actions">
@@ -396,7 +396,7 @@ export default function ConnectorsClient() {
                       `Help me study "${doc.title}".${doc.excerpt ? ` Notes: ${doc.excerpt.slice(0, 700)}` : ` Summary: ${doc.summary}`}`,
                     )}`}
                     className="btn btn--tiny btn--ghost"
-                    aria-label={`Study ${doc.title} with Cue`}
+                    aria-label={`Study ${doc.title} with Kokako`}
                   >
                     <BookOpen size={13} aria-hidden="true" /> Study
                   </Link>
@@ -457,7 +457,7 @@ export default function ConnectorsClient() {
 
       <p className="connector-foot-note">
         {isLive
-          ? "Connected read-only. Disconnect anytime — Cue stops syncing immediately."
+          ? "Connected read-only. Disconnect anytime — Kokako stops syncing immediately."
           : "You're exploring sample data. Connect Google Workspace to load your real school account — the guide takes about 5 minutes."}
       </p>
 

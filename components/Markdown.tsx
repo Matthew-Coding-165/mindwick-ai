@@ -5,7 +5,7 @@ import remarkGfm from "remark-gfm";
 
 export default function Markdown({ children }: { children: string }) {
   return (
-    <div className="prose-cue">
+    <div className="prose-kokako">
       <ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown>
     </div>
   );

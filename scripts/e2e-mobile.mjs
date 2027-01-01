@@ -1,5 +1,5 @@
 /**
- * Cue mobile smoke + screenshot pass (390×844, talk-back sizes).
+ * Kokako mobile smoke + screenshot pass (390×844, talk-back sizes).
  * Requires: production server at http://localhost:3000 and a clean demo store.
  * Run: node scripts/e2e-mobile.mjs
  */
@@ -83,10 +83,17 @@ async function visit(name, path, waitFor, action) {
 
 await visit("today", "/app", ".now-card");
 check((await page.locator(".bottom-nav").innerText()).includes("Suggestions"), "Bottom navigation includes the Suggestions tab");
+check((await page.locator(".bottom-nav").innerText()).includes("Humanizer"), "Bottom navigation includes the Humanizer tab");
 await visit("suggestions", "/app/suggestions", ".suggestion-card");
 await page.locator(".suggestion-card").first().waitFor();
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${EVIDENCE}/suggestions-390-viewport.png` });
+await visit("humanizer", "/app/humanizer", ".humanize-card", async () => {
+  await page.getByRole("button", { name: /Try an example/i }).click();
+  await page.getByRole("button", { name: /Humanize my writing/i }).click();
+  await page.locator(".humanize-output").waitFor({ timeout: 15000 });
+});
+check(true, "Humanizer runs on mobile and returns a rewrite");
 await visit("planner", "/app/planner", ".week-scroller");
 await visit("connectors", "/app/connectors", "#conn-gmail");
 await page.getByRole("tab", { name: /Calendar/ }).click();
@@ -107,7 +114,7 @@ await visit("focus", "/app/focus", ".focus-card");
 await visit("ask", "/app/ask", ".ask-card", async () => {
   await page.getByRole("button", { name: "Solve 2x + 5 = 17" }).click();
   await page.getByRole("button", { name: /Help me learn/i }).click();
-  await page.locator(".answer-card .prose-cue").waitFor({ timeout: 10000 });
+  await page.locator(".answer-card .prose-kokako").waitFor({ timeout: 10000 });
 });
 
 // Mobile bottom-nav navigation works.

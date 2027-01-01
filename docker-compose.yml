@@ -1,5 +1,5 @@
 services:
-  cue:
+  kokako:
     build: .
     ports:
       - "3000:3000"
@@ -8,9 +8,9 @@ services:
         required: false
     environment:
       NODE_ENV: production
-      CUE_DATA_DIR: /app/data
+      KOKAKO_DATA_DIR: /app/data
     volumes:
-      - cue_data:/app/data
+      - kokako_data:/app/data
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
@@ -20,4 +20,4 @@ services:
       retries: 3
 
 volumes:
-  cue_data:
+  kokako_data:

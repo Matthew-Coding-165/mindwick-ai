@@ -56,8 +56,8 @@ export default function PlannerClient() {
   useEffect(() => {
     void load(true);
     const onChanged = () => void load(false);
-    window.addEventListener("cue:tasks-changed", onChanged);
-    return () => window.removeEventListener("cue:tasks-changed", onChanged);
+    window.addEventListener("kokako:tasks-changed", onChanged);
+    return () => window.removeEventListener("kokako:tasks-changed", onChanged);
   }, [load]);
 
   const now = useMemo(() => new Date(), []);

@@ -18,7 +18,8 @@ import ThemePicker from "./ThemePicker";
 import AiSetupModal from "./AiSetupModal";
 import { useApp } from "./AppProvider";
 import { ApiError, api } from "@/lib/client";
-import { cx, formatDue, modeForGrade, modeLabel } from "@/lib/format";
+import { cx, formatDue, modeForGrade, modeLabel, todayKey } from "@/lib/format";
+import { humanizeLimitFor } from "@/lib/limits";
 import type { UserPublic } from "@/lib/types";
 
 const GRADES = [
@@ -74,7 +75,7 @@ export default function SettingsClient() {
     checkoutHandled.current = true;
     setTab("plan");
     if (status === "success") {
-      void refreshUser().then(() => toast("You're on Cue Plus. Unlimited AI help is live.", "success"));
+      void refreshUser().then(() => toast("You're on Kokako Plus. Unlimited AI help is live.", "success"));
     } else if (status === "cancel") {
       toast("Checkout cancelled. No charge was made.", "default");
     } else {
@@ -139,7 +140,7 @@ export default function SettingsClient() {
 
   async function deleteAccount() {
     const confirmed = window.confirm(
-      "Delete your Cue account and all of its tasks, focus logs, study helps and connector data? This can't be undone.",
+      "Delete your Kokako account and all of its tasks, focus logs, study helps and connector data? This can't be undone.",
     );
     if (!confirmed) return;
     setDeleting(true);
@@ -153,6 +154,9 @@ export default function SettingsClient() {
   }
 
   const usagePct = Math.min(100, Math.round((aiUsedToday / 5) * 100));
+  const humanizeLimit = humanizeLimitFor(user.plan);
+  const humanizeUsed = user.humanizeUsesDate === todayKey(new Date()) ? user.humanizeUsesCount ?? 0 : 0;
+  const humanizePct = Math.min(100, Math.round((humanizeUsed / humanizeLimit) * 100));
   const panelProps = {
     role: "tabpanel" as const,
     id: tabPanelId(tabsId, tab),
@@ -164,7 +168,7 @@ export default function SettingsClient() {
       <section className="page-head settings-head">
         <div>
           <p className="eyebrow">Settings</p>
-          <h2 className="page-title">Make Cue yours.</h2>
+          <h2 className="page-title">Make Kokako yours.</h2>
         </div>
       </section>
 
@@ -306,10 +310,10 @@ export default function SettingsClient() {
             <div className="settings-card-head">
               <div>
                 <p className="eyebrow">Plan</p>
-                <h3 id="settings-plan">Your Cue plan</h3>
+                <h3 id="settings-plan">Your Kokako plan</h3>
               </div>
               <span className={cx("plan-pill", isPlus ? "plan-pill--plus" : "plan-pill--free")}>
-                {isPlus ? "Cue Plus" : "Free"}
+                {isPlus ? "Kokako Plus" : "Free"}
               </span>
             </div>
 
@@ -320,7 +324,7 @@ export default function SettingsClient() {
                   <span>{user.planInterval === "yearly" ? "per year" : "per month"}</span>
                 </div>
                 <p className="plan-copy">
-                  Unlimited AI help, photo questions and every study mode.
+                  Unlimited AI help, photo questions, every study mode and {humanizeLimit} humanizer rewrites a day.
                   {user.planRenewsAt ? (
                     <>
                       {" "}
@@ -328,6 +332,23 @@ export default function SettingsClient() {
                     </>
                   ) : null}
                 </p>
+                <div className="usage-block">
+                  <div className="usage-row">
+                    <span>Humanizer rewrites today</span>
+                    <strong className="num">{humanizeUsed} / {humanizeLimit}</strong>
+                  </div>
+                  <div
+                    className="usage-meter"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={humanizeLimit}
+                    aria-valuenow={humanizeUsed}
+                    aria-label="Humanizer rewrites used today"
+                  >
+                    <span style={{ width: `${humanizePct}%` }} />
+                  </div>
+                  <p className="usage-note">{humanizeLimit} a day included with Plus. Resets every day.</p>
+                </div>
                 {user.stripeCustomerId ? (
                   <button type="button" className="btn btn--ink" onClick={() => void manageBilling()} disabled={billingBusy}>
                     {billingBusy ? "Opening…" : "Manage billing"} <ArrowUpRight size={16} aria-hidden="true" />
@@ -369,6 +390,23 @@ export default function SettingsClient() {
                   </div>
                   <p className="usage-note">Resets every day. Planner, focus, library and connectors stay free.</p>
                 </div>
+                <div className="usage-block">
+                  <div className="usage-row">
+                    <span>Humanizer rewrites today</span>
+                    <strong className="num">{humanizeUsed} / {humanizeLimit}</strong>
+                  </div>
+                  <div
+                    className="usage-meter"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={humanizeLimit}
+                    aria-valuenow={humanizeUsed}
+                    aria-label="Humanizer rewrites used today"
+                  >
+                    <span style={{ width: `${humanizePct}%` }} />
+                  </div>
+                  <p className="usage-note">Free plan: {humanizeLimit} rewrites a day. Plus gets {humanizeLimitFor("plus")}.</p>
+                </div>
                 <button type="button" className="btn btn--coral" onClick={() => openUpgrade()}>
                   <Sparkles size={16} aria-hidden="true" /> Start 7-day free trial
                 </button>
@@ -390,7 +428,7 @@ export default function SettingsClient() {
             <div className="settings-card-head">
               <div>
                 <p className="eyebrow">AI helper</p>
-                <h3 id="settings-ai">Ask Cue&apos;s brain</h3>
+                <h3 id="settings-ai">Ask Kokako&apos;s brain</h3>
               </div>
               <span className={cx("tag", config.aiConfigured ? "tag--green" : "tag--demo")}>
                 {config.aiConfigured ? "Connected" : "Demo tutor"}
@@ -400,7 +438,7 @@ export default function SettingsClient() {
             {config.aiConfigured ? (
               <div className="ai-status">
                 <p className="ai-status-lede">
-                  Live answers are on with <strong>{friendlyModel(config.aiModel)}</strong>
+                  Live answers and Humanizer rewrites are on with <strong>{friendlyModel(config.aiModel)}</strong>
                   {config.aiProviderLabel && config.aiProviderLabel !== "Not connected" ? (
                     <>
                       {" "}
@@ -411,12 +449,16 @@ export default function SettingsClient() {
                 </p>
                 <div className="ai-status-rows">
                   <div>
-                    <span>Text &amp; photo questions</span>
+                    <span>Ask Kokako (text &amp; photos)</span>
+                    <strong>Ready</strong>
+                  </div>
+                  <div>
+                    <span>Humanizer</span>
                     <strong>Ready</strong>
                   </div>
                   <div>
                     <span>Free plan</span>
-                    <strong>5 AI helps a day</strong>
+                    <strong>5 helps · 3 rewrites a day</strong>
                   </div>
                 </div>
                 {config.aiKeySource === "store" ? (
@@ -430,8 +472,8 @@ export default function SettingsClient() {
             ) : (
               <div className="ai-disconnected">
                 <p className="ai-status-lede">
-                  You&apos;re using sample answers. Add a <strong>free NVIDIA key</strong> for real answers on any question
-                  or photo. About 2 minutes, no card.
+                  You&apos;re using sample answers and the demo humanizer. Add a <strong>free NVIDIA key</strong> for live
+                  answers on any question or photo, plus full natural rewrites. About 2 minutes, no card.
                 </p>
                 <button type="button" className="btn btn--coral" onClick={() => setAiSetupOpen(true)}>
                   <Sparkles size={16} aria-hidden="true" /> Connect AI with NVIDIA
@@ -440,7 +482,7 @@ export default function SettingsClient() {
             )}
 
             <p className="settings-privacy-line">
-              Plans, not answers: Cue won&apos;t sit an exam for you, and your data is never sold.{" "}
+              Plans, not answers: Kokako won&apos;t sit an exam for you, and your data is never sold.{" "}
               <Link href="/privacy" className="quiet-link">
                 Privacy
               </Link>
@@ -472,7 +514,7 @@ export default function SettingsClient() {
               </button>
             </div>
             <p className="settings-privacy-line">
-              <CheckCircle2 size={14} aria-hidden="true" /> Questions? <strong>support@cue.study</strong>
+              <CheckCircle2 size={14} aria-hidden="true" /> Questions? <strong>support@kokako.ai</strong>
             </p>
           </section>
         </div>

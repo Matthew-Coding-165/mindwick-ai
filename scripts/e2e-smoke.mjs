@@ -1,5 +1,5 @@
 /**
- * Cue end-to-end smoke test (desktop).
+ * Kokako end-to-end smoke test (desktop).
  * Requires: production server running at http://localhost:3000 and a clean demo store.
  * Run: node scripts/e2e-smoke.mjs
  */
@@ -40,8 +40,8 @@ try {
   const landingTitle = await page.title();
   const landingDescription = await page.locator('meta[name="description"]').getAttribute("content");
   check(
-    /Cue AI/.test(landingTitle) && /Cue AI/.test(landingDescription ?? ""),
-    `Landing is search-ready: title + description name Cue AI (${landingTitle})`,
+    /Kokako AI/.test(landingTitle) && /Kokako AI/.test(landingDescription ?? ""),
+    `Landing is search-ready: title + description name Kokako AI (${landingTitle})`,
   );
   const structuredData = await page.evaluate(() => {
     const el = document.querySelector('script[type="application/ld+json"]');
@@ -76,7 +76,28 @@ try {
     "robots.txt + sitemap.xml are served and keep the private workspace out of search",
   );
   check(seo.ogStatus === 200 && /image\/png/.test(seo.ogType ?? ""), "Social share image /og.png is served");
-  await page.getByRole("link", { name: /Try the live demo/i }).first().click();
+  await page.screenshot({ path: `${EVIDENCE}/landing-hero-1440.png` });
+  const demoLinks = page.getByRole("link", { name: /Open in your browser/i });
+  check((await demoLinks.count()) >= 2, "Landing has 'Open in your browser' demo button in hero and final CTA");
+  const downloadBtn = page.getByRole("button", { name: /^Download for / }).first();
+  const downloadLabel = await downloadBtn.innerText();
+  check(
+    /^Download for (Mac|Windows|Linux|iPhone|iPad|Android|your device)$/.test(downloadLabel.trim()),
+    `Landing device-aware download button adapts to this device ("${downloadLabel.trim()}")`,
+  );
+  await downloadBtn.click();
+  const installDialog = page.getByRole("dialog");
+  await installDialog.waitFor({ timeout: 6000 });
+  check(
+    /Get Kokako on /.test(await installDialog.locator("h2").innerText()) &&
+      (await installDialog.innerText()).includes("Or try the demo in your browser"),
+    "Download button opens device-specific install steps plus a browser fallback",
+  );
+  await page.screenshot({ path: `${EVIDENCE}/landing-install-1440.png` });
+  await installDialog.getByRole("button", { name: "Close dialog" }).click();
+  await installDialog.waitFor({ state: "detached" });
+  await page.screenshot({ path: `${EVIDENCE}/landing-1440.png`, fullPage: true });
+  await demoLinks.first().click();
   await page.waitForURL("**/app", { timeout: 20000 });
   await page.locator(".now-card").waitFor({ timeout: 15000 });
   await page.locator(".now-first-text").waitFor();
@@ -128,13 +149,77 @@ try {
   await row.locator(".status-chip--green").waitFor();
   check((await row.innerText()).includes("Handed in"), "A task moves through Done → Handed in");
 
-  /* 4. Ask Cue + free cap + demo upgrade */
-  await page.locator(".side-nav").getByRole("link", { name: /Ask Cue/ }).click();
+  /* 3B. AI Humanizer — limited free rewrites, stock-phrase cleanup, upgrade on the 4th */
+  await page.locator(".side-nav").getByRole("link", { name: "Humanizer" }).click();
+  await page.waitForURL("**/app/humanizer");
+  await page.locator(".humanize-card").waitFor();
+  check(
+    (await page.locator(".usage-card-top").innerText()).includes("3 of 3 rewrites left today"),
+    "Humanizer starts with 3 free rewrites today",
+  );
+  await page.getByRole("button", { name: /Try an example/i }).click();
+  const humanizeSample = await page.locator("#humanize-input").inputValue();
+  check(/delve into|fast-paced world/.test(humanizeSample), "Humanizer example loads a stiff AI-sounding draft");
+  await page.getByRole("button", { name: /Humanize my writing/i }).click();
+  await page.locator(".humanize-output").waitFor({ timeout: 15000 });
+  const humanized = await page.locator(".humanize-output").innerText();
+  check(
+    humanized !== humanizeSample && !/fast-paced world|delve into|tapestry|multifaceted/i.test(humanized),
+    "Humanizer removes the stiff AI stock phrases from the draft",
+  );
+  check(
+    /Now,|Also,|On top of that|So,/.test(humanized) && /remember that|dig into/i.test(humanized),
+    "Humanizer rewrites it with natural transitions and plain words",
+  );
+  await page.waitForFunction(
+    () => document.querySelector(".usage-card-top")?.textContent?.includes("2 of 3 rewrites left today"),
+    null,
+    { timeout: 8000 },
+  );
+  check(true, "Humanizer usage counts down after a rewrite");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${EVIDENCE}/humanizer-1440.png`, fullPage: true });
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const okResponse = page.waitForResponse(
+      (res) => res.url().includes("/api/humanize") && res.status() === 200,
+      { timeout: 10000 },
+    );
+    await page.getByRole("button", { name: /Humanize my writing/i }).click();
+    await okResponse;
+  }
+  await page.waitForFunction(
+    () => document.querySelector(".usage-card-top")?.textContent?.includes("0 of 3 rewrites left today"),
+    null,
+    { timeout: 8000 },
+  );
+  check(true, "Free plan allows 3 humanizer rewrites a day");
+
+  const humanizeLimited = page.waitForResponse(
+    (res) => res.url().includes("/api/humanize") && res.status() === 402,
+    { timeout: 10000 },
+  );
+  await page.getByRole("button", { name: /Humanize my writing/i }).click();
+  await humanizeLimited;
+  const humanizeUpgrade = page.getByRole("dialog");
+  await humanizeUpgrade.waitFor({ timeout: 8000 });
+  check(
+    (await humanizeUpgrade.innerText()).includes("30 AI humanizer rewrites a day"),
+    "4th humanizer rewrite of the day triggers the upgrade dialog",
+  );
+  await page.screenshot({ path: `${EVIDENCE}/humanizer-upgrade-1440.png` });
+  await humanizeUpgrade.getByRole("button", { name: "Close dialog" }).click();
+  await humanizeUpgrade.waitFor({ state: "detached" });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(200);
+
+  /* 4. Ask Kokako + free cap + demo upgrade */
+  await page.locator(".side-nav").getByRole("link", { name: /Ask Kokako/ }).click();
   await page.waitForURL("**/app/ask");
   await page.locator(".ask-card").waitFor();
   await page.getByRole("button", { name: "Solve 2x + 5 = 17" }).click();
   await page.getByRole("button", { name: /Help me learn/i }).click();
-  await page.locator(".answer-card .prose-cue").waitFor({ timeout: 10000 });
+  await page.locator(".answer-card .prose-kokako").waitFor({ timeout: 10000 });
   const answer = await page.locator(".answer-card").innerText();
   check(
     answer.includes("Final answer") && /x\s*=\s*6/.test(answer),
@@ -151,7 +236,7 @@ try {
 
   await page.getByRole("button", { name: "Quiz me", exact: true }).click();
   await page.waitForFunction(
-    () => document.querySelector(".answer-card .prose-cue")?.textContent?.includes("Quick quiz — Linear equations"),
+    () => document.querySelector(".answer-card .prose-kokako")?.textContent?.includes("Quick quiz — Linear equations"),
     { timeout: 10000 },
   );
   check(true, "Follow-up 'Quiz me' generates a quiz and uses the next help");
@@ -165,7 +250,7 @@ try {
     await page.getByRole("button", { name: /Help me learn/i }).click();
     await okResponse;
     await page.waitForFunction(
-      () => document.querySelector(".answer-card .prose-cue")?.textContent?.includes("Photosynthesis"),
+      () => document.querySelector(".answer-card .prose-kokako")?.textContent?.includes("Photosynthesis"),
       null,
       { timeout: 10000 },
     );
@@ -180,17 +265,17 @@ try {
   await limitedResponse;
   const upgrade = page.getByRole("dialog");
   await upgrade.waitFor({ timeout: 8000 });
-  check((await upgrade.innerText()).includes("Unlock Cue Plus"), "6th AI help of the day triggers the upgrade dialog");
+  check((await upgrade.innerText()).includes("Unlock Kokako Plus"), "6th AI help of the day triggers the upgrade dialog");
   await page.screenshot({ path: `${EVIDENCE}/upgrade-modal-1440.png` });
 
   await upgrade.getByRole("button", { name: /Start 7-day free trial/i }).click();
   await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10000 });
-  await waitText(page.locator(".toast"), "Cue Plus is active");
+  await waitText(page.locator(".toast"), "Kokako Plus is active");
   await page.waitForFunction(
     () => document.querySelector(".usage-card")?.textContent?.includes("Unlimited AI help"),
     { timeout: 8000 },
   );
-  check(true, "Demo checkout activates Cue Plus and removes the cap");
+  check(true, "Demo checkout activates Kokako Plus and removes the cap");
 
   const upgradedAsk = page.waitForResponse(
     (res) => res.url().includes("/api/ai/ask") && res.status() === 200,
@@ -199,11 +284,34 @@ try {
   await page.getByRole("button", { name: /Help me learn/i }).click();
   await upgradedAsk;
   await page.waitForFunction(
-    () => document.querySelector(".answer-card .prose-cue")?.textContent?.includes("Photosynthesis"),
+    () => document.querySelector(".answer-card .prose-kokako")?.textContent?.includes("Photosynthesis"),
     null,
     { timeout: 10000 },
   );
   check(true, "AI help succeeds after upgrading");
+
+  // Kokako Plus raises the Humanizer allowance to 30 a day.
+  await page.locator(".side-nav").getByRole("link", { name: "Humanizer" }).click();
+  await page.waitForURL("**/app/humanizer");
+  await page.locator(".humanize-card").waitFor();
+  check(
+    (await page.locator(".usage-card-top").innerText()).includes("27 of 30 rewrites left today"),
+    "Kokako Plus raises the humanizer allowance to 30 a day",
+  );
+  await page.getByRole("button", { name: /Try an example/i }).click();
+  const plusHumanize = page.waitForResponse(
+    (res) => res.url().includes("/api/humanize") && res.status() === 200,
+    { timeout: 10000 },
+  );
+  await page.getByRole("button", { name: /Humanize my writing/i }).click();
+  await plusHumanize;
+  await page.locator(".humanize-output").waitFor({ timeout: 10000 });
+  await page.waitForFunction(
+    () => document.querySelector(".usage-card-top")?.textContent?.includes("26 of 30 rewrites left today"),
+    null,
+    { timeout: 8000 },
+  );
+  check(true, "Humanizer works after upgrading and counts down from 30");
 
   /* 5. Focus timer */
   await page.goto(`${BASE}/app/focus`, { waitUntil: "networkidle" });
@@ -275,7 +383,7 @@ try {
   await page.locator(".suggestion-card").first().waitFor({ timeout: 15000 });
   const animalCard = page.locator(".suggestion-card").filter({ hasText: "Science test on animals" }).first();
   check(
-    (await animalCard.locator("h3").innerText()).includes("Cue assumes you have an upcoming Science test on animals"),
+    (await animalCard.locator("h3").innerText()).includes("Kokako assumes you have an upcoming Science test on animals"),
     "Suggestions infers the upcoming Science test on animals",
   );
   check((await animalCard.locator(".evidence-row").count()) >= 5, "Suggestion cites 5+ clues across Gmail, Calendar, Docs and Classroom");
@@ -299,7 +407,7 @@ try {
   );
   check(await animalCard.getByRole("button", { name: /Prep tasks added/i }).isVisible(), "Prep task button confirms success");
 
-  await page.getByRole("button", { name: /Cue missed a test/i }).click();
+  await page.getByRole("button", { name: /Kokako missed a test/i }).click();
   const reportDialog = page.getByRole("dialog");
   await reportDialog.waitFor();
   await reportDialog.getByLabel("School").fill("Northgate High");
@@ -369,7 +477,7 @@ try {
   await page.getByRole("tab", { name: "You" }).click();
   await page.getByRole("tab", { name: "Plan" }).click();
   await page.locator(".plan-card-settings").waitFor();
-  check((await page.locator(".plan-card-settings").innerText()).includes("Cue Plus"), "Settings reflects the active Plus plan");
+  check((await page.locator(".plan-card-settings").innerText()).includes("Kokako Plus"), "Settings reflects the active Plus plan");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${EVIDENCE}/settings-plan-1440.png`, fullPage: true });
   await page.getByRole("tab", { name: "You" }).click();

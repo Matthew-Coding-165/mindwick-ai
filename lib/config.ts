@@ -69,6 +69,8 @@ export function toPublicUser(user: User): UserPublic {
     stripeCustomerId: user.stripeCustomerId,
     aiUsesDate: user.aiUsesDate,
     aiUsesCount: user.aiUsesCount,
+    humanizeUsesDate: user.humanizeUsesDate,
+    humanizeUsesCount: user.humanizeUsesCount ?? 0,
     isDemo: user.isDemo,
     googleConnected: Boolean(user.google),
     googleEmail: user.google?.email,

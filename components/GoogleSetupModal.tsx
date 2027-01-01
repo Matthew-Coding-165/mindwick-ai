@@ -82,7 +82,7 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
         <p>
           Connect your real <strong>Gmail, Calendar, Docs and Classroom</strong>. Google requires every app to use its own
           sign-in key, so you&apos;ll create a free one in your Google account. Follow the 4 steps below — copy and paste
-          each value into Cue, and we&apos;ll finish the connection.
+          each value into Kokako, and we&apos;ll finish the connection.
         </p>
       </div>
 
@@ -91,7 +91,7 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
           <span className="setup-step-num">1</span>
           <div className="setup-step-body">
             <h3>Create a free Google Cloud project</h3>
-            <p>Open Google Cloud, click <strong>Create project</strong>, name it <strong>Cue</strong>, and click Create.</p>
+            <p>Open Google Cloud, click <strong>Create project</strong>, name it <strong>Kokako</strong>, and click Create.</p>
             <a
               href="https://console.cloud.google.com/projectcreate"
               target="_blank"
@@ -108,7 +108,7 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
           <div className="setup-step-body">
             <h3>Turn on the 4 school tools</h3>
             <p>
-              Open each link below and click the blue <strong>Enable</strong> button. Make sure your <strong>Cue</strong>{" "}
+              Open each link below and click the blue <strong>Enable</strong> button. Make sure your <strong>Kokako</strong>{" "}
               project is selected at the top of Google Cloud.
             </p>
             <div className="setup-api-grid">
@@ -135,7 +135,7 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
             <h3>Create a sign-in key</h3>
             <p>
               Open <strong>Google Auth Platform → Clients</strong>. If Google asks you to set up a consent screen first,
-              choose <strong>External</strong>, enter <strong>Cue</strong> as the app name and your email, save, then add
+              choose <strong>External</strong>, enter <strong>Kokako</strong> as the app name and your email, save, then add
               your own Gmail address under <strong>Audience → Test users</strong>.
             </p>
             <div className="setup-links">
@@ -157,7 +157,7 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
               </a>
             </div>
             <p>
-              Click <strong>Create client</strong> → <strong>Web application</strong>, name it Cue. Under{" "}
+              Click <strong>Create client</strong> → <strong>Web application</strong>, name it Kokako. Under{" "}
               <strong>Authorized redirect URIs</strong>, click <strong>Add URI</strong> and paste this exact address:
             </p>
             <div className="setup-copy-row">
@@ -220,8 +220,8 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
 
       <p className="setup-privacy">
         <ShieldCheck size={14} aria-hidden="true" />
-        Cue asks Google for <strong>read-only</strong> access. It can read schoolwork, but it cannot send email, edit files
-        or change your calendar. Your sign-in key stays on this Cue server and is never shown to students or visitors.
+        Kokako asks Google for <strong>read-only</strong> access. It can read schoolwork, but it cannot send email, edit files
+        or change your calendar. Your sign-in key stays on this Kokako server and is never shown to students or visitors.
       </p>
     </Modal>
   );

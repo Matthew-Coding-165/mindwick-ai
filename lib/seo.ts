@@ -1,14 +1,18 @@
 import { headers } from "next/headers";
 
-export const SITE_NAME = "Cue";
-export const SITE_TITLE = "Cue AI — Never wonder what's next.";
-export const SITE_TITLE_FULL = "Cue AI — Never wonder what's next. | AI study planner & homework help";
+export const SITE_NAME = "Kokako";
+export const SITE_TITLE = "Kokako AI — Never wonder what's next.";
+export const SITE_TITLE_FULL = "Kokako AI — Never wonder what's next. | Study planner, AI tutor & humanizer";
 export const SITE_DESCRIPTION =
-  "Cue AI is the study app that connects your Gmail, Calendar, Docs and Classroom, spots upcoming tests before they sneak up, turns work into one tiny next step, and gives step-by-step AI help that actually teaches.";
+  "Kokako AI is the study app that connects your Gmail, Calendar, Docs and Classroom, spots upcoming tests before they sneak up, turns work into one tiny next step, helps you learn with step-by-step AI help, and includes an AI humanizer that makes your own writing sound natural.";
 export const SITE_KEYWORDS = [
-  "Cue AI",
-  "Cue study app",
-  "Cue app for students",
+  "Kokako AI",
+  "Kokako",
+  "Kokako study app",
+  "Kokako humanizer",
+  "AI humanizer",
+  "humanize AI text",
+  "make writing sound human",
   "AI study planner",
   "AI homework help",
   "study app for high school",
@@ -19,12 +23,12 @@ export const SITE_KEYWORDS = [
   "free study app",
 ];
 export const SITE_OG_DESCRIPTION =
-  "Your school tools, connected. Upcoming tests, spotted early. One tiny next step, and study help that teaches.";
+  "Your school tools, connected. Tests spotted early. One tiny next step. Study help that teaches — and a humanizer that sounds like you.";
 export const OG_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "Cue — School, already sorted. Never wonder what's next.",
+  alt: "Kokako AI — School, already sorted. Never wonder what's next.",
 };
 
 /** Sync fallback: explicit env origin (APP_URL, or Render's URL) else localhost. */

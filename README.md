@@ -1,43 +1,70 @@
-# Cue — Never wonder what's next.
+# Kokako AI — Never wonder what's next.
 
-Cue (also searched as **Cue AI**) is a subscription study app for middle and high school students. It connects **Gmail, Google Calendar, Google Docs/Drive and Google Classroom**, spots upcoming tests before they sneak up, turns what's due into **one tiny next step**, and helps students actually learn with step-by-step AI study help instead of just handing over answers.
+Kokako (searched as **Kokako AI**) is a subscription study app for middle and high school students. It connects **Gmail, Google Calendar, Google Docs/Drive and Google Classroom**, spots upcoming tests before they sneak up, turns what's due into **one tiny next step**, helps students learn with step-by-step AI study help, and includes a limited **AI Humanizer** that makes their own writing sound natural.
 
-- **Public repo:** https://github.com/Matthew-Coding-165/cue-study
-- **Temporary live demo (Cloudflare Quick Tunnel):** https://reflections-hung-wait-marilyn.trycloudflare.com
-  - The tunnel points at this Mac and only lives while it is running; the address changes if the tunnel restarts.
-  - For a permanent public URL + custom domain, see [Going live](#going-live-a-real-public-website-and-domain).
+- **Public repo (GitHub):** https://github.com/Matthew-Coding-165/kokako-ai
+- **Temporary live demo (Cloudflare Quick Tunnel):** https://surround-pipeline-clara-moss.trycloudflare.com
+  - The tunnel points at this Mac and only lives while it is running; the address changes if the tunnel restarts. For a permanent public URL + custom domain, see [Going live](#going-live-a-real-public-website-and-domain).
+
+## Why "Kokako"?
+
+"Cue AI" (and the other candidates we checked — Studora, Studeo, StudyMint, Nextora, Swotly, Studia, Studaro, Studivia, Quoll, Kinglet and more) were already used by other apps. So we renamed to **Kokako AI** — named after the kōkako, a rare New Zealand forest bird known for a song that carries across the forest.
+
+How the name was checked (Jan 2026):
+
+- Web searches for `"Kokako AI"` returned no AI/study product using the name (results were Koko/Kooko AI, unrelated).
+- GitHub search for `kokako` and `kokako-ai` returned no repositories.
+- npm: `kokako-ai` was unregistered (404); the `.ai` WHOIS registry returned "Domain not found" for `kokako.ai`.
+- `kokako.com` and `kokako.io` belong to unrelated businesses (a New Zealand coffee roaster and others), and "Kokako" is a real bird name — so it is unique in the study-AI space, but **check trademarks and domain availability yourself before a commercial launch**. We have not purchased any domain.
 
 ## What's in the app
 
 | Tab | What it does |
 | --- | --- |
-| **Today** | Two sub-tabs: **Now** shows one two-minute first step on the Now card plus an **Up next** list of what's on deck. **School** shows school mail turned into one-tap tasks, upcoming calendar events and recent class docs. Fits one desktop screen. |
-| **Suggestions** | Cross-source inference: Cue scans Gmail, Calendar, Docs and Classroom for clues pointing to the same test (for example 2 emails + a study guide + slides + a calendar exam + a Classroom review → *"Cue assumes you have an upcoming Science test on animals"*), shows the evidence, infers a likely test shape and builds 3 prep tasks. A **"Cue missed a test"** form asks for school, grade, subject, topic and date. |
-| **Ask Cue** | Explain, Step-by-step, Quiz me and Flashcards from text or a photo. Shows reasoning, a common trap, a quick check and follow-ups. It won't sit an exam or impersonate the student. |
-| **Planner** | One week, seven day columns, inbox for undated tasks, done → handed-in states. |
+| **Today** | Two sub-tabs: **Now** shows one two-minute first step on the Now card plus an **Up next** list. **School** shows school mail turned into one-tap tasks, upcoming calendar events and recent class docs. Fits one desktop screen. |
+| **Suggestions** | Cross-source inference: scans Gmail, Calendar, Docs and Classroom for clues pointing to the same test (e.g. *"Kokako assumes you have an upcoming Science test on animals"*), shows the evidence, infers a likely test shape and builds 3 prep tasks. A **"Kokako missed a test"** form asks for school, grade, subject, topic and date. |
+| **Ask Kokako** | Explain, Step-by-step, Quiz me and Flashcards from text or a photo. Shows reasoning, a common trap, a quick check and follow-ups. Won't sit an exam or impersonate the student. |
+| **Humanizer** | New, deliberately limited: paste your own draft and get it back natural in a **Natural**, **Casual** or **Concise** voice. Same facts, stiff AI-ish phrases removed, robot phrases highlighted, before/after word count, Copy and Edit-again. **3 free rewrites a day; 30 a day on Kokako Plus.** Free: $0; Plus: $4.99/mo or $34.99/yr. |
+| **Planner** | One week, seven day columns, undated inbox, done → handed-in states. |
 | **Focus** | 2 / 15 / 25 / 45-minute timer, tiny-step checklist, optional ambient noise, session log, no shame streaks. |
-| **Library** | Two tabs: **Saved helps** and **Class docs**, with search across the active tab. |
-| **Connectors** | Four tabs — **Gmail · Calendar · Docs · Classroom** — with real app logos, demo data until Google is connected, read-only status, and a 4-step in-app Google setup guide. |
-| **Settings** | Five short tabs: **You** (name, grade, school), **Look** (six colour themes), **Plan** (usage + Cue Plus), **AI** (NVIDIA NIM setup), **Data** (export / delete). |
+| **Library** | Two tabs: **Saved helps** and **Class docs**, with search. |
+| **Connectors** | Four tabs — **Gmail · Calendar · Docs · Classroom** — real app logos, demo data until Google is connected, read-only status, 4-step in-app Google setup guide. |
+| **Settings** | Five short tabs: **You** (name, grade, school), **Look** (six colour themes), **Plan** (AI + humanizer usage, upgrade), **AI** (NVIDIA NIM setup, mentions Humanizer), **Data** (export / delete). |
 
-### Simple by design
+### The Humanizer, in detail
+
+- **What it does:** rewrites the student's *own* draft to sound like a person wrote it — replacing stock AI phrases ("delve into", "tapestry", "furthermore", "it is important to note", "utilize", "seamless", "multifaceted", "navigate the landscape"…), adding natural contractions and varying the rhythm.
+- **Tones:** Natural (default), Casual, Concise (trims filler and fillers like very/really/basically).
+- **Live mode:** uses the same NVIDIA NIM connection as Ask Kokako with a strict "keep facts, names, numbers, citations and opinion; add nothing" prompt. **Demo mode (no key):** deterministic rule-based phrase cleanup, clearly labelled "Demo humanizer".
+- **Limits:** Free = **3 rewrites/day**, Plus = **30 rewrites/day**. Usage resets daily and is stored per user (`humanizeUsesDate`, `humanizeUsesCount`). The 4th free rewrite returns `402 LIMIT_REACHED` and opens the upgrade dialog.
+- **Guardrails:** the UI and prompt state it is for the student's own writing, not to fake someone else's work or dodge AI detectors — it makes their draft clearer, not dishonest.
+- **API:** `POST /api/humanize` `{ text, tone }` → `{ result: { rewritten, source, tells, notes, wordsBefore, wordsAfter }, user, remaining, limit }`. Validation: 30–4,000 characters.
+- **Result panel:** rewritten text, "Robot-ish phrases spotted in your draft", what changed, word counts, Copy and Edit-it-again.
+
+### Landing page (Discord-inspired)
+
+- Deep indigo/violet gradient hero with bold uppercase display type, lime italic accents, floating product mockups and little sparkles.
+- Top bar: logo, Features / Humanizer / Connectors / Pricing / FAQ, Log in, **Open Kokako**.
+- Two hero buttons (also repeated at the bottom):
+  - **Open in your browser** → `/api/auth/demo?next=/app` (one-tap demo workspace).
+  - **Download for Mac / Windows / Linux / iPhone / iPad / Android** (auto-detected from the device) → if the browser fires `beforeinstallprompt` it triggers the real install prompt; otherwise it opens a step-by-step install sheet for that OS, with a "Try the demo in your browser" fallback. It's a PWA, so it installs straight from the browser — no app store, no fake binary.
+- Four big gradient panels (Today, Suggestions, Humanizer, Connectors + Ask Kokako), pricing cards, FAQ accordion, final CTA and footer with the GitHub link.
+
+### Simple, themed and accessible
 
 - **Motto:** *Never wonder what's next.*
-- **More tabs, less scrolling:** Today, Settings, Connectors and Library each use accessible tabs (arrow keys work) so every screen stays short. Today fits a 1440×900 screen without scrolling.
-- **Colour themes:** Settings → **Look** has six palettes — Lime, Ocean, Grape, Sunset, Berry and Mint. Picking one switches buttons, highlights, tags, the sidebar and the landing page instantly. The choice persists in `localStorage` and is applied before first paint (no flash).
-- **Accessible:** skip link, semantic landmarks, WAI-ARIA tabs with roving focus, focus-trapped modals, visible focus rings, text contrast ≥ 4.5:1 for normal text, touch targets ≥ 24px, reduced-motion support. Audited with axe-core (0 WCAG A/AA/2.2 AA violations on tested pages) and a custom contrast checker.
-- **AI in about 2 minutes:** Settings → **AI** → **Connect AI with NVIDIA** gives three plain steps with a button to open NVIDIA, paste the `nvapi-...` key and click **Save & test key**. No config files or terminal.
-- **Google in about 5 minutes:** Connectors → **Connect Google Workspace** opens a 4-step guide with direct links to create a Google Cloud project, enable the four APIs, create the sign-in key, copy the exact redirect address with one button, and paste the Client ID + Secret back into Cue.
-- **No dead ends:** if Cue can't infer tests, Suggestions explains why and offers **"Cue missed a test"**. If Google sign-in isn't configured yet, Login points to the demo instead of a dead button.
+- **More tabs, less scrolling:** Today, Settings, Connectors and Library each use accessible tabs (arrow keys work). Today fits a 1440×900 screen without page scroll.
+- **Colour themes:** Settings → Look has six palettes — Lime, Ocean, Grape, Sunset, Berry, Mint. One click switches buttons, highlights, tags, the sidebar and the landing page; stored in `localStorage` and applied before first paint.
+- **Accessibility:** axe-core (WCAG A/AA/2.2 AA + best practice) reports **0 violations** on the landing page, install modal, Today (Now + School), Suggestions + report modal, Ask Kokako, Humanizer (empty + result), Planner, Focus, Library, Connectors, Settings tabs and the NVIDIA setup modal. Text contrast ≥ 4.5:1 for normal text, tablists with roving focus, focus-trapped modals, skip link, ≥ 24px targets, reduced-motion support.
 
 ### How it makes money
 
 | Plan | Price | What you get |
 | --- | --- | --- |
-| **Free** | $0 | Planner, Now card, tiny steps, Focus, Library, read-only connectors, Suggestions, **5 AI helps per day** |
-| **Cue Plus** | **$4.99/month** or **$34.99/year** after a 7-day free trial | Unlimited AI helps, photo questions, all study modes, follow-ups, one plan on every device |
+| **Free** | $0 | Planner, Now card, tiny steps, Focus, Library, read-only connectors, Suggestions, **5 AI helps/day**, **3 humanizer rewrites/day** |
+| **Kokako Plus** | **$4.99/month** or **$34.99/year** after a 7-day free trial | Unlimited AI helps, photo questions, all modes, follow-ups, **30 humanizer rewrites/day**, one plan on every device |
 
-The 6th AI request of the day for a free user opens the upgrade dialog. No ads for minors, no selling student data, cancel any time.
+The 6th AI help of the day opens the upgrade dialog; so does the 4th humanizer rewrite. No ads for minors, no selling student data, cancel any time.
 
 ## Run it locally
 
@@ -48,156 +75,131 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-Open http://localhost:3000 → **Try the live demo**. No configuration is needed to try every screen: the AI uses a built-in demo tutor, connectors use sample data, and upgrades activate in demo mode.
-
-Production build:
+Open http://localhost:3000 → **Open in your browser** for the demo workspace. No configuration is needed to try every screen: the AI uses a built-in demo tutor, the Humanizer uses its rule-based demo, connectors use sample data, and upgrades activate in demo mode.
 
 ```bash
 npm run build
 npm run start      # http://localhost:3000
 ```
 
-## AI setup (NVIDIA NIM — primary)
+## AI setup (NVIDIA NIM — primary, powers Ask Kokako + the Humanizer)
 
-Cue is built around **NVIDIA NIM** with **Nemotron 3 Ultra 550B A55B** (`nvidia/nemotron-3-ultra-550b-a55b`) — OpenAI-compatible at `https://integrate.api.nvidia.com/v1` with a free developer API key.
+Kokako's primary AI is **NVIDIA NIM** with **Nemotron 3 Ultra 550B A55B** (`nvidia/nemotron-3-ultra-550b-a55b`) — OpenAI-compatible at `https://integrate.api.nvidia.com/v1` with a free developer API key.
 
-**Easiest way (in the app):** Settings → **AI** → **Connect AI with NVIDIA**.
+**Easiest (in the app):** Settings → **AI** → **Connect AI with NVIDIA**. Click **Open Nemotron 3 Ultra on NVIDIA**, copy an `nvapi-...` key, paste it, **Save & test key**. Photo questions use `nvidia/nemotron-3.5-super-vl-120b-a12b` by default.
 
-1. Click **Open Nemotron 3 Ultra on NVIDIA**, sign in / create a free NVIDIA account, copy an API key (`nvapi-...`).
-2. Paste it into Cue and click **Save & test key**. Cue verifies it with a small live request, then saves it server-side.
-3. Photo questions use `nvidia/nemotron-3.5-super-vl-120b-a12b` by default (configurable with `NVIDIA_VISION_MODEL`). Text questions use Nemotron 3 Ultra.
-
-**Developer way (environment variables):**
+**Environment variables:**
 
 ```bash
 NVIDIA_API_KEY=nvapi-...
 NVIDIA_MODEL=nvidia/nemotron-3-ultra-550b-a55b
 NVIDIA_VISION_MODEL=nvidia/nemotron-3.5-super-vl-120b-a12b
 # optional fallbacks if NVIDIA isn't set:
-# AI_API_KEY / AI_BASE_URL / AI_MODEL (any OpenAI-compatible endpoint), OPENAI_API_KEY, GEMINI_API_KEY
+# AI_API_KEY / AI_BASE_URL / AI_MODEL, OPENAI_API_KEY, GEMINI_API_KEY
 ```
 
-Note: NVIDIA's free developer API is a shared trial tier (rate limits apply, and NVIDIA's trial terms allow it to use prompts/outputs to improve its products). For a commercial launch, review current NVIDIA terms or use a paid/enterprise endpoint.
+Note: NVIDIA's free developer API is a shared trial tier (rate limits apply, and its trial terms allow use of prompts/outputs to improve its products). Review current terms before a commercial launch.
 
-## Google connector setup (in about 5 minutes)
+## Google connector setup (about 5 minutes)
 
-**In the app:** Connectors → **Connect Google Workspace**. The guide links to:
+**In the app:** Connectors → **Connect Google Workspace**. The guide links to Google Cloud project creation, the four APIs (Gmail, Calendar, Drive, Classroom), OAuth client creation with a copyable redirect URI (`https://your-domain/api/auth/google/callback`), and a form to paste the Client ID + Secret. Env vars `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` also work; in-app setup takes priority.
 
-1. Google Cloud project creation.
-2. Gmail API, Google Calendar API, Google Drive API and Google Classroom API — enable each.
-3. Google Auth Platform → Clients → Create client → Web application, with the redirect address Cue shows and copies for you (`https://your-domain/api/auth/google/callback`). If Google asks for a consent screen, choose External, add your app name and email, and add your own Gmail as a Test user.
-4. Paste the Client ID and Client Secret into Cue → **Save & connect Google**.
-
-For developers, `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` env vars work too; in-app setup takes priority.
-
-**Google verification:** while the OAuth app is in Testing mode only listed test users can connect. Public launch beyond your test users requires Google OAuth verification (Gmail/Drive/Classroom scopes are restricted/sensitive). Cue asks for read-only scopes only.
+**Google verification:** in Testing mode only listed test users can connect. Public launch requires Google OAuth verification for the restricted/sensitive scopes. Kokako asks for read-only scopes only.
 
 ## Billing setup (Stripe)
 
-- Without Stripe keys, **Start 7-day free trial** activates Plus instantly in demo mode (no card, no revenue).
-- With `STRIPE_SECRET_KEY`: Cue creates real Stripe Checkout subscriptions ($4.99/mo, $34.99/yr, 7-day trial) with inline prices — no price IDs to create.
-- Add a webhook for `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted` to `https://your-domain/api/billing/webhook`, and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
-- Enable the Stripe **Customer portal** so the Settings "Manage billing" button works.
+- Without keys, **Start 7-day free trial** activates Plus instantly in demo mode (no revenue).
+- With `STRIPE_SECRET_KEY`: real Stripe Checkout subscriptions ($4.99/mo, $34.99/yr, 7-day trial, inline prices).
+- Webhook: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → `https://your-domain/api/billing/webhook`, secret in `STRIPE_WEBHOOK_SECRET`.
+- Enable the Stripe Customer portal for "Manage billing".
 
-## SEO — ready to be found as "Cue AI"
+## SEO — built to be found as "Kokako AI"
 
-The landing page ships everything search engines need once it's on a real domain:
+- `<title>` `Kokako AI — Never wonder what's next. | Study planner, AI tutor & humanizer`, meta description mentioning the Humanizer, keywords for "Kokako AI", "Kokako humanizer", "AI humanizer", "AI study planner" and more.
+- Open Graph + Twitter cards with a custom 1200×630 `public/og.png`; canonical URL.
+- JSON-LD: `WebSite`, `Organization`, `SoftwareApplication` (Free / $4.99 / $34.99 offers, feature list including the Humanizer, `sameAs` the GitHub repo) and `FAQPage`.
+- `robots.txt` (blocks `/app` and `/api`), `sitemap.xml`, `llms.txt`.
+- Canonical, OG, JSON-LD, robots and sitemap URLs are built per request from `APP_URL` (or `RENDER_EXTERNAL_URL`, or the request's forwarded host) so they follow whatever domain the app is served on.
 
-- `<title>` and meta description naming **Cue AI**, plus keywords, author, canonical URL.
-- Open Graph + Twitter card with `public/og.png` (1200×630).
-- JSON-LD structured data: `WebSite`, `Organization`, `SoftwareApplication` (with Free / $4.99 / $34.99 offers) and `FAQPage` matching the on-page FAQ.
-- `robots.txt` (allows the landing; blocks `/app` and `/api`), `sitemap.xml`, and `llms.txt` for AI search tools.
-- Semantic headings, one `<h1>`, descriptive link text and fast server-rendered content.
-- Canonical, OG and JSON-LD URLs are built from `APP_URL` at request time, so they follow the live domain (no rebuild needed).
-
-Search engines only index the live site at a stable domain. See the next section, then follow [DEPLOYMENT.md](./DEPLOYMENT.md) Step 4 to submit it in Google Search Console.
+Search engines only index a live site at a stable domain — see the next section, then follow [DEPLOYMENT.md](./DEPLOYMENT.md) Step 4 to submit it in Google Search Console. No one can guarantee a #1 ranking, but a unique name plus a matching GitHub repo (`kokako-ai`), README and site gives "kokako ai" a clear path once indexed.
 
 ## Going live: a real public website and domain
 
-Everything is prepared for one-click Render deployment (`render.yaml` + `Dockerfile` with a persistent disk). The only steps that need **your** login are:
+Everything is prepared for one-click Render deployment (`render.yaml` + `Dockerfile` with a persistent disk). The only steps that need **your** login/payment:
 
-1. **Host it.** Go to Render → **New → Blueprint** → pick `Matthew-Coding-165/cue-study`. Render reads `render.yaml`, builds the Dockerfile and mounts a 1 GB disk at `/app/data`. Persistent disks need Render's paid Starter plan (about $7/month).
-2. **Set the URL.** In Render, set `APP_URL` to `https://cue-study.onrender.com` (or your custom domain) and redeploy/restart. In-app setup for AI/Google works right after deploy, or you can set env vars (`NVIDIA_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`).
-3. **Add a custom domain** (recommended, about $10–$15/year): Render → Settings → Custom Domains, then add the DNS records at your registrar. Update `APP_URL` to the custom domain.
-4. **Get found on Google:** add the domain to Google Search Console, submit `https://yourdomain.com/sitemap.xml`, and request indexing for the homepage. Ranking for "cue ai" takes time and links; being indexed is quick.
+1. **Host it.** Render → **New → Blueprint** → pick `Matthew-Coding-165/kokako-ai`. Render reads `render.yaml`, builds the Dockerfile and mounts a 1 GB disk at `/app/data` (needs Render's paid Starter plan, ~$7/month).
+2. **Set `APP_URL`** to `https://kokako-ai.onrender.com` (or your domain) and restart. Add `NVIDIA_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` as you enable each.
+3. **Custom domain (recommended):** at research time `kokako.ai` was unregistered — re-check availability at a registrar, buy it, add it in Render → Settings → Custom Domains, add the DNS records, then update `APP_URL`.
+4. **Search Console:** add the domain, submit `https://yourdomain.com/sitemap.xml`, request indexing for the homepage.
 
-Detailed click-by-click steps are in [`DEPLOYMENT.md`](./DEPLOYMENT.md).
+Full click-by-click steps are in [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
 ## Tests
 
-With the production server running on port 3000 and a clean demo store (`rm -f data/store.json`):
+With the production server on port 3000 and a clean demo store (`rm -f data/store.json`):
 
 ```bash
 npm run typecheck
-npm run test:e2e      # desktop: SEO endpoints + JSON-LD, auth, tabs, logos, capture, hand-in, 5-help cap, upgrade, timer,
-                      # connectors tabs + Google guide, Suggestions inference + missed-test flow, planner, library tabs + search,
-                      # settings tabs, keyboard tab nav, colour themes (apply, persist, reset), NVIDIA setup validation
-npm run test:mobile   # 390×844: overflow + bottom nav + Today tabs + connector/library/settings tabs + all pages + screenshots
+npm run test:e2e      # desktop: landing SEO + JSON-LD + device-aware download + install sheet, demo login, Today tabs,
+                      # capture, hand-in, Humanizer (3/day cap, rewrite quality, upgrade on 4th, Plus raises to 30),
+                      # Ask Kokako (5/day cap), upgrade, Focus timer, Connectors tabs + Google guide, Suggestions,
+                      # Planner, Library tabs, Settings tabs + keyboard nav + colour themes + NVIDIA setup validation
+npm run test:mobile   # 390x844: overflow, bottom nav (Today · Suggestions · Ask · Humanizer · Planner), tabs,
+                      # Humanizer rewrite on mobile, every page + screenshots
 ```
 
-Screenshots from the rendered passes live in `reports/design-evidence/` (git-ignored); the design evidence record is `reports/design-evidence.json`.
+Screenshots land in `reports/design-evidence/` (git-ignored); the design evidence record is `reports/design-evidence.json`.
 
 ## Project map
 
 ```text
 app/
-  page.tsx                 landing (motto, features, connectors, Ask Cue, pricing, FAQ, JSON-LD, runtime metadata)
+  page.tsx                 Discord-style landing (hero, gradient panels, device CTAs, pricing, FAQ, JSON-LD)
   layout.tsx               root metadata, theme no-flash script, PWA
-  robots.ts, sitemap.ts    generated at request time from APP_URL
+  robots.ts, sitemap.ts    per-request from APP_URL / forwarded host
   login/page.tsx           Google sign-in + demo entry
-  privacy/page.tsx         privacy policy (template — review before launch)
-  terms/page.tsx           terms of service (template — review before launch)
+  privacy/page.tsx, terms/page.tsx   legal templates — review before launch
   app/
     page.tsx               Today (Now / School tabs)
     suggestions/           test inferences + missed-test form
-    ask/                   Ask Cue
-    planner/               week planner
-    focus/                 focus timer
-    library/               Library (Saved helps / Class docs tabs)
-    connectors/            Gmail / Calendar / Docs / Classroom tabs + Google setup guide
-    settings/              Settings tabs: You · Look · Plan · AI · Data
+    ask/                   Ask Kokako
+    humanizer/             AI Humanizer (limited)
+    planner/, focus/, library/, connectors/, settings/
   api/
-    setup/ai/              save + verify NVIDIA key (server-side)
-    setup/google/          save Google OAuth client credentials (server-side)
-    suggestions/           scans connectors + reported tests → ranked suggestions
-    reported-tests/        create/delete "Cue missed a test" entries
+    humanize/              limited humanizer endpoint (3/day free, 30/day Plus)
     ai/ask/                tutor endpoint (5/day free cap + live/demo)
-    tasks/, connectors/, billing/, account/, auth/, dashboard/, library/, focus/, me/, health/
-components/                AppShell, page clients, Tabs, ThemePicker, AiSetupModal, GoogleSetupModal, BrandLogo, …
+    setup/ai/, setup/google/   in-app credential setup (server-side)
+    suggestions/, reported-tests/, tasks/, connectors/, billing/, account/, auth/, dashboard/, library/, focus/, me/, health/
+components/                AppShell, DashboardClient, AskClient, HumanizerClient, LandingCtas, Tabs, ThemePicker,
+                           AiSetupModal, GoogleSetupModal, BrandLogo, Modal, …
 lib/
-  seo.ts                   shared site title/description/keywords + runtime siteUrl()
+  seo.ts                   shared title/description/keywords + per-request site URL
   themes.ts                colour palettes + applyTheme()
+  limits.ts                daily allowances (5 AI helps / 3 humanizer free, 30 Plus)
+  ai.ts                    NVIDIA NIM client, demo tutor, humanizer (live prompt + rule-based demo)
   insights.ts              cross-source inference (clusters, test shape, prep tasks)
-  ai.ts                    NVIDIA NIM client + demo tutor
-  google.ts                OAuth helpers + stored credentials
-  config.ts                client config, public URL derivation
-  store.ts                 JSON file store (data/store.json or CUE_DATA_DIR)
-  demo.ts                  time-relative demo tasks + connectors data
-  connectors.ts            live Google sync + cache
-  types.ts, format.ts, steps.ts, auth.ts, http.ts, client.ts
+  google.ts, config.ts, store.ts, demo.ts, connectors.ts, types.ts, format.ts, steps.ts, auth.ts, http.ts, client.ts
 public/
   logos/                   real app logos (Gmail, Calendar, Docs, Slides, Sheets, Drive, Classroom, NVIDIA)
-  og.png                   1200×630 social share image
-  llms.txt                 plain-text site summary for AI search tools
-  manifest.webmanifest, sw.js, icons/
+  og.png                   1200×630 social share image (Kokako)
+  llms.txt, manifest.webmanifest, sw.js, icons/
 scripts/e2e-smoke.mjs, scripts/e2e-mobile.mjs
 Dockerfile, docker-compose.yml, render.yaml, .env.example, DEPLOYMENT.md
 ```
 
 ## Platform support (iOS, Android, computers)
 
-- **iPhone/iPad:** Safari → Share → **Add to Home Screen**.
-- **Android:** Chrome install prompt; opens full-screen with bottom navigation.
-- **Computers:** any modern browser; installable in Chrome/Edge.
+- **iPhone/iPad:** Safari → Share → **Add to Home Screen** (the landing "Download for iPhone/iPad" button explains this).
+- **Android:** Chrome install prompt or ⋮ → **Install app**.
+- **Mac/Windows/Linux:** Chrome/Edge address-bar install or menu → Install as app (Safari: File → Add to Dock).
 
 ## Important limits before a public launch
 
-- **Storage:** single JSON file store (`data/store.json` or `CUE_DATA_DIR`). Needs one always-on container with a persistent disk (Render/Railway/Fly/VPS). Not for Vercel/Netlify serverless without moving to Postgres/Redis.
-- **Demo account is shared:** every visitor who clicks "Explore the demo" uses the same demo user (Alex), so demo tasks, settings and in-app credentials are shared. Before a real public launch, set AI/Google env vars and consider putting in-app setup behind an owner/admin role.
-- **Google OAuth verification:** required before public users outside your test list can connect Google accounts.
-- **NVIDIA free tier:** shared trial capacity, may be rate-limited, terms can change. Test before relying on it at scale.
-- **AI quality:** Nemotron 3 Ultra is a text model; photo questions depend on the separate vision model. Always check AI output.
-- **Stripe:** without keys, upgrades are demo-only. With keys, add the webhook and test with Stripe test cards first.
-- **Legal:** privacy and terms pages are starting templates, not legal advice. Replace `support@cue.study` with a real support address and review COPPA/FERPA/state student-privacy obligations.
-- **Rate limiting/abuse:** free-tier gating exists, but no global rate limiter, email verification or CAPTCHA yet. Add those before a large launch.
-- **Logos:** Gmail, Google Calendar, Google Docs, Google Slides, Google Sheets, Google Drive, Google Classroom and NVIDIA logos are trademarks of their respective owners, used only to identify integrations. App icons are original.
+- **Storage:** single JSON file store (`data/store.json` or `KOKAKO_DATA_DIR`). Needs one always-on container with a persistent disk (Render/Railway/Fly/VPS); not for serverless hosts without moving to Postgres.
+- **Demo account is shared:** every visitor who clicks the demo uses the same demo user (Alex), so demo tasks, settings and in-app credentials are shared. Before a real public launch, set AI/Google env vars and consider restricting in-app setup.
+- **Humanizer:** the demo (no AI key) mode is rule-based and deliberately simple. Live mode quality depends on the model. Limits are per user per day; there is no global rate limiter yet.
+- **Google OAuth verification:** required before public users outside your test list can connect.
+- **NVIDIA free tier:** shared trial capacity, may be rate-limited or change.
+- **Stripe:** demo-only without keys; test with Stripe test cards first.
+- **Legal:** privacy and terms are starting templates, not legal advice; replace `support@kokako.ai` with a real support address and review COPPA/FERPA/state obligations. "Kokako" is a real bird name — do a trademark check before launch.
+- **Logos:** Gmail, Google Calendar, Google Docs, Google Slides, Google Sheets, Google Drive, Google Classroom and NVIDIA logos are trademarks of their owners, used only to identify integrations. App icons are original.

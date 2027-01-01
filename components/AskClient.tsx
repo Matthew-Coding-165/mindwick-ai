@@ -217,8 +217,8 @@ export default function AskClient() {
     <div className="page page--ask">
       <section className="page-head">
         <div>
-          <p className="eyebrow">Ask Cue</p>
-          <h2 className="page-title">Stuck? Ask Cue.</h2>
+          <p className="eyebrow">Ask Kokako</p>
+          <h2 className="page-title">Stuck? Ask Kokako.</h2>
           <p className="page-sub">Steps, not just answers. Type it, paste it or add a photo.</p>
         </div>
         <div className="usage-card">

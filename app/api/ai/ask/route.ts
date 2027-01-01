@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   if (user.plan === "free" && usesToday >= FREE_AI_LIMIT) {
     return NextResponse.json(
       {
-        error: "You've used today's 5 free AI helps. Upgrade to Cue Plus for unlimited help.",
+        error: "You've used today's 5 free AI helps. Upgrade to Kokako Plus for unlimited help.",
         code: "LIMIT_REACHED",
       },
       { status: 402 },
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
       imageDataUrl,
     });
   } catch (error) {
-    console.error("[cue] Tutor request failed", error);
+    console.error("[kokako] Tutor request failed", error);
     return NextResponse.json(
       { error: "The tutor couldn't answer just now. Please try again.", code: "AI_ERROR" },
       { status: 502 },

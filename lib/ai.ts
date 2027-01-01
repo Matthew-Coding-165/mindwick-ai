@@ -1,5 +1,5 @@
 import { readStore } from "./store";
-import type { AiSource, StudyMode } from "./types";
+import type { AiSource, HumanizeTone, StudyMode } from "./types";
 
 export const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
 export const NVIDIA_MODEL = "nvidia/nemotron-3-ultra-550b-a55b";
@@ -153,7 +153,7 @@ const MODE_INSTRUCTIONS: Record<StudyMode, string> = {
     "Create 8 flashcards as a Markdown table with columns Front | Back. Keep each card short and test one idea. Add a one-line study tip at the end.",
 };
 
-const SYSTEM_PROMPT = `You are Cue, a warm, sharp study coach for students in grades 6–12.
+const SYSTEM_PROMPT = `You are Kokako, a warm, sharp study coach for students in grades 6–12.
 You help students understand and practice material — you never impersonate them, sit a live exam for them, or do graded work for them to copy.
 Adapt the reading level to the student's grade, keep a teen-respectful tone (never childish), and use clean Markdown only (headings, bold, numbered lists, tables where useful).
 If an image is attached, read it carefully. If the problem is blurry, cut off, or ambiguous, say exactly what is unclear instead of guessing.
@@ -616,4 +616,338 @@ export async function askTutor(req: TutorRequest): Promise<{ answer: string; sou
     return { answer: demoTutorAnswer(req), source: "demo" };
   }
   return askLiveAi(req);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                         Humanizer — sound like you                         */
+/* -------------------------------------------------------------------------- */
+
+export interface HumanizeRequest {
+  text: string;
+  tone: HumanizeTone;
+  grade?: string;
+}
+
+export interface HumanizeOutput {
+  rewritten: string;
+  source: AiSource;
+  tells: string[];
+  notes: string[];
+  wordsBefore: number;
+  wordsAfter: number;
+}
+
+const AI_TELLS: Array<{ label: string; pattern: RegExp }> = [
+  { label: "delve into", pattern: /\bdelv(?:e|es|ed|ing)\s+(?:deep(?:er)?\s+)?into\b/i },
+  { label: "tapestry", pattern: /\btapestry\b/i },
+  { label: "testament to", pattern: /\btestament\s+to\b/i },
+  { label: "furthermore", pattern: /\bfurthermore\b/i },
+  { label: "moreover", pattern: /\bmoreover\b/i },
+  { label: "additionally", pattern: /\badditionally\b/i },
+  { label: "in conclusion", pattern: /\bin\s+conclusion\b/i },
+  { label: "it is important to note", pattern: /\bit\s+is\s+important\s+to\s+note\b/i },
+  { label: "it is worth noting", pattern: /\bit\s+is\s+worth\s+noting\b/i },
+  { label: "plays a crucial role", pattern: /\bplays?\s+a\s+(?:crucial|vital|pivotal|key)\s+role\b/i },
+  { label: "in today's world", pattern: /\bin\s+today(?:'|’)?s\s+(?:fast-paced\s+)?world\b/i },
+  { label: "ever-evolving", pattern: /\bever[- ]evolving\b/i },
+  { label: "unlock", pattern: /\bunlock(?:s|ed|ing)?\b/i },
+  { label: "leverage", pattern: /\bleverag(?:e|es|ed|ing)\b/i },
+  { label: "utilize", pattern: /\butiliz(?:e|es|ed|ing|ation)\b/i },
+  { label: "seamless", pattern: /\bseamless(?:ly)?\b/i },
+  { label: "robust", pattern: /\brobust\b/i },
+  { label: "pivotal", pattern: /\bpivotal\b/i },
+  { label: "comprehensive", pattern: /\bcomprehensive\b/i },
+  { label: "multifaceted", pattern: /\bmultifaceted\b/i },
+  { label: "landscape / realm", pattern: /\b(?:landscape|realm)\b/i },
+  { label: "navigate", pattern: /\bnavigat(?:e|es|ed|ing)\b/i },
+  { label: "foster", pattern: /\bfoster(?:s|ed|ing)?\b/i },
+  { label: "showcase", pattern: /\bshowcas(?:e|es|ed|ing)\b/i },
+  { label: "underscore", pattern: /\bunderscor(?:e|es|ed|ing)\b/i },
+  { label: "elevate", pattern: /\belevat(?:e|es|ed|ing)\b/i },
+  { label: "embark", pattern: /\bembark(?:s|ed|ing)?\b/i },
+  { label: "myriad", pattern: /\bmyriad\b/i },
+  { label: "notably", pattern: /\bnotably\b/i },
+  { label: "ultimately", pattern: /\bultimately\b/i },
+  { label: "in order to", pattern: /\bin\s+order\s+to\b/i },
+  { label: "due to the fact that", pattern: /\bdue\s+to\s+the\s+fact\s+that\b/i },
+];
+
+/** AI-sounding phrases found in a draft (unique, in reading order of the list). */
+export function findAiTells(text: string): string[] {
+  return AI_TELLS.filter((tell) => tell.pattern.test(text)).map((tell) => tell.label);
+}
+
+export function countWords(text: string): number {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+function matchCase(source: string, replacement: string): string {
+  if (!source) return replacement;
+  if (source.length > 1 && source === source.toUpperCase() && /[A-Z]/.test(source)) return replacement.toUpperCase();
+  if (source[0] === source[0].toUpperCase() && /[A-Za-z]/.test(source[0])) {
+    return replacement[0].toUpperCase() + replacement.slice(1);
+  }
+  return replacement;
+}
+
+/** Order matters: phrases first, then word swaps, then contractions. */
+const DEMO_REPLACEMENTS: Array<{ pattern: RegExp; to: string }> = [
+  { pattern: /\bin\s+today(?:'|’)?s\s+(?:fast-paced\s+)?world,?\s*/gi, to: "now, " },
+  { pattern: /\bin\s+the\s+ever[- ]evolving\s+world\s+of\b/gi, to: "in" },
+  { pattern: /\bever[- ]evolving\b/gi, to: "changing" },
+  { pattern: /\bdelve\s+deeper\s+into\b/gi, to: "dig deeper into" },
+  { pattern: /\bdelves\s+(?:deep(?:er)?\s+)?into\b/gi, to: "digs into" },
+  { pattern: /\bdelving\s+(?:deep(?:er)?\s+)?into\b/gi, to: "digging into" },
+  { pattern: /\bdelved\s+(?:deep(?:er)?\s+)?into\b/gi, to: "dug into" },
+  { pattern: /\bdelve\s+(?:deep(?:er)?\s+)?into\b/gi, to: "dig into" },
+  { pattern: /\bit\s+is\s+important\s+to\s+note\s+that\b/gi, to: "remember that" },
+  { pattern: /\bit\s+is\s+worth\s+noting\s+that\b/gi, to: "note that" },
+  { pattern: /\bit\s+is\s+important\s+to\s+note\b/gi, to: "remember" },
+  { pattern: /\bit\s+is\s+worth\s+noting\b/gi, to: "note this" },
+  { pattern: /\bit\s+is\s+evident\s+that\b/gi, to: "clearly" },
+  { pattern: /\bplays\s+a\s+(?:crucial|vital|pivotal|key)\s+role\s+in\b/gi, to: "matters a lot for" },
+  { pattern: /\bplay\s+a\s+(?:crucial|vital|pivotal|key)\s+role\s+in\b/gi, to: "matter a lot for" },
+  { pattern: /\bin\s+conclusion\b/gi, to: "so" },
+  { pattern: /\bfurthermore\b/gi, to: "also" },
+  { pattern: /\bmoreover\b/gi, to: "on top of that" },
+  { pattern: /\badditionally\b/gi, to: "plus" },
+  { pattern: /\bultimately\b/gi, to: "in the end" },
+  { pattern: /\bnotably,?\s*/gi, to: "" },
+  { pattern: /\btestament\s+to\b/gi, to: "sign of" },
+  { pattern: /\btapestry\b/gi, to: "mix" },
+  { pattern: /\b(?:a\s+)?myriad\s+of\b/gi, to: "many" },
+  { pattern: /\bmyriad\b/gi, to: "many" },
+  { pattern: /\bindividuals\b/gi, to: "people" },
+  { pattern: /\bnumerous\b/gi, to: "many" },
+  { pattern: /\ba\s+large\s+number\s+of\b/gi, to: "many" },
+  { pattern: /\bdue\s+to\s+the\s+fact\s+that\b/gi, to: "because" },
+  { pattern: /\bin\s+spite\s+of\s+the\s+fact\s+that\b/gi, to: "although" },
+  { pattern: /\bat\s+this\s+point\s+in\s+time\b/gi, to: "now" },
+  { pattern: /\bin\s+order\s+to\b/gi, to: "to" },
+  { pattern: /\bfor\s+the\s+purpose\s+of\b/gi, to: "to" },
+  { pattern: /\bwith\s+regard\s+to\b/gi, to: "about" },
+  { pattern: /\bin\s+the\s+near\s+future\b/gi, to: "soon" },
+  { pattern: /\bhas\s+the\s+ability\s+to\b/gi, to: "can" },
+  { pattern: /\bhave\s+the\s+ability\s+to\b/gi, to: "can" },
+  { pattern: /\bleverages\b/gi, to: "uses" },
+  { pattern: /\bleveraging\b/gi, to: "using" },
+  { pattern: /\bleveraged\b/gi, to: "used" },
+  { pattern: /\bleverage\b/gi, to: "use" },
+  { pattern: /\butilization\b/gi, to: "use" },
+  { pattern: /\butilizes\b/gi, to: "uses" },
+  { pattern: /\butilizing\b/gi, to: "using" },
+  { pattern: /\butilized\b/gi, to: "used" },
+  { pattern: /\butilize\b/gi, to: "use" },
+  { pattern: /\bfacilitates\b/gi, to: "helps" },
+  { pattern: /\bfacilitating\b/gi, to: "helping" },
+  { pattern: /\bfacilitated\b/gi, to: "helped" },
+  { pattern: /\bfacilitate\b/gi, to: "help" },
+  { pattern: /\bdemonstrates\b/gi, to: "shows" },
+  { pattern: /\bdemonstrating\b/gi, to: "showing" },
+  { pattern: /\bdemonstrated\b/gi, to: "showed" },
+  { pattern: /\bdemonstrate\b/gi, to: "show" },
+  { pattern: /\bnavigates\b/gi, to: "handles" },
+  { pattern: /\bnavigating\b/gi, to: "handling" },
+  { pattern: /\bnavigate\b/gi, to: "handle" },
+  { pattern: /\bfosters\b/gi, to: "builds" },
+  { pattern: /\bfostering\b/gi, to: "building" },
+  { pattern: /\bfoster\b/gi, to: "build" },
+  { pattern: /\bshowcases\b/gi, to: "shows" },
+  { pattern: /\bshowcasing\b/gi, to: "showing" },
+  { pattern: /\bshowcase\b/gi, to: "show" },
+  { pattern: /\bunderscores\b/gi, to: "shows" },
+  { pattern: /\bunderscoring\b/gi, to: "showing" },
+  { pattern: /\bunderscore\b/gi, to: "show" },
+  { pattern: /\belevates\b/gi, to: "raises" },
+  { pattern: /\belevating\b/gi, to: "raising" },
+  { pattern: /\belevate\b/gi, to: "raise" },
+  { pattern: /\bembarks\s+on\b/gi, to: "starts" },
+  { pattern: /\bembarking\s+on\b/gi, to: "starting" },
+  { pattern: /\bembarked\s+on\b/gi, to: "started" },
+  { pattern: /\bembark\s+on\b/gi, to: "start" },
+  { pattern: /\bunlocks\b/gi, to: "opens up" },
+  { pattern: /\bunlocking\b/gi, to: "opening up" },
+  { pattern: /\bunlocked\b/gi, to: "opened up" },
+  { pattern: /\bunlock\b/gi, to: "open up" },
+  { pattern: /\bin\s+the\s+realm\s+of\b/gi, to: "in" },
+  { pattern: /\brealm\b/gi, to: "area" },
+  { pattern: /\blandscape\b/gi, to: "scene" },
+  { pattern: /\bcomprehensive\b/gi, to: "full" },
+  { pattern: /\bmultifaceted\b/gi, to: "complex" },
+  { pattern: /\brobust\b/gi, to: "strong" },
+  { pattern: /\bseamless(?:ly)?\b/gi, to: "smooth" },
+  { pattern: /\bpivotal\b/gi, to: "key" },
+  { pattern: /\bcrucial\b/gi, to: "key" },
+  { pattern: /\bintricate\b/gi, to: "detailed" },
+  { pattern: /\bmeticulous(?:ly)?\b/gi, to: "careful" },
+];
+
+const DEMO_CONTRACTIONS: Array<{ pattern: RegExp; to: string }> = [
+  { pattern: /\bdo not\b/gi, to: "don't" },
+  { pattern: /\bdoes not\b/gi, to: "doesn't" },
+  { pattern: /\bdid not\b/gi, to: "didn't" },
+  { pattern: /\bis not\b/gi, to: "isn't" },
+  { pattern: /\bare not\b/gi, to: "aren't" },
+  { pattern: /\bwas not\b/gi, to: "wasn't" },
+  { pattern: /\bwere not\b/gi, to: "weren't" },
+  { pattern: /\bcan not\b/gi, to: "can't" },
+  { pattern: /\bcannot\b/gi, to: "can't" },
+  { pattern: /\bwill not\b/gi, to: "won't" },
+  { pattern: /\bwould not\b/gi, to: "wouldn't" },
+  { pattern: /\bshould not\b/gi, to: "shouldn't" },
+  { pattern: /\bcould not\b/gi, to: "couldn't" },
+  { pattern: /\bhave not\b/gi, to: "haven't" },
+  { pattern: /\bhas not\b/gi, to: "hasn't" },
+  { pattern: /\bhad not\b/gi, to: "hadn't" },
+  { pattern: /\bit is\b/gi, to: "it's" },
+  { pattern: /\bthat is\b/gi, to: "that's" },
+  { pattern: /\bthere is\b/gi, to: "there's" },
+  { pattern: /\bwhat is\b/gi, to: "what's" },
+  { pattern: /\bwho is\b/gi, to: "who's" },
+  { pattern: /\bI am\b/g, to: "I'm" },
+  { pattern: /\byou are\b/gi, to: "you're" },
+  { pattern: /\bwe are\b/gi, to: "we're" },
+  { pattern: /\bthey are\b/gi, to: "they're" },
+  { pattern: /\bI will\b/g, to: "I'll" },
+  { pattern: /\byou will\b/gi, to: "you'll" },
+  { pattern: /\bwe will\b/gi, to: "we'll" },
+  { pattern: /\bthey will\b/gi, to: "they'll" },
+  { pattern: /\bI have\b/g, to: "I've" },
+  { pattern: /\bwe have\b/gi, to: "we've" },
+  { pattern: /\byou have\b/gi, to: "you've" },
+  { pattern: /\bthey have\b/gi, to: "they've" },
+  { pattern: /\bI would\b/g, to: "I'd" },
+  { pattern: /\bwe would\b/gi, to: "we'd" },
+  { pattern: /\bthey would\b/gi, to: "they'd" },
+];
+
+/** Deterministic, rule-based humanizer used when no live AI key is connected. */
+export function humanizeDemo(text: string, tone: HumanizeTone): { rewritten: string; notes: string[] } {
+  let out = text.replace(/\r\n/g, "\n").trim();
+  const log = new Map<string, string>();
+
+  for (const rule of DEMO_REPLACEMENTS) {
+    out = out.replace(rule.pattern, (match) => {
+      const replacement = rule.to ? matchCase(match, rule.to) : "";
+      const from = match.trim().replace(/\s+/g, " ").toLowerCase();
+      const to = rule.to.trim().replace(/\s+/g, " ").toLowerCase();
+      if (from && to && from !== to && log.size < 8) log.set(from, to);
+      return replacement;
+    });
+  }
+
+  for (const rule of DEMO_CONTRACTIONS) {
+    out = out.replace(rule.pattern, (match) => matchCase(match, rule.to));
+  }
+
+  if (tone === "concise") {
+    out = out.replace(/\b(very|really|basically|actually|quite|simply)\s+/gi, "");
+    out = out.replace(/\bjust\s+/gi, "");
+  }
+
+  // Clean up spacing/punctuation and make sure every sentence starts with a capital.
+  out = out
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+([,.!?;:])/g, "$1")
+    .replace(/([,;:])(?=[^\s\d])/g, "$1 ")
+    .replace(/\(\s*\)/g, "")
+    .replace(/\bi\b/g, "I")
+    .replace(/(^|[.!?]\s+)([a-z])/g, (_m, prefix: string, letter: string) => prefix + letter.toUpperCase())
+    .trim();
+
+  const notes: string[] = [];
+  for (const [from, to] of log) {
+    if (notes.length >= 5) break;
+    notes.push(`Swapped “${from}” → “${to}”`);
+  }
+  if (tone === "concise") notes.push("Trimmed filler words for a tighter read");
+  if (notes.length === 0) notes.push("Tightened spacing and punctuation — no obvious robot phrases found");
+  else notes.push("Used natural contractions where they fit");
+  return { rewritten: out, notes };
+}
+
+const HUMANIZE_SYSTEM = `You are Kokako's writing coach. Rewrite the student's own draft so it reads like a real person wrote it — clear, specific and natural.
+
+Rules:
+- Keep the student's meaning, facts, names, numbers, quotes, citations and opinion. Do not add new claims, examples or details.
+- Vary sentence length and openings. Prefer plain words, active voice and contractions where they sound natural.
+- Remove stiff "AI-ish" filler and stock phrases (delve, tapestry, testament, moreover, furthermore, it is important to note, in today's world, unlock, leverage, seamless, robust, pivotal, comprehensive, navigate the landscape, multifaceted, underscore, showcase, foster).
+- Tone "natural": clear, balanced student voice. Tone "casual": relaxed and conversational, still school-appropriate. Tone "concise": tighter — cut filler and aim for roughly 15% fewer words without losing meaning.
+- Never write in a way meant to deceive a teacher, fake someone else's work or evade AI detectors. You are only making the writer's own ideas clearer.
+- Output ONLY the rewritten text: no preamble, no headings, no quotation marks, no explanation.`;
+
+async function humanizeLiveAi(runtime: AiRuntime, req: HumanizeRequest): Promise<string> {
+  const res = await fetch(`${runtime.baseUrl}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${runtime.apiKey}`,
+    },
+    body: JSON.stringify({
+      model: runtime.model,
+      temperature: req.tone === "casual" ? 0.75 : 0.6,
+      max_tokens: 1600,
+      messages: [
+        { role: "system", content: HUMANIZE_SYSTEM },
+        {
+          role: "user",
+          content: `Tone: ${req.tone}. Student grade: ${req.grade ?? "Grade 9"}.\n\nDraft:\n"""${req.text.trim()}"""`,
+        },
+      ],
+    }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`AI provider error (${res.status}): ${body.slice(0, 240)}`);
+  }
+  const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+  let output = (data.choices?.[0]?.message?.content ?? "").trim();
+  // Some models still wrap the whole answer in quotes.
+  if (
+    output.length > 1 &&
+    ((output.startsWith('"') && output.endsWith('"')) || (output.startsWith("“") && output.endsWith("”")))
+  ) {
+    output = output.slice(1, -1).trim();
+  }
+  if (!output) throw new Error("AI provider returned an empty response");
+  return output;
+}
+
+export async function humanizeText(req: HumanizeRequest): Promise<HumanizeOutput> {
+  const tells = findAiTells(req.text);
+  const wordsBefore = countWords(req.text);
+  const runtime = getAiRuntime();
+  let rewritten: string;
+  let source: AiSource;
+  let notes: string[];
+
+  if (runtime.configured) {
+    rewritten = await humanizeLiveAi(runtime, req);
+    source = "live";
+    const toneNote =
+      req.tone === "casual"
+        ? "Rewritten in a relaxed, conversational voice"
+        : req.tone === "concise"
+          ? "Tightened and shortened without changing your point"
+          : "Rewritten in a clear, natural voice";
+    notes = [toneNote, ...tells.slice(0, 5).map((tell) => `Smoothed “${tell}”`)];
+    if (tells.length === 0) notes.push("Kept your meaning and varied the sentence rhythm");
+  } else {
+    const demo = humanizeDemo(req.text, req.tone);
+    rewritten = demo.rewritten;
+    source = "demo";
+    notes = demo.notes;
+  }
+
+  return {
+    rewritten,
+    source,
+    tells,
+    notes,
+    wordsBefore,
+    wordsAfter: countWords(rewritten),
+  };
 }

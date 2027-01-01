@@ -88,7 +88,7 @@ export default function QuickCapture({
         }),
       });
       onCreated?.(task);
-      toast("Added to your plan. Cue broke it into steps.", "success");
+      toast("Added to your plan. Kokako broke it into steps.", "success");
       onClose();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't add that task. Try again.");
@@ -190,7 +190,7 @@ export default function QuickCapture({
 
         <p className="capture-note">
           <Sparkles size={15} aria-hidden="true" />
-          Cue will turn this into 3–5 tiny steps, starting with a two-minute first move.
+          Kokako will turn this into 3–5 tiny steps, starting with a two-minute first move.
         </p>
 
         {error ? (

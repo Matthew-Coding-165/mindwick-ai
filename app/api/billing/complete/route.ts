@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.redirect(new URL("/app/settings?checkout=success", origin));
   } catch (error) {
-    console.error("[cue] Stripe completion failed", error);
+    console.error("[kokako] Stripe completion failed", error);
     return NextResponse.redirect(new URL("/app/settings?checkout=error", origin));
   }
 }

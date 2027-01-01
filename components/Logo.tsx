@@ -11,7 +11,7 @@ export default function Logo({
   compact?: boolean;
 }) {
   return (
-    <Link href={href} className={cx("logo", light && "logo--light", compact && "logo--compact")} aria-label="Cue home">
+    <Link href={href} className={cx("logo", light && "logo--light", compact && "logo--compact")} aria-label="Kokako home">
       <span className="logo-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
           <rect className="logo-bg" width="32" height="32" rx="10" />
@@ -26,7 +26,7 @@ export default function Logo({
       </span>
       {!compact && (
         <span className="logo-word">
-          cue<span className="logo-period" aria-hidden="true">.</span>
+          kokako<span className="logo-period" aria-hidden="true">.</span>
         </span>
       )}
     </Link>

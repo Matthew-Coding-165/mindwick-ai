@@ -1,13 +1,15 @@
-# Cue — Never wonder what's next.
+# Kokako AI — Never wonder what's next.
 
-Cue (also searched as "Cue AI" or "Cue study app") is a study app for middle and high school students.
+Kokako (also searched as "Kokako AI" or "Kokako study app") is a study app for middle and high school students.
 
 - Connects Gmail, Google Calendar, Google Docs/Drive and Google Classroom with read-only access.
 - Reads those school tools together to infer upcoming tests and quizzes, shows the evidence, and builds a short prep plan.
 - Turns everything due into one tiny next step, with a week planner, focus timer and saved study library.
-- Provides step-by-step AI study help (explain, steps, quiz, flashcards) powered by NVIDIA NIM (Nemotron 3 Ultra) that teaches rather than just answering.
-- Free plan: 5 AI helps a day. Cue Plus: $4.99/month or $34.99/year after a 7-day trial.
-- Works on iPhone, Android and desktop as an installable web app (PWA).
-- Students can report a test Cue missed with school, grade, subject, topic and date.
+- Ask Kokako gives step-by-step AI study help (explain, steps, quiz, flashcards) powered by NVIDIA NIM (Nemotron 3 Ultra) that teaches rather than just answering.
+- Humanizer: paste your own draft and get it back natural — Natural, Casual or Concise tone, same facts, fewer stiff phrases. Limited to 3 rewrites a day on Free and 30 a day on Kokako Plus. Meant for your own writing, not for faking someone else's work.
+- Free plan: 5 AI helps + 3 humanizer rewrites a day. Kokako Plus: $4.99/month or $34.99/year after a 7-day trial (unlimited AI helps, 30 humanizer rewrites a day).
+- Works on iPhone, iPad, Android and desktop as an installable web app (PWA) — install straight from the browser.
+- Students can report a test Kokako missed with school, grade, subject, topic and date.
 
-Homepage: /
+Website: /
+Source code: https://github.com/Matthew-Coding-165/kokako-ai

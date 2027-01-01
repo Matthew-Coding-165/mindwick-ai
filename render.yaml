@@ -6,7 +6,7 @@
 
 services:
   - type: web
-    name: cue-study
+    name: kokako-ai
     runtime: docker
     plan: starter
     region: oregon
@@ -29,6 +29,6 @@ services:
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
     disk:
-      name: cue-data
+      name: kokako-data
       mountPath: /app/data
       sizeGB: 1

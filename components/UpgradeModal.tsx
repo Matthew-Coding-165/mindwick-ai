@@ -10,7 +10,7 @@ import type { UserPublic } from "@/lib/types";
 const FEATURES = [
   "Unlimited AI study help — step-by-step, quizzes, flashcards",
   "Photo questions with live vision AI",
-  "No daily cap, across every subject and class",
+  "30 AI humanizer rewrites a day",
   "Saved study library and follow-up questions",
   "One Plus plan for iPhone, Android and desktop",
 ];
@@ -50,7 +50,7 @@ export default function UpgradeModal() {
         return;
       }
       await refreshUser();
-      toast("Cue Plus is active. Unlimited AI help unlocked.", "success");
+      toast("Kokako Plus is active. Unlimited AI help unlocked.", "success");
       closeUpgrade();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't start your trial. Please try again.");
@@ -59,7 +59,7 @@ export default function UpgradeModal() {
   }
 
   return (
-    <Modal open={upgradeOpen} onClose={closeUpgrade} title={isPlus ? "You're on Cue Plus" : "Unlock Cue Plus"} size="md">
+    <Modal open={upgradeOpen} onClose={closeUpgrade} title={isPlus ? "You're on Kokako Plus" : "Unlock Kokako Plus"} size="md">
       {isPlus ? (
         <div className="upgrade-done">
           <div className="upgrade-done-icon" aria-hidden="true">
@@ -77,7 +77,7 @@ export default function UpgradeModal() {
         <>
           <div className="upgrade-hero">
             <div className="upgrade-badge">
-              <Sparkles size={15} aria-hidden="true" /> Cue Plus
+              <Sparkles size={15} aria-hidden="true" /> Kokako Plus
             </div>
             <p className="upgrade-lede">
               {upgradeReason ||

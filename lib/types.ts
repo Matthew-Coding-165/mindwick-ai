@@ -5,6 +5,7 @@ export type TaskStatus = "todo" | "done" | "handed_in";
 export type TaskSource = "manual" | "gmail" | "calendar" | "docs" | "classroom";
 export type StudyMode = "explain" | "steps" | "quiz" | "flashcards";
 export type AiSource = "live" | "demo";
+export type HumanizeTone = "natural" | "casual" | "concise";
 
 export interface Step {
   id: string;
@@ -77,6 +78,8 @@ export interface User {
   stripeCustomerId?: string;
   aiUsesDate: string;
   aiUsesCount: number;
+  humanizeUsesDate?: string;
+  humanizeUsesCount?: number;
   google?: GoogleAccount;
   isDemo: boolean;
   createdAt: string;
@@ -96,6 +99,8 @@ export interface UserPublic {
   stripeCustomerId?: string;
   aiUsesDate: string;
   aiUsesCount: number;
+  humanizeUsesDate?: string;
+  humanizeUsesCount?: number;
   isDemo: boolean;
   googleConnected: boolean;
   googleEmail?: string;

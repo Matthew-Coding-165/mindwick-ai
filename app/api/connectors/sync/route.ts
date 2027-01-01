@@ -12,7 +12,7 @@ export async function POST() {
     const connectors = await syncUserConnectors(auth.user);
     return NextResponse.json({ connectors });
   } catch (error) {
-    console.error("[cue] Connector sync failed", error);
+    console.error("[kokako] Connector sync failed", error);
     return NextResponse.json(
       { error: "Sync failed. If you connected Google, try reconnecting it.", code: "SYNC_FAILED" },
       { status: 502 },

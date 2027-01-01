@@ -9,9 +9,9 @@ import { modeForGrade, todayKey } from "./format";
 import { newId, readStore, updateStore } from "./store";
 import type { GoogleAccount, Store, User } from "./types";
 
-export const SESSION_COOKIE = "cue_session";
-export const OAUTH_STATE_COOKIE = "cue_oauth_state";
-export const DEMO_EMAIL = "alex@demo.cue.study";
+export const SESSION_COOKIE = "kokako_session";
+export const OAUTH_STATE_COOKIE = "kokako_oauth_state";
+export const DEMO_EMAIL = "alex@demo.kokako.study";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
 
 function sessionCookieOptions(maxAge: number) {

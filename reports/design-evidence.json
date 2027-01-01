@@ -1,143 +1,154 @@
 {
-  "contract": "Cue (Cue AI) \u2014 study app + school connectors for students. Motto: 'Never wonder what's next.' Job: turn scattered schoolwork into one calm next step, flag upcoming tests from clues across Gmail/Calendar/Docs/Classroom, and provide step-by-step study help that teaches rather than only answers. Primary actions: start a 2-minute first step, add a test-prep plan, ask a question. Tone: warm editorial notebook meets modern AI; ink/cream paper, accent highlights, Fraunces + Figtree. Six switchable colour themes (Lime default, Ocean, Grape, Sunset, Berry, Mint). Target viewports: desktop 1440x900 and mobile 390x844. Constraints: installable PWA; read-only connectors; demo modes for AI, Google and Stripe when keys are absent; WCAG 2.2 AA.",
+  "contract": "Kokako AI (formerly Cue) \u2014 study app + school connectors + AI humanizer for students. Motto: 'Never wonder what's next.' Job: turn scattered schoolwork into one calm next step, flag upcoming tests from clues across Gmail/Calendar/Docs/Classroom, provide step-by-step study help that teaches, and rewrite the student's own drafts so they sound natural. Landing: Discord-inspired dark indigo gradient, big uppercase display type, gradient feature panels, device-aware PWA download + open-in-browser demo. App tone: warm editorial notebook meets modern AI; six switchable colour themes (Lime default, Ocean, Grape, Sunset, Berry, Mint). Target viewports: 1440x900 and 390x844. Constraints: installable PWA; read-only connectors; Humanizer limited to 3 free rewrites/day (30 on Plus) and for own writing only; demo modes for AI, Google and Stripe when keys are absent; WCAG 2.2 AA.",
+  "brand": {
+    "name": "Kokako AI",
+    "motto": "Never wonder what's next.",
+    "why": "Cue AI (and Studora, Studeo, StudyMint, Nextora, Swotly, Studia and others) were already used. Kokako is a rare New Zealand forest bird; web + GitHub + npm + .ai WHOIS checks showed no AI/study product and no GitHub repo named kokako or kokako-ai, and kokako.ai was unregistered at check time.",
+    "repo": "https://github.com/Matthew-Coding-165/kokako-ai"
+  },
   "targetViewports": [
     "1440x900",
     "390x844"
   ],
   "accessibility": {
     "status": "pass",
-    "evidence": "axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice) run on landing, login, Today (Now + School), Suggestions (+ report modal), Ask Cue, Planner, Focus, Library, Connectors, Settings (You/Look/Plan/AI/Data) and the NVIDIA setup modal: 0 violations after fixes. Custom contrast audit of every visible text node: 0 failures below 4.5:1 (3:1 for large text) after darkening --muted/--muted-2/--coral-deep and footer fine print. Fixes made: <main> landmark on login, aria-label on the Ask photo input, 24px+ hit areas for quiet links and doc titles, tabs use WAI-ARIA tablist with roving tabindex + arrow keys, modal focus trap + Escape + focus return, skip link, landmarks, aria-pressed on theme swatches, reduced-motion media query, focus-visible ring retained across all six themes (all theme text/background pairs computed >= 4.5:1)."
+    "evidence": "axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice) run on the new landing page, install modal, Today (Now + School), Suggestions + report modal, Ask Kokako, Humanizer (empty + result), Planner, Focus, Library, Connectors, Settings tabs and NVIDIA setup modal: 0 violations. Gradient panels were chosen so white text passes 4.5:1 at every gradient stop (violet 6.5+, teal 5.3+, rose 6.4+, blue 7.0+; hero 9.0+). Modal text colour fixed for modals opened inside the dark landing. Tabs use WAI-ARIA tablists with roving tabindex + arrow keys; Humanizer tone chips use aria-pressed, result output has a labelled region, and usage/limit messages are announced. Reduced-motion, skip link, focus-visible rings, 24px+ targets retained."
   },
   "responsive": {
     "status": "pass",
-    "evidence": "scripts/e2e-mobile.mjs passed at 390x844 for landing, login and all 8 workspace pages with 0px page-level horizontal overflow; Today Now/School tabs, Connectors tabs, Library tabs and Settings tabs all switch and fit at 390px (Settings tabs fit on one row; connector tabs wrap to a clean 2x2). Sidebar swaps to bottom navigation at <=900px; School-tab mail rows wrap their Add-task buttons below the text; desktop Today fits a single 1440x900 screen without page scroll (document height 900)."
+    "evidence": "scripts/e2e-mobile.mjs passed at 390x844 for the new landing, login and all workspace pages with 0px page-level horizontal overflow; bottom nav = Today, Suggestions, Ask, Humanizer, Planner (Library and Settings remain in the top-right account menu and by URL); Humanizer runs a rewrite on mobile; connector tabs wrap 2x2; Settings tabs fit one row; landing stacks hero, panels (copy before visuals), pricing, FAQ and footer."
   },
   "contentStates": {
     "loading": {
       "status": "pass",
-      "evidence": "Delayed /api/dashboard for 2.5s and captured the Now-card + Up-next skeleton in design-evidence/state-loading-1440.png; Ask Cue also shows an answer-card loading state with thinking dots."
+      "evidence": "Delayed /api/dashboard 2.5s and recaptured the Now/Up-next skeleton in design-evidence/state-loading-1440.png; Humanizer shows a rewriting loading card while busy."
     },
     "empty": {
       "status": "pass",
-      "evidence": "Mocked an empty /api/dashboard payload and captured the 'All clear / Nothing on deck' Now card, empty Up-next card and 1px-free layout in design-evidence/state-empty-1440.png; empty Library search, empty saves and no-suggestions states are also implemented."
+      "evidence": "Mocked an empty /api/dashboard payload: 'All clear / Nothing on deck' Now card + empty Up next recaptured in design-evidence/state-empty-1440.png."
     },
     "error": {
       "status": "pass",
-      "evidence": "Mocked a 500 from /api/dashboard and captured the retry state card in design-evidence/state-error-1440.png."
+      "evidence": "Mocked a 500 from /api/dashboard: retry state card recaptured in design-evidence/state-error-1440.png; Humanizer and Ask surface inline errors + 402 upgrade modal."
     },
     "partial": {
       "status": "pass",
-      "evidence": "Mocked connectors.errors.gmail and captured the partial-data banner in design-evidence/state-partial-1440.png; each connector tab shows Partial status when its own source errors."
+      "evidence": "Mocked connectors.errors.gmail: partial-data banner recaptured in design-evidence/state-partial-1440.png; connector tabs show Partial status."
     },
     "success": {
       "status": "pass",
-      "evidence": "Captured answered Ask Cue state (design-evidence/ask-answered-1440.png), handed-in task state in Up next, prep-task and reported-test confirmations in scripts/e2e-smoke.mjs, theme persistence after reload, and upgrade success toast/Plus state (All desktop E2E checks passed)."
+      "evidence": "Humanizer success captured in design-evidence/humanizer-1440.png (rewritten text, before\u2192after word counts, what changed, spotted phrases, usage counts down 3\u21922 of 3); 4th rewrite triggers upgrade (humanizer-upgrade-1440.png); Plus raises allowance to 30 and counts down. Ask answers, handed-in tasks, prep tasks and reported tests verified in scripts/e2e-smoke.mjs."
     },
     "permission": {
       "status": "pass",
-      "evidence": "Unauthenticated GET /app redirects to /login (asserted in scripts/e2e-smoke.mjs); unconfigured Google sign-in shows a plain-language note and demo CTA instead of a dead button."
+      "evidence": "Unauthenticated GET /app redirects to /login (asserted in E2E); /api/humanize requires a session and enforces the daily limit."
     }
   },
   "renderedEvidence": [
     {
       "viewport": "1440x900",
+      "artifact": "design-evidence/landing-hero-1440.png",
+      "observation": "Discord-inspired hero: deep indigo gradient + blobs/stars, kokako. logo, nav links, 'Open Kokako' white pill, 'SCHOOL, / already sorted.' heavy uppercase + Fraunces italic lime, Now card mock with floats (Test spotted, Humanizer before/after, four source logos), 'Download for Mac' (device-aware) + 'Open in your browser' buttons and benefit note."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/landing-install-1440.png",
+      "observation": "Install sheet opened from 'Download for Mac': step-by-step install instructions for this OS, note, and 'Or try the demo in your browser' fallback."
+    },
+    {
+      "viewport": "1440x900",
       "artifact": "design-evidence/landing-1440.png",
-      "observation": "Editorial landing page (Cue AI title, 'Never wonder what's next.' kicker): hero with highlighter headline and Now-card composition, Gmail/Calendar/Docs/Classroom logos, three feature cards, dark connectors pipeline, Ask Cue demo, pricing, FAQ, dark CTA, compact footer."
+      "observation": "Full landing: hero, violet Today panel, teal Suggestions panel, rose Humanizer panel (new), blue Connectors + Ask panel, pricing (Free + Kokako Plus), FAQ, 'Never wonder what's next.' final CTA, footer with GitHub link."
     },
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/today-1440.png",
-      "observation": "Today (Now tab) fits one screen: greeting + Now/School tabs, dark Now card with first step + 'Then 4 tiny steps' + Start focus/I'm stuck, Up next card listing tasks incl. handed-in item with '+1 more in your planner'. Sidebar shows 'Never wonder what's next.' under the logo and a compact Cue Plus upgrade pill."
+      "observation": "Today (Now tab) fits one screen: greeting + Now/School tabs, dark Now card, Up next list, 9-item sidebar with compact Kokako Plus upgrade pill and 'Never wonder what's next.' motto."
     },
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/today-school-1440.png",
-      "observation": "Today (School tab): inbox card with Gmail logo + 3 emails and one-tap Add task buttons, calendar card with Quiz tags, and recent docs with Study buttons \u2014 no source duplicate card."
+      "observation": "Today School tab: inbox with Gmail logo + Add task, calendar with Quiz tags, recent docs."
     },
     {
       "viewport": "1440x900",
-      "artifact": "design-evidence/suggestions-1440.png",
-      "observation": "Suggestions page with inferred Science test on animals and Math quiz cards, evidence lists with real logos, test-shape notes, next moves and Add 3 prep tasks."
+      "artifact": "design-evidence/humanizer-1440.png",
+      "observation": "AI Humanizer after a demo rewrite: title 'Sound like you.', usage pill '2 of 3 rewrites left today \u00b7 30 a day on Plus', tone chips (Natural/Casual/Concise), sample draft, result card with Natural tone + Demo humanizer tags, 57\u219245 words, rewritten text, what-changed list, robot-phrase list, Copy rewrite / Edit it again, rules + ethics cards."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/humanizer-upgrade-1440.png",
+      "observation": "Upgrade dialog after the 4th free humanizer rewrite: Kokako Plus benefits incl. '30 AI humanizer rewrites a day', monthly/yearly selector, trial CTA."
     },
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/ask-answered-1440.png",
-      "observation": "Ask Cue after 'Solve 2x + 5 = 17': 4-tab segmented mode control, subject chips, composer, demo-tutor note, rendered answer card with follow-up chips and Recent helps side card."
+      "observation": "Ask Kokako answer with mode tabs, demo-tutor note, rendered steps and follow-up chips."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/suggestions-1440.png",
+      "observation": "Suggestions inference cards with real logos, test shape, prep tasks."
     },
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/connectors-1440.png",
-      "observation": "Connectors page with plain header, Connect Google Workspace / Refresh demo actions, read-only meta row, and four tabs (Gmail, Calendar, Docs, Classroom) showing one clean connector panel at a time with real logos."
-    },
-    {
-      "viewport": "1440x900",
-      "artifact": "design-evidence/settings-1440.png",
-      "observation": "Settings (AI tab) in a compact card: Ask Cue's brain status, Connect AI with NVIDIA button and privacy line."
-    },
-    {
-      "viewport": "1440x900",
-      "artifact": "design-evidence/settings-look-1440.png",
-      "observation": "Settings \u2192 Look: six colour palette swatches (Lime/Ocean/Grape/Sunset/Berry/Mint) with preview pill/buttons; Ocean theme applied."
+      "observation": "Connectors with Gmail / Calendar / Docs / Classroom tabs and in-app Google setup guide."
     },
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/settings-plan-1440.png",
-      "observation": "Settings \u2192 Plan: Cue Plus card with price, renewal copy and demo subscription note."
+      "observation": "Settings Plan tab: Kokako Plus state plus humanizer usage meter."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/settings-look-1440.png",
+      "observation": "Settings Look tab: six palette swatches and live preview."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/settings-1440.png",
+      "observation": "Settings AI tab: Ask Kokako + Humanizer powered by the same NVIDIA connection."
     },
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/google-setup-1440.png",
-      "observation": "Google setup modal: 4 numbered steps with direct API buttons, copyable redirect URI and client credentials form."
+      "observation": "Google setup modal with 4 numbered steps and copyable redirect URI."
     },
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/ai-setup-1440.png",
-      "observation": "NVIDIA AI setup modal: 3 numbered steps, key field with show/hide, Save & test key."
-    },
-    {
-      "viewport": "1440x900",
-      "artifact": "design-evidence/library-1440.png",
-      "observation": "Library (Saved helps tab) with search and expandable help card; Class docs lives in the second tab (library-docs-1440.png)."
+      "observation": "NVIDIA setup modal with 3 numbered steps and Save & test key."
     },
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/state-empty-1440.png",
-      "observation": "Empty state: 'All clear / Nothing on deck' Now card + empty Up next card."
-    },
-    {
-      "viewport": "390x844",
-      "artifact": "design-evidence/today-390-viewport.png",
-      "observation": "Mobile Today first paint: compact top bar, greeting, full-width Now/School tabs, dark Now card with Start focus + I'm stuck visible above the raised-Ask bottom nav."
-    },
-    {
-      "viewport": "390x844",
-      "artifact": "design-evidence/today-school-390-viewport.png",
-      "observation": "Mobile Today School tab: Gmail logo, wrapped mail rows with Add task button below the snippet, no horizontal overflow."
-    },
-    {
-      "viewport": "390x844",
-      "artifact": "design-evidence/settings-390.png",
-      "observation": "Mobile Settings: You / Look / Plan / AI / Data tabs fit one row; stacked form fields; bottom nav visible."
-    },
-    {
-      "viewport": "390x844",
-      "artifact": "design-evidence/settings-look-390.png",
-      "observation": "Mobile Settings \u2192 Look: 2-column colour swatch grid with preview chips."
-    },
-    {
-      "viewport": "390x844",
-      "artifact": "design-evidence/connectors-390.png",
-      "observation": "Mobile Connectors: header, stacked Connect/Refresh buttons, metadata line, Gmail/Calendar/Docs/Classroom tabs wrapping 2x2, Gmail panel with Add task buttons."
-    },
-    {
-      "viewport": "390x844",
-      "artifact": "design-evidence/ask-390.png",
-      "observation": "Mobile Ask Cue: stacked composer, mode tabs, answer card, no horizontal overflow."
+      "observation": "Empty Today state with All clear Now card and empty Up next."
     },
     {
       "viewport": "390x844",
       "artifact": "design-evidence/landing-390.png",
-      "observation": "Mobile landing (DPR1 full-page): stacked hero, Now card, works-with strip, features, dark connector pipeline, Ask demo, pricing, FAQ, CTA and footer with 0px horizontal overflow."
+      "observation": "Mobile landing (DPR1 full page): stacked hero + mockups, full-width Download/Open buttons, single-column panels, pricing, FAQ, final CTA, footer; 0px horizontal overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/today-390-viewport.png",
+      "observation": "Mobile Today first paint with Now/School tabs and Now card above raised-Ask bottom nav (Today, Suggestions, Ask, Humanizer, Planner)."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/humanizer-390.png",
+      "observation": "Mobile Humanizer: usage pill, stacked tone chips, textarea with counter, full-width Humanize button, result card, rules + ethics cards; bottom nav shows Humanizer active."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/settings-390.png",
+      "observation": "Mobile Settings: You / Look / Plan / AI / Data tabs fit on one row."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/connectors-390.png",
+      "observation": "Mobile Connectors with 2x2 logo tabs."
     }
   ]
 }
