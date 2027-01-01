@@ -72,15 +72,17 @@ export function microsoftRedirectUri(origin: string): string {
 }
 
 function microsoftBase(tenantId: string): string {
+  const override = process.env.MICROSOFT_BASE_URL?.trim().replace(/\/+$/, "");
+  if (override) return `${override}/${encodeURIComponent(tenantId || "common")}`;
   return `https://login.microsoftonline.com/${encodeURIComponent(tenantId || "common")}`;
 }
 
-export function buildMicrosoftAuthUrl(origin: string, state: string): string {
+export function buildMicrosoftAuthUrl(origin: string, state: string, redirectUri?: string): string {
   const creds = getMicrosoftCredentials();
   const url = new URL(`${microsoftBase(creds.tenantId)}/oauth2/v2.0/authorize`);
   url.searchParams.set("client_id", creds.clientId);
   url.searchParams.set("response_type", "code");
-  url.searchParams.set("redirect_uri", microsoftRedirectUri(origin));
+  url.searchParams.set("redirect_uri", redirectUri ?? microsoftRedirectUri(origin));
   url.searchParams.set("response_mode", "query");
   url.searchParams.set("scope", MICROSOFT_SCOPES.join(" "));
   url.searchParams.set("state", state);
@@ -95,13 +97,13 @@ interface MicrosoftTokenResponse {
   scope?: string;
 }
 
-export async function exchangeMicrosoftCode(code: string, origin: string): Promise<MicrosoftTokenResponse> {
+export async function exchangeMicrosoftCode(code: string, origin: string, redirectUri?: string): Promise<MicrosoftTokenResponse> {
   const creds = getMicrosoftCredentials();
   const body = new URLSearchParams({
     client_id: creds.clientId,
     client_secret: creds.clientSecret,
     code,
-    redirect_uri: microsoftRedirectUri(origin),
+    redirect_uri: redirectUri ?? microsoftRedirectUri(origin),
     grant_type: "authorization_code",
     scope: MICROSOFT_SCOPES.join(" "),
   });
@@ -125,6 +127,28 @@ export async function exchangeMicrosoftCode(code: string, origin: string): Promi
   return (await res.json()) as MicrosoftTokenResponse;
 }
 
+export async function refreshMicrosoftToken(refreshToken: string): Promise<MicrosoftTokenResponse> {
+  const creds = getMicrosoftCredentials();
+  const body = new URLSearchParams({
+    client_id: creds.clientId,
+    client_secret: creds.clientSecret,
+    refresh_token: refreshToken,
+    grant_type: "refresh_token",
+    scope: MICROSOFT_SCOPES.join(" "),
+  });
+  const res = await fetch(`${microsoftBase(creds.tenantId)}/oauth2/v2.0/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new ProviderAuthError(`http_${res.status}`, `Microsoft token refresh failed (${res.status}): ${text.slice(0, 240)}`);
+  }
+  return (await res.json()) as MicrosoftTokenResponse;
+}
+
 export interface MicrosoftProfile {
   displayName?: string;
   mail?: string;
@@ -132,7 +156,8 @@ export interface MicrosoftProfile {
 }
 
 export async function fetchMicrosoftMe(accessToken: string): Promise<MicrosoftProfile> {
-  const res = await fetch("https://graph.microsoft.com/v1.0/me?$select=displayName,mail,userPrincipalName", {
+  const graphBase = (process.env.MICROSOFT_GRAPH_BASE_URL?.trim() || "https://graph.microsoft.com/v1.0").replace(/\/+$/, "");
+  const res = await fetch(`${graphBase}/me?$select=displayName,mail,userPrincipalName`, {
     headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),

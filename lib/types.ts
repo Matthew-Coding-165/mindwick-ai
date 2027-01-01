@@ -274,11 +274,25 @@ export interface StoredSchoologySettings {
   updatedAt: string;
 }
 
+export interface StoredDeskMicrosoft {
+  email?: string;
+  name?: string;
+  tokens: {
+    accessToken: string;
+    refreshToken?: string;
+    expiresAt: number;
+    scope?: string;
+  };
+  connectedAt: string;
+}
+
 export interface StoreSettings {
   ai?: StoredAiSettings;
   google?: StoredGoogleSettings;
   microsoft?: StoredMicrosoftSettings;
   schoology?: StoredSchoologySettings;
+  /** Single-user Microsoft 365 connection for the Desk app (no MindWick account needed). */
+  deskMicrosoft?: StoredDeskMicrosoft;
 }
 
 export interface ClientConfig {

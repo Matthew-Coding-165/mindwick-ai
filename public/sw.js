@@ -1,6 +1,6 @@
 /* MindWick service worker — app-shell caching for static assets, network-first for pages. */
 const CACHE = "mindwick-shell-v2";
-const STATIC_CORE = ["/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
+const STATIC_CORE = ["/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest", "/desk.webmanifest", "/icons/desk-192.png", "/icons/desk-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -31,7 +31,8 @@ self.addEventListener("fetch", (event) => {
   const isStatic =
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
-    url.pathname === "/manifest.webmanifest";
+    url.pathname === "/manifest.webmanifest" ||
+    url.pathname === "/desk.webmanifest";
 
   if (isStatic) {
     event.respondWith(
