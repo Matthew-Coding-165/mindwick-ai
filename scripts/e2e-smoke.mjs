@@ -37,6 +37,45 @@ page.on("console", (message) => {
 try {
   /* 1. Landing → demo login → Today */
   await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+  const landingTitle = await page.title();
+  const landingDescription = await page.locator('meta[name="description"]').getAttribute("content");
+  check(
+    /Cue AI/.test(landingTitle) && /Cue AI/.test(landingDescription ?? ""),
+    `Landing is search-ready: title + description name Cue AI (${landingTitle})`,
+  );
+  const structuredData = await page.evaluate(() => {
+    const el = document.querySelector('script[type="application/ld+json"]');
+    if (!el) return null;
+    const parsed = JSON.parse(el.textContent ?? "{}");
+    return (parsed["@graph"] ?? []).map((node) => node["@type"]);
+  });
+  check(
+    Array.isArray(structuredData) &&
+      structuredData.includes("SoftwareApplication") &&
+      structuredData.includes("FAQPage") &&
+      structuredData.includes("WebSite"),
+    "Landing ships JSON-LD structured data for search engines",
+  );
+  const seo = await page.evaluate(async () => {
+    const robotsRes = await fetch("/robots.txt");
+    const sitemapRes = await fetch("/sitemap.xml");
+    const ogRes = await fetch("/og.png");
+    const robotsText = await robotsRes.text();
+    const sitemapText = await sitemapRes.text();
+    return {
+      robotsStatus: robotsRes.status,
+      robotsText,
+      sitemapStatus: sitemapRes.status,
+      sitemapHasApp: sitemapText.includes("/app"),
+      ogStatus: ogRes.status,
+      ogType: ogRes.headers.get("content-type"),
+    };
+  });
+  check(
+    seo.robotsStatus === 200 && /Sitemap:/i.test(seo.robotsText) && seo.sitemapStatus === 200 && !seo.sitemapHasApp,
+    "robots.txt + sitemap.xml are served and keep the private workspace out of search",
+  );
+  check(seo.ogStatus === 200 && /image\/png/.test(seo.ogType ?? ""), "Social share image /og.png is served");
   await page.getByRole("link", { name: /Try the live demo/i }).first().click();
   await page.waitForURL("**/app", { timeout: 20000 });
   await page.locator(".now-card").waitFor({ timeout: 15000 });
@@ -48,6 +87,10 @@ try {
   check(laterSteps.length >= 2, "Now card shows later tiny steps");
   check(laterSteps.every((step) => !step.includes(firstStep)), "First step is not duplicated in the later-steps list");
 
+  check((await page.locator(".upnext-card .task-row").count()) >= 1, "Today shows the Up next list beside the Now card");
+  await page.screenshot({ path: `${EVIDENCE}/today-1440.png`, fullPage: true });
+
+  await page.getByRole("tab", { name: "School" }).click();
   await page.waitForFunction(
     () => {
       const img = document.querySelector(".inbox-card .brand-logo img");
@@ -58,9 +101,11 @@ try {
   );
   check(
     (await page.locator(".inbox-card .brand-logo img").first().getAttribute("src")) === "/logos/gmail.svg",
-    "Real Gmail logo loads in the inbox card",
+    "Real Gmail logo loads in the inbox card on Today's School tab",
   );
-  await page.screenshot({ path: `${EVIDENCE}/today-1440.png`, fullPage: true });
+  await page.screenshot({ path: `${EVIDENCE}/today-school-1440.png`, fullPage: true });
+  await page.getByRole("tab", { name: "Now" }).click();
+  await page.locator(".now-card").waitFor();
 
   /* 2. Quick capture */
   await page.getByRole("button", { name: "Capture a new task" }).click();
@@ -208,6 +253,11 @@ try {
   await page.screenshot({ path: `${EVIDENCE}/connectors-1440.png`, fullPage: true });
 
   // Google setup guide opens instead of a dead-end toast.
+  check(
+    (await page.locator(".connector-tabs [role='tab']").allInnerTexts()).map((t) => t.replace(/[0-9]/g, "").trim()).join("|") ===
+      "Gmail|Calendar|Docs|Classroom",
+    "Connectors are organised into Gmail · Calendar · Docs · Classroom tabs",
+  );
   await page.getByRole("button", { name: /Connect Google Workspace/i }).click();
   const googleDialog = page.getByRole("dialog");
   await googleDialog.waitFor({ timeout: 6000 });
@@ -288,7 +338,7 @@ try {
   await page.locator(".library-card-head").first().click();
   await page.locator(".library-card-body").first().waitFor();
   check(true, "Saved AI help expands in the Library");
-  const search = page.getByPlaceholder("Search helps and docs…");
+  const search = page.getByPlaceholder("Search your library…");
   await search.fill("photosynthesis");
   await page.waitForTimeout(200);
   check((await page.locator(".library-list .library-card").count()) >= 1, "Library search filters to saved helps");
@@ -298,11 +348,32 @@ try {
   await search.fill("");
   await page.locator(".library-card-head").first().click();
   await page.screenshot({ path: `${EVIDENCE}/library-1440.png`, fullPage: true });
+  await page.getByRole("tab", { name: /Class docs/ }).click();
+  await page.locator(".doc-library-list .library-card").first().waitFor();
+  check(true, "Library tabs switch between saved helps and class docs");
+  await page.screenshot({ path: `${EVIDENCE}/library-docs-1440.png`, fullPage: true });
 
-  /* 9. Settings */
+  /* 9. Settings — tabbed: You · Look · Plan · AI · Data */
   await page.goto(`${BASE}/app/settings`, { waitUntil: "networkidle" });
+  await page.locator("#settings-profile").waitFor();
+  check(
+    (await page.getByRole("tab").allInnerTexts()).map((t) => t.trim()).join("|") === "You|Look|Plan|AI|Data",
+    "Settings is split into five short tabs",
+  );
+  await page.getByRole("tab", { name: "You" }).focus();
+  await page.keyboard.press("ArrowRight");
+  check(
+    (await page.getByRole("tab", { name: "Look" }).getAttribute("aria-selected")) === "true",
+    "Settings tabs support arrow-key navigation",
+  );
+  await page.getByRole("tab", { name: "You" }).click();
+  await page.getByRole("tab", { name: "Plan" }).click();
   await page.locator(".plan-card-settings").waitFor();
   check((await page.locator(".plan-card-settings").innerText()).includes("Cue Plus"), "Settings reflects the active Plus plan");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${EVIDENCE}/settings-plan-1440.png`, fullPage: true });
+  await page.getByRole("tab", { name: "You" }).click();
+  await page.locator("#settings-profile").waitFor();
   await page.selectOption("#settings-grade", "Grade 10");
   check((await page.locator(".mode-preview").innerText()).includes("Solo mode"), "Grade change previews Solo mode");
   await page.getByRole("button", { name: "Save changes" }).click();
@@ -319,6 +390,33 @@ try {
     () => document.querySelector(".side-user-text")?.textContent?.includes("Grade 9 · Co-pilot"),
     { timeout: 8000 },
   );
+  // Colour themes apply instantly and persist.
+  await page.getByRole("tab", { name: "Look" }).click();
+  await page.getByRole("button", { name: /Ocean/ }).click();
+  check(
+    (await page.evaluate(() => document.documentElement.getAttribute("data-theme"))) === "ocean",
+    "Settings → Look changes the accent colour instantly",
+  );
+  check(
+    (await page.locator(".theme-grid button[aria-pressed='true']").innerText()).includes("Ocean"),
+    "Selected colour theme is announced with aria-pressed",
+  );
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: `${EVIDENCE}/settings-look-1440.png`, fullPage: true });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator("#settings-profile").waitFor();
+  check(
+    (await page.evaluate(() => document.documentElement.getAttribute("data-theme"))) === "ocean",
+    "Chosen colour theme persists after a reload",
+  );
+  await page.getByRole("tab", { name: "Look" }).click();
+  await page.getByRole("button", { name: /Lime/ }).click();
+  check(
+    (await page.evaluate(() => document.documentElement.getAttribute("data-theme"))) === null,
+    "Colour theme can be switched back to the default Lime",
+  );
+
+  await page.getByRole("tab", { name: "AI" }).click();
   const connectAiButton = page.getByRole("button", { name: /Connect AI with NVIDIA/i });
   check((await connectAiButton.count()) === 1, "Settings offers in-app NVIDIA AI setup when AI isn't connected");
   await connectAiButton.click();
@@ -332,6 +430,7 @@ try {
   await page.screenshot({ path: `${EVIDENCE}/ai-setup-1440.png` });
   await aiDialog.getByRole("button", { name: "Close dialog" }).click();
   await aiDialog.waitFor({ state: "detached" });
+  await page.waitForTimeout(300);
   await page.screenshot({ path: `${EVIDENCE}/settings-1440.png`, fullPage: true });
 
   // Setup endpoints validate obvious mistakes without sending users to external sites.

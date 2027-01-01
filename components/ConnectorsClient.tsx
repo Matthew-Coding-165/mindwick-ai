@@ -1,27 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   ArrowUpRight,
   BookOpen,
-  CalendarDays,
   Check,
-  CheckCircle2,
-  FileText,
-  GraduationCap,
   Link2,
   Loader2,
-  Mail,
   Plus,
-  Plug,
   RefreshCw,
   ShieldCheck,
   Unplug,
 } from "lucide-react";
-import BrandLogo, { docBrand, type BrandName } from "./BrandLogo";
+import BrandLogo, { docBrand } from "./BrandLogo";
 import GoogleSetupModal from "./GoogleSetupModal";
+import Tabs, { tabId, tabPanelId } from "./Tabs";
 import { useApp } from "./AppProvider";
 import { ApiError, api } from "@/lib/client";
 import {
@@ -41,11 +35,7 @@ interface DashboardData {
   tasks: Task[];
 }
 
-const ROADMAP = [
-  { name: "Outlook & Microsoft 365", note: "Mail, calendar and OneDrive for schools on Microsoft." },
-  { name: "Notion", note: "Pull class pages and study databases into your plan." },
-  { name: "Canvas LMS", note: "Assignments and due dates beyond Google Classroom." },
-];
+type SourceKey = "gmail" | "calendar" | "docs" | "classroom";
 
 function eventWhen(startIso: string, endIso: string): string {
   const start = new Date(startIso);
@@ -55,6 +45,8 @@ function eventWhen(startIso: string, endIso: string): string {
 
 export default function ConnectorsClient() {
   const { user, config, refreshUser, toast } = useApp();
+  const tabsId = useId();
+  const [source, setSource] = useState<SourceKey>("gmail");
   const [connectors, setConnectors] = useState<ConnectorData | null>(null);
   const [taskTitles, setTaskTitles] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -156,12 +148,7 @@ export default function ConnectorsClient() {
     return (
       <div className="page page--connectors" aria-busy="true">
         <div className="skeleton skeleton--hero" />
-        <div className="connectors-grid">
-          <div className="skeleton skeleton--side" />
-          <div className="skeleton skeleton--side" />
-          <div className="skeleton skeleton--side" />
-          <div className="skeleton skeleton--side" />
-        </div>
+        <div className="skeleton skeleton--wide" />
       </div>
     );
   }
@@ -186,93 +173,92 @@ export default function ConnectorsClient() {
   if (!connectors) return null;
   const isLive = connectors.source === "live";
   const errors = connectors.errors ?? {};
-  const errorEntries = Object.entries(errors);
+  const errorMessages = Object.values(errors);
   const gmailItems = connectors.gmail.items.slice(0, 4);
-  const calendarItems = connectors.calendar.items.slice(0, 4);
-  const docs = connectors.docs.items.slice(0, 4);
+  const calendarItems = connectors.calendar.items.slice(0, 5);
+  const docs = connectors.docs.items.slice(0, 5);
   const courses = connectors.classroom.courses.slice(0, 4);
+  const classroomAssignments = courses.reduce((n, c) => n + c.assignments.length, 0);
+
+  const tabs = [
+    {
+      id: "gmail",
+      label: "Gmail",
+      icon: <BrandLogo name="gmail" size={20} />,
+      count: connectors.gmail.items.length,
+    },
+    {
+      id: "calendar",
+      label: "Calendar",
+      icon: <BrandLogo name="calendar" size={20} />,
+      count: connectors.calendar.items.length,
+    },
+    {
+      id: "docs",
+      label: "Docs",
+      icon: <BrandLogo name="drive" size={20} />,
+      count: connectors.docs.items.length,
+    },
+    {
+      id: "classroom",
+      label: "Classroom",
+      icon: <BrandLogo name="classroom" size={20} />,
+      count: courses.length,
+    },
+  ];
 
   return (
     <div className="page page--connectors">
-      <section className="connector-hero">
-        <div className="connector-hero-copy">
-          <p className="eyebrow eyebrow--lime">Connectors</p>
-          <h2>Your school, connected.</h2>
-          <p>
-            Cue pulls what&apos;s due from Gmail, Calendar, Docs and Classroom, then turns it into one calm plan.
-            Read-only, always.
+      <section className="page-head connectors-head">
+        <div>
+          <p className="eyebrow">Connectors</p>
+          <h2 className="page-title">School, connected.</h2>
+          <p className="page-sub">
+            Gmail, Calendar, Docs and Classroom — read-only. Connect once and Cue keeps your plan in sync.
           </p>
-          <div className="connector-hero-actions">
-            {isLive ? (
-              <>
-                <button type="button" className="btn btn--lime" onClick={() => void syncNow()} disabled={syncing}>
-                  {syncing ? <Loader2 size={17} className="spin" aria-hidden="true" /> : <RefreshCw size={17} aria-hidden="true" />}
-                  {syncing ? "Syncing…" : "Sync now"}
-                </button>
-                <button type="button" className="btn btn--on-dark" onClick={() => void disconnectGoogle()} disabled={connecting}>
-                  <Unplug size={17} aria-hidden="true" /> Disconnect
-                </button>
-              </>
-            ) : (
-              <>
-                <button type="button" className="btn btn--lime" onClick={connectGoogle} disabled={connecting}>
-                  {connecting ? <Loader2 size={17} className="spin" aria-hidden="true" /> : <Link2 size={17} aria-hidden="true" />}
-                  Connect Google Workspace
-                </button>
-                <button type="button" className="btn btn--on-dark" onClick={() => void syncNow()} disabled={syncing}>
-                  {syncing ? <Loader2 size={17} className="spin" aria-hidden="true" /> : <RefreshCw size={17} aria-hidden="true" />}
-                  {syncing ? "Refreshing…" : "Refresh demo"}
-                </button>
-              </>
-            )}
-          </div>
-          <div className="connector-hero-meta">
-            <span className={cx("tag", isLive ? "tag--green" : "tag--demo")}>
-              <span className="status-dot" aria-hidden="true" /> {isLive ? "Live Google account" : "Demo data"}
-            </span>
-            <span>Last synced {formatRelativeTime(connectors.syncedAt)}</span>
-            {isLive && user.googleEmail ? <span>as {user.googleEmail}</span> : null}
-          </div>
         </div>
-
-        <div className="connector-orbit" aria-hidden="true">
-          <div className="orbit-row">
-            <BrandLogo name="gmail" size={46} />
-            <BrandLogo name="calendar" size={46} />
-            <BrandLogo name="drive" size={46} />
-            <BrandLogo name="classroom" size={46} />
-          </div>
-          <div className="orbit-thread">
-            <span />
-            <span />
-            <span />
-            <ArrowRight size={16} />
-          </div>
-          <div className="orbit-cue">
-            <span className="orbit-cue-dot" />
-            <div>
-              <strong>One calm plan</strong>
-              <span>sorted into Now · Next · Later</span>
-            </div>
-          </div>
+        <div className="connector-actions">
+          {isLive ? (
+            <>
+              <button type="button" className="btn btn--ink" onClick={() => void syncNow()} disabled={syncing}>
+                {syncing ? <Loader2 size={17} className="spin" aria-hidden="true" /> : <RefreshCw size={17} aria-hidden="true" />}
+                {syncing ? "Syncing…" : "Sync now"}
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={() => void disconnectGoogle()} disabled={connecting}>
+                <Unplug size={17} aria-hidden="true" /> Disconnect
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn btn--coral" onClick={connectGoogle} disabled={connecting}>
+                {connecting ? <Loader2 size={17} className="spin" aria-hidden="true" /> : <Link2 size={17} aria-hidden="true" />}
+                Connect Google Workspace
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={() => void syncNow()} disabled={syncing}>
+                {syncing ? <Loader2 size={17} className="spin" aria-hidden="true" /> : <RefreshCw size={17} aria-hidden="true" />}
+                {syncing ? "Refreshing…" : "Refresh demo"}
+              </button>
+            </>
+          )}
         </div>
       </section>
 
-      {!isLive && (
-        <div className="connector-demo-note">
-          <ShieldCheck size={17} aria-hidden="true" />
-          <p>
-            You&apos;re viewing sample data so every card works before you connect anything. Click{" "}
-            <strong>Connect Google Workspace</strong> to load your real Gmail, Calendar, Docs and Classroom. It&apos;s
-            read-only and takes about 5 minutes with step-by-step help.
-          </p>
-        </div>
-      )}
+      <div className="connector-meta">
+        <span className={cx("tag", isLive ? "tag--green" : "tag--demo")}>
+          <span className="status-dot" aria-hidden="true" /> {isLive ? "Google live" : "Demo data"}
+        </span>
+        <span className="connector-meta-text">
+          Synced {formatRelativeTime(connectors.syncedAt)}
+          {isLive && user.googleEmail ? ` · ${user.googleEmail}` : ""}
+        </span>
+        <span className="connector-meta-privacy">
+          <ShieldCheck size={14} aria-hidden="true" /> Read-only · never sold · revoke anytime
+        </span>
+      </div>
 
-      {errorEntries.length > 0 && (
+      {errorMessages.length > 0 && (
         <div className="partial-banner" role="alert">
-          <strong>Some sources came back partial.</strong>{" "}
-          {errorEntries.map(([, msg]) => msg).join(" ")}{" "}
+          <strong>Some sources came back partial.</strong> {errorMessages.join(" ")}{" "}
           {isLive && (
             <button type="button" className="text-btn text-btn--coral" onClick={connectGoogle}>
               Reconnect Google
@@ -281,233 +267,206 @@ export default function ConnectorsClient() {
         </div>
       )}
 
-      <div className="connectors-grid">
-        {/* Gmail */}
-        <section className="card connector-card" aria-labelledby="conn-gmail">
-          <ConnectorHead
-            id="conn-gmail"
-            brand="gmail"
-            name="Gmail"
-            status={errors.gmail ? "partial" : "connected"}
-            source={connectors.source}
-            summary={`${connectors.gmail.unread} unread · ${connectors.gmail.items.filter((i) => i.actionable).length} need action`}
-          />
-          <ul className="connector-list">
-            {gmailItems.map((item) => {
-              const added =
-                addedIds.has(item.id) ||
-                Boolean(item.suggestedTask && taskTitles.has(item.suggestedTask.title.trim().toLowerCase()));
-              return (
-                <li key={item.id} className="conn-mail">
-                  <div className="conn-mail-top">
-                    <strong>{item.from}</strong>
-                    <span>{formatRelativeTime(item.receivedAt)}</span>
-                  </div>
-                  <div className="conn-mail-subject">{item.subject}</div>
-                  <p>{item.snippet}</p>
-                  {item.suggestedTask ? (
-                    <button
-                      type="button"
-                      className={cx("btn btn--tiny", added ? "btn--done" : "btn--coral-soft")}
-                      onClick={() => void addEmailTask(item.id)}
-                      disabled={added || addingId === item.id}
-                    >
-                      {added ? (
-                        <>
-                          <Check size={13} aria-hidden="true" /> Added to plan
-                        </>
-                      ) : addingId === item.id ? (
-                        "Adding…"
-                      ) : (
-                        <>
-                          <Plus size={13} aria-hidden="true" /> Add task: {item.suggestedTask.title}
-                        </>
-                      )}
-                    </button>
-                  ) : null}
-                </li>
-              );
-            })}
-            {gmailItems.length === 0 && <li className="connector-empty">No recent emails found.</li>}
-          </ul>
-        </section>
+      <Tabs
+        baseId={tabsId}
+        label="Connected sources"
+        value={source}
+        onChange={(next) => setSource(next as SourceKey)}
+        className="connector-tabs"
+        items={tabs}
+      />
 
-        {/* Calendar */}
-        <section className="card connector-card" aria-labelledby="conn-calendar">
-          <ConnectorHead
-            id="conn-calendar"
-            brand="calendar"
-            name="Google Calendar"
-            status={errors.calendar ? "partial" : "connected"}
-            source={connectors.source}
-            summary={`${connectors.calendar.items.length} upcoming events`}
-          />
-          <ul className="connector-list conn-events">
-            {calendarItems.map((item) => {
-              const start = new Date(item.start);
-              return (
-                <li key={item.id} className="conn-event">
-                  <span className={`date-block date-block--${item.kind}`} aria-hidden="true">
-                    <span className="date-block-month">{formatWeekday(start).slice(0, 3).toUpperCase()}</span>
-                    <span className="date-block-day">{start.getDate()}</span>
-                  </span>
-                  <div>
-                    <strong>{item.title}</strong>
-                    <span>{eventWhen(item.start, item.end)}</span>
-                    {item.location ? <em>{item.location}</em> : null}
-                  </div>
-                  {item.kind === "exam" && <span className="tag tag--warn">Quiz</span>}
-                </li>
-              );
-            })}
-            {calendarItems.length === 0 && <li className="connector-empty">No upcoming events in the next three weeks.</li>}
-          </ul>
-        </section>
+      <div
+        className="connector-panel-wrap"
+        role="tabpanel"
+        id={tabPanelId(tabsId, source)}
+        aria-labelledby={tabId(tabsId, source)}
+      >
+        {source === "gmail" && (
+          <section className="card connector-panel" id="conn-gmail" aria-labelledby="conn-gmail-title">
+            <ConnectorPanelHead
+              id="conn-gmail-title"
+              brand="gmail"
+              name="Gmail"
+              status={errors.gmail ? "partial" : "connected"}
+              source={connectors.source}
+              summary={`${connectors.gmail.unread} unread · ${connectors.gmail.items.filter((i) => i.actionable).length} need action`}
+            />
+            <ul className="connector-list connector-list--panel">
+              {gmailItems.map((item) => {
+                const added =
+                  addedIds.has(item.id) ||
+                  Boolean(item.suggestedTask && taskTitles.has(item.suggestedTask.title.trim().toLowerCase()));
+                return (
+                  <li key={item.id} className="conn-mail">
+                    <div className="conn-mail-top">
+                      <strong>{item.from}</strong>
+                      <span>{formatRelativeTime(item.receivedAt)}</span>
+                    </div>
+                    <div className="conn-mail-subject">{item.subject}</div>
+                    <p>{item.snippet}</p>
+                    {item.suggestedTask ? (
+                      <button
+                        type="button"
+                        className={cx("btn btn--tiny", added ? "btn--done" : "btn--coral-soft")}
+                        onClick={() => void addEmailTask(item.id)}
+                        disabled={added || addingId === item.id}
+                      >
+                        {added ? (
+                          <>
+                            <Check size={13} aria-hidden="true" /> Added to plan
+                          </>
+                        ) : addingId === item.id ? (
+                          "Adding…"
+                        ) : (
+                          <>
+                            <Plus size={13} aria-hidden="true" /> Add task: {item.suggestedTask.title}
+                          </>
+                        )}
+                      </button>
+                    ) : null}
+                  </li>
+                );
+              })}
+              {gmailItems.length === 0 && <li className="connector-empty">No recent emails found.</li>}
+            </ul>
+          </section>
+        )}
 
-        {/* Docs */}
-        <section className="card connector-card" aria-labelledby="conn-docs">
-          <ConnectorHead
-            id="conn-docs"
-            brand="drive"
-            name="Docs & Drive"
-            status={errors.docs ? "partial" : "connected"}
-            source={connectors.source}
-            summary={`${connectors.docs.items.length} recent documents`}
-          />
-          <ul className="connector-list">
-            {docs.map((doc) => (
-              <li key={doc.id} className="conn-doc">
-                <BrandLogo name={docBrand(doc.kind)} size={30} />
-                <div className="conn-doc-main">
-                  <Link href={`/app/library?doc=${encodeURIComponent(doc.id)}`} className="doc-title">
-                    {doc.title}
+        {source === "calendar" && (
+          <section className="card connector-panel" id="conn-calendar" aria-labelledby="conn-calendar-title">
+            <ConnectorPanelHead
+              id="conn-calendar-title"
+              brand="calendar"
+              name="Google Calendar"
+              status={errors.calendar ? "partial" : "connected"}
+              source={connectors.source}
+              summary={`${connectors.calendar.items.length} upcoming events`}
+            />
+            <ul className="connector-list connector-list--panel conn-events">
+              {calendarItems.map((item) => {
+                const start = new Date(item.start);
+                return (
+                  <li key={item.id} className="conn-event">
+                    <span className={`date-block date-block--${item.kind}`} aria-hidden="true">
+                      <span className="date-block-month">{formatWeekday(start).slice(0, 3).toUpperCase()}</span>
+                      <span className="date-block-day">{start.getDate()}</span>
+                    </span>
+                    <div>
+                      <strong>{item.title}</strong>
+                      <span>{eventWhen(item.start, item.end)}</span>
+                      {item.location ? <em>{item.location}</em> : null}
+                    </div>
+                    {item.kind === "exam" && <span className="tag tag--warn">Quiz</span>}
+                  </li>
+                );
+              })}
+              {calendarItems.length === 0 && (
+                <li className="connector-empty">No upcoming events in the next three weeks.</li>
+              )}
+            </ul>
+          </section>
+        )}
+
+        {source === "docs" && (
+          <section className="card connector-panel" id="conn-docs" aria-labelledby="conn-docs-title">
+            <ConnectorPanelHead
+              id="conn-docs-title"
+              brand="drive"
+              name="Docs & Drive"
+              status={errors.docs ? "partial" : "connected"}
+              source={connectors.source}
+              summary={`${connectors.docs.items.length} recent documents`}
+            />
+            <ul className="connector-list connector-list--panel">
+              {docs.map((doc) => (
+                <li key={doc.id} className="conn-doc">
+                  <BrandLogo name={docBrand(doc.kind)} size={30} />
+                  <div className="conn-doc-main">
+                    <Link href={`/app/library?tab=docs&doc=${encodeURIComponent(doc.id)}`} className="doc-title">
+                      {doc.title}
+                    </Link>
+                    <span>
+                      {doc.kind}
+                      {doc.owner ? ` · ${doc.owner}` : ""} · edited {formatRelativeTime(doc.editedAt)}
+                    </span>
+                  </div>
+                  <Link
+                    href={`/app/ask?mode=explain&q=${encodeURIComponent(
+                      `Help me study "${doc.title}".${doc.excerpt ? ` Notes: ${doc.excerpt.slice(0, 700)}` : ` Summary: ${doc.summary}`}`,
+                    )}`}
+                    className="btn btn--tiny btn--ghost"
+                    aria-label={`Study ${doc.title} with Cue`}
+                  >
+                    <BookOpen size={13} aria-hidden="true" /> Study
                   </Link>
-                  <span>
-                    {doc.kind}
-                    {doc.owner ? ` · ${doc.owner}` : ""} · edited {formatRelativeTime(doc.editedAt)}
-                  </span>
-                </div>
-                <Link
-                  href={`/app/ask?mode=explain&q=${encodeURIComponent(
-                    `Help me study "${doc.title}".${doc.excerpt ? ` Notes: ${doc.excerpt.slice(0, 700)}` : ` Summary: ${doc.summary}`}`,
-                  )}`}
-                  className="btn btn--tiny btn--ghost"
-                  aria-label={`Study ${doc.title} with Cue`}
-                >
-                  <BookOpen size={13} aria-hidden="true" /> Study
-                </Link>
-              </li>
-            ))}
-            {docs.length === 0 && <li className="connector-empty">No recent Docs, Sheets, Slides or PDFs found.</li>}
-          </ul>
-          <Link href="/app/library" className="connector-foot-link">
-            Open study library <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
-        </section>
+                </li>
+              ))}
+              {docs.length === 0 && <li className="connector-empty">No recent Docs, Sheets, Slides or PDFs found.</li>}
+            </ul>
+            <Link href="/app/library?tab=docs" className="connector-foot-link">
+              Open study library <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          </section>
+        )}
 
-        {/* Classroom */}
-        <section className="card connector-card" aria-labelledby="conn-classroom">
-          <ConnectorHead
-            id="conn-classroom"
-            brand="classroom"
-            name="Google Classroom"
-            status={errors.classroom ? "partial" : "connected"}
-            source={connectors.source}
-            summary={`${courses.length} active classes · ${courses.reduce((n, c) => n + c.assignments.length, 0)} assignments`}
-          />
-          <ul className="connector-list conn-courses">
-            {courses.map((course) => (
-              <li key={course.id} className="conn-course">
-                <div className="conn-course-head">
-                  <strong>{course.name}</strong>
-                  {course.teacher ? <span>{course.teacher}</span> : null}
-                </div>
-                {course.assignments.length > 0 ? (
-                  <ul>
-                    {course.assignments.slice(0, 2).map((a) => (
-                      <li key={a.id}>
-                        <span className={cx("subject-dot", `tone-${subjectTone(course.name)}`)} aria-hidden="true" />
-                        <span className="conn-assignment-title">{a.title}</span>
-                        <span className={cx("conn-assignment-due", a.dueAt && new Date(a.dueAt) < new Date() && "text-warn")}>
-                          {a.dueAt ? formatDue(a.dueAt) : "No due date"}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="conn-course-empty">No assignments posted yet.</p>
-                )}
-              </li>
-            ))}
-            {courses.length === 0 && <li className="connector-empty">No active classes found.</li>}
-          </ul>
-        </section>
+        {source === "classroom" && (
+          <section className="card connector-panel" id="conn-classroom" aria-labelledby="conn-classroom-title">
+            <ConnectorPanelHead
+              id="conn-classroom-title"
+              brand="classroom"
+              name="Google Classroom"
+              status={errors.classroom ? "partial" : "connected"}
+              source={connectors.source}
+              summary={`${courses.length} active classes · ${classroomAssignments} assignments`}
+            />
+            <ul className="connector-list connector-list--panel conn-courses">
+              {courses.map((course) => (
+                <li key={course.id} className="conn-course">
+                  <div className="conn-course-head">
+                    <strong>{course.name}</strong>
+                    {course.teacher ? <span>{course.teacher}</span> : null}
+                  </div>
+                  {course.assignments.length > 0 ? (
+                    <ul>
+                      {course.assignments.slice(0, 2).map((a) => (
+                        <li key={a.id}>
+                          <span className={cx("subject-dot", `tone-${subjectTone(course.name)}`)} aria-hidden="true" />
+                          <span className="conn-assignment-title">{a.title}</span>
+                          <span
+                            className={cx(
+                              "conn-assignment-due",
+                              a.dueAt && new Date(a.dueAt) < new Date() && "text-warn",
+                            )}
+                          >
+                            {a.dueAt ? formatDue(a.dueAt) : "No due date"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="conn-course-empty">No assignments posted yet.</p>
+                  )}
+                </li>
+              ))}
+              {courses.length === 0 && <li className="connector-empty">No active classes found.</li>}
+            </ul>
+          </section>
+        )}
       </div>
 
-      <section className="roadmap-section" aria-labelledby="roadmap-heading">
-        <div className="section-head-inline">
-          <div>
-            <p className="eyebrow">On the roadmap</p>
-            <h3 id="roadmap-heading">More of your school, soon.</h3>
-          </div>
-          <span className="tag tag--quiet">Planned</span>
-        </div>
-        <div className="roadmap-grid">
-          {ROADMAP.map((item) => (
-            <div key={item.name} className="roadmap-card">
-              <span className="roadmap-plus" aria-hidden="true">
-                <Plus size={16} />
-              </span>
-              <div>
-                <strong>{item.name}</strong>
-                <p>{item.note}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="card privacy-card" aria-labelledby="privacy-heading">
-        <div className="privacy-head">
-          <span className="privacy-icon" aria-hidden="true">
-            <ShieldCheck size={21} />
-          </span>
-          <div>
-            <p className="eyebrow">Privacy by default</p>
-            <h3 id="privacy-heading">Read-only. Reversible. Never sold.</h3>
-          </div>
-        </div>
-        <ul className="privacy-list">
-          <li>
-            <CheckCircle2 size={16} aria-hidden="true" />
-            <span>
-              <strong>Read-only scopes.</strong> Cue can read Gmail, Calendar, Drive/Docs and Classroom coursework. It cannot
-              send email, edit documents, delete files or change your calendar.
-            </span>
-          </li>
-          <li>
-            <CheckCircle2 size={16} aria-hidden="true" />
-            <span>
-              <strong>You stay in control.</strong> Disconnect Google at any time; Cue stops syncing and returns to demo data.
-              Revoke access anytime in your Google Account.
-            </span>
-          </li>
-          <li>
-            <CheckCircle2 size={16} aria-hidden="true" />
-            <span>
-              <strong>Built for school.</strong> Student content is never sold or used to train external AI models, and
-              connector data stays on this Cue server.
-            </span>
-          </li>
-        </ul>
-      </section>
+      <p className="connector-foot-note">
+        {isLive
+          ? "Connected read-only. Disconnect anytime — Cue stops syncing immediately."
+          : "You're exploring sample data. Connect Google Workspace to load your real school account — the guide takes about 5 minutes."}
+      </p>
 
       {googleSetupOpen && <GoogleSetupModal open onClose={() => setGoogleSetupOpen(false)} />}
     </div>
   );
 }
 
-function ConnectorHead({
+function ConnectorPanelHead({
   id,
   brand,
   name,
@@ -516,7 +475,7 @@ function ConnectorHead({
   summary,
 }: {
   id: string;
-  brand: BrandName;
+  brand: "gmail" | "calendar" | "drive" | "classroom";
   name: string;
   status: "connected" | "partial";
   source: "demo" | "live";
@@ -524,14 +483,14 @@ function ConnectorHead({
 }) {
   return (
     <div className="connector-head">
-      <BrandLogo name={brand} size={42} />
+      <BrandLogo name={brand} size={40} />
       <div className="connector-head-text">
         <h3 id={id}>{name}</h3>
         <p>{summary}</p>
       </div>
       <span className={cx("conn-status", status === "partial" ? "conn-status--partial" : "is-connected")}>
         <span className="status-dot" aria-hidden="true" />
-        {status === "partial" ? "Partial" : source === "live" ? "Connected" : "Connected · demo"}
+        {status === "partial" ? "Partial" : source === "live" ? "Connected" : "Demo"}
       </span>
     </div>
   );

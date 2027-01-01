@@ -1,37 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowUpRight,
-  CalendarDays,
-  Check,
   CheckCircle2,
   CreditCard,
   Download,
-  FileText,
-  GraduationCap,
-  Loader2,
-  Lock,
-  Mail,
-  Plug,
-  ShieldCheck,
+  Palette,
   Sparkles,
   Trash2,
   UserRound,
 } from "lucide-react";
-import BrandLogo, { type BrandName } from "./BrandLogo";
+import Tabs, { tabId, tabPanelId } from "./Tabs";
+import ThemePicker from "./ThemePicker";
 import AiSetupModal from "./AiSetupModal";
 import { useApp } from "./AppProvider";
 import { ApiError, api } from "@/lib/client";
-import {
-  cx,
-  formatDue,
-  formatLongDate,
-  modeForGrade,
-  modeLabel,
-} from "@/lib/format";
+import { cx, formatDue, modeForGrade, modeLabel } from "@/lib/format";
 import type { UserPublic } from "@/lib/types";
 
 const GRADES = [
@@ -46,15 +33,24 @@ const GRADES = [
   "Grade 12",
 ];
 
-const MODE_DESCRIPTIONS: Record<string, string> = {
-  together: "Together: an adult helps capture and Cue shows picture-first steps.",
-  copilot: "Co-pilot: the student leads, with a weekly help digest for parents.",
-  solo: "Solo: student-owned plan and privacy; sharing is optional.",
+const MODE_LINES: Record<string, string> = {
+  together: "Together: picture-first steps with an adult nearby.",
+  copilot: "Co-pilot: you lead; a weekly digest can go to a parent.",
+  solo: "Solo: your plan, your privacy.",
 };
+
+const TABS = ["you", "look", "plan", "ai", "data"] as const;
+type SettingsTab = (typeof TABS)[number];
 
 export default function SettingsClient() {
   const params = useSearchParams();
   const { user, config, isPlus, aiUsedToday, openUpgrade, refreshUser, toast } = useApp();
+  const tabsId = useId();
+  const [tab, setTab] = useState<SettingsTab>(() => {
+    const wanted = params.get("tab");
+    if (wanted && (TABS as readonly string[]).includes(wanted)) return wanted as SettingsTab;
+    return params.get("checkout") ? "plan" : "you";
+  });
   const [name, setName] = useState(user.name);
   const [grade, setGrade] = useState(user.grade);
   const [school, setSchool] = useState(user.school ?? "");
@@ -76,6 +72,7 @@ export default function SettingsClient() {
     const status = params.get("checkout");
     if (!status) return;
     checkoutHandled.current = true;
+    setTab("plan");
     if (status === "success") {
       void refreshUser().then(() => toast("You're on Cue Plus. Unlimited AI help is live.", "success"));
     } else if (status === "cancel") {
@@ -83,12 +80,11 @@ export default function SettingsClient() {
     } else {
       toast("Checkout didn't finish. You haven't been charged.", "error");
     }
-    window.history.replaceState({}, "", "/app/settings");
+    window.history.replaceState({}, "", "/app/settings?tab=plan");
   }, [params, refreshUser, toast]);
 
   const mode = modeForGrade(grade);
-  const dirty =
-    name.trim() !== user.name || grade !== user.grade || school.trim() !== (user.school ?? "");
+  const dirty = name.trim() !== user.name || grade !== user.grade || school.trim() !== (user.school ?? "");
 
   async function saveProfile(event: React.FormEvent) {
     event.preventDefault();
@@ -157,343 +153,330 @@ export default function SettingsClient() {
   }
 
   const usagePct = Math.min(100, Math.round((aiUsedToday / 5) * 100));
+  const panelProps = {
+    role: "tabpanel" as const,
+    id: tabPanelId(tabsId, tab),
+    "aria-labelledby": tabId(tabsId, tab),
+  };
 
   return (
     <div className="page page--settings">
-      <section className="page-head">
+      <section className="page-head settings-head">
         <div>
           <p className="eyebrow">Settings</p>
-          <h2 className="page-title">Your space, your rules.</h2>
-          <p className="page-sub">Tune your study profile, manage Cue Plus, and see what&apos;s connected.</p>
+          <h2 className="page-title">Make Cue yours.</h2>
         </div>
       </section>
 
-      <div className="settings-grid">
-        {/* PROFILE */}
-        <section className="card settings-card" aria-labelledby="settings-profile">
-          <div className="settings-card-head">
-            <span className="settings-icon">
-              <UserRound size={19} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="eyebrow">Profile</p>
-              <h3 id="settings-profile">Who&apos;s studying?</h3>
-            </div>
-          </div>
-          <form className="settings-form" onSubmit={saveProfile}>
-            <div className="field">
-              <label htmlFor="settings-name">Name</label>
-              <input
-                id="settings-name"
-                className="input"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={60}
-                autoComplete="given-name"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="settings-email">Email</label>
-              <input id="settings-email" className="input" type="email" value={user.email} readOnly disabled />
-              <p className="field-hint">
-                {user.isDemo ? "Demo account. Sign in with Google to use your own email." : "Signed in with Google."}
-              </p>
-            </div>
-            <div className="field">
-              <label htmlFor="settings-school">School <span className="label-soft">optional</span></label>
-              <input
-                id="settings-school"
-                className="input"
-                type="text"
-                placeholder="e.g. Northgate High"
-                value={school}
-                onChange={(e) => setSchool(e.target.value)}
-                maxLength={80}
-                autoComplete="organization"
-              />
-              <p className="field-hint">Used only to tailor test suggestions to your grade and school.</p>
-            </div>
-            <div className="field">
-              <label htmlFor="settings-grade">Grade</label>
-              <select
-                id="settings-grade"
-                className="input input--select"
-                value={grade}
-                onChange={(e) => setGrade(e.target.value)}
-              >
-                {GRADES.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="mode-preview">
-              <span className="tag tag--green">{modeLabel(mode)} mode</span>
-              <p>{MODE_DESCRIPTIONS[mode]}</p>
-            </div>
-            {profileError && (
-              <p className="form-error" role="alert">
-                {profileError}
-              </p>
-            )}
-            <div className="settings-actions">
-              <button type="submit" className="btn btn--ink" disabled={!dirty || saving}>
-                {saving ? "Saving…" : "Save changes"}
-              </button>
-              {dirty && (
-                <button
-                  type="button"
-                  className="btn btn--ghost"
-                  onClick={() => {
-                    setName(user.name);
-                    setGrade(user.grade);
-                    setSchool(user.school ?? "");
-                    setProfileError("");
-                  }}
-                  disabled={saving}
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-          </form>
-        </section>
+      <Tabs
+        baseId={tabsId}
+        label="Settings sections"
+        value={tab}
+        onChange={(next) => setTab(next as SettingsTab)}
+        className="settings-tabs"
+        items={[
+          { id: "you", label: "You", icon: <UserRound size={16} /> },
+          { id: "look", label: "Look", icon: <Palette size={16} /> },
+          { id: "plan", label: "Plan", icon: <CreditCard size={16} /> },
+          { id: "ai", label: "AI", icon: <Sparkles size={16} /> },
+          { id: "data", label: "Data", icon: <CheckCircle2 size={16} /> },
+        ]}
+      />
 
-        {/* PLAN */}
-        <section className={cx("card settings-card plan-card-settings", isPlus && "is-plus")} aria-labelledby="settings-plan">
-          <div className="settings-card-head">
-            <span className="settings-icon">
-              <CreditCard size={19} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="eyebrow">Subscription</p>
-              <h3 id="settings-plan">Your Cue plan</h3>
-            </div>
-            <span className={cx("plan-pill", isPlus ? "plan-pill--plus" : "plan-pill--free")}>
-              {isPlus ? "Cue Plus" : "Free"}
-            </span>
-          </div>
-
-          {isPlus ? (
-            <>
-              <div className="plan-price-row">
-                <strong className="num">{user.planInterval === "yearly" ? "$34.99" : "$4.99"}</strong>
-                <span>{user.planInterval === "yearly" ? "per year" : "per month"}</span>
+      {/* YOU */}
+      {tab === "you" && (
+        <div {...panelProps} className="settings-panel">
+          <section className="card settings-card settings-card--narrow" aria-labelledby="settings-profile">
+            <div className="settings-card-head">
+              <div>
+                <p className="eyebrow">Profile</p>
+                <h3 id="settings-profile">Who&apos;s studying?</h3>
               </div>
-              <p className="plan-copy">
-                Unlimited AI help, photo questions and every study mode are active.
-                {user.planRenewsAt ? (
-                  <>
-                    {" "}
-                    Next renewal: <strong>{formatDue(user.planRenewsAt)}</strong>.
-                  </>
-                ) : null}
+            </div>
+            <form className="settings-form" onSubmit={saveProfile}>
+              <div className="field">
+                <label htmlFor="settings-name">Name</label>
+                <input
+                  id="settings-name"
+                  className="input"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={60}
+                  autoComplete="given-name"
+                />
+              </div>
+              <div className="settings-two">
+                <div className="field">
+                  <label htmlFor="settings-grade">Grade</label>
+                  <select
+                    id="settings-grade"
+                    className="input input--select"
+                    value={grade}
+                    onChange={(e) => setGrade(e.target.value)}
+                  >
+                    {GRADES.map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="settings-school">
+                    School <span className="label-soft">optional</span>
+                  </label>
+                  <input
+                    id="settings-school"
+                    className="input"
+                    type="text"
+                    placeholder="e.g. Northgate High"
+                    value={school}
+                    onChange={(e) => setSchool(e.target.value)}
+                    maxLength={80}
+                    autoComplete="organization"
+                  />
+                </div>
+              </div>
+              <div className="mode-preview">
+                <span className="tag tag--green">{modeLabel(mode)} mode</span>
+                <p>{MODE_LINES[mode]}</p>
+              </div>
+              <p className="settings-account-line">
+                {user.isDemo ? "Demo account" : "Signed in with Google"} · {user.email}
               </p>
-              <ul className="plan-feature-list">
-                <li><Check size={15} aria-hidden="true" /> Unlimited AI study help</li>
-                <li><Check size={15} aria-hidden="true" /> Photo questions with live AI</li>
-                <li><Check size={15} aria-hidden="true" /> All study modes and saved library</li>
-              </ul>
-              {user.stripeCustomerId ? (
-                <button type="button" className="btn btn--ink" onClick={() => void manageBilling()} disabled={billingBusy}>
-                  {billingBusy ? "Opening…" : "Manage billing"} <ArrowUpRight size={16} aria-hidden="true" />
+              {profileError && (
+                <p className="form-error" role="alert">
+                  {profileError}
+                </p>
+              )}
+              <div className="settings-actions">
+                <button type="submit" className="btn btn--ink" disabled={!dirty || saving}>
+                  {saving ? "Saving…" : "Save changes"}
                 </button>
-              ) : (
-                <>
-                  <p className="demo-note">
-                    Demo subscription — no card was charged. {config.stripeConfigured ? "Add a payment method through checkout to make it live." : "Add Stripe keys to accept real payments."}
-                  </p>
-                  <button type="button" className="btn btn--ghost" onClick={() => void downgrade()} disabled={billingBusy}>
-                    {billingBusy ? "Switching…" : "Switch back to Free (demo)"}
+                {dirty && (
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={() => {
+                      setName(user.name);
+                      setGrade(user.grade);
+                      setSchool(user.school ?? "");
+                      setProfileError("");
+                    }}
+                    disabled={saving}
+                  >
+                    Reset
                   </button>
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              <div className="plan-price-row">
-                <strong className="num">$0</strong>
-                <span>free forever</span>
+                )}
               </div>
-              <div className="usage-block">
-                <div className="usage-row">
-                  <span>AI helps today</span>
-                  <strong className="num">{aiUsedToday} / 5</strong>
-                </div>
-                <div className="usage-meter" role="progressbar" aria-valuemin={0} aria-valuemax={5} aria-valuenow={aiUsedToday} aria-label="Free AI helps used today">
-                  <span style={{ width: `${usagePct}%` }} />
-                </div>
-                <p className="usage-note">Resets every day. Your planner, focus timer, library and connectors stay free.</p>
-              </div>
-              <ul className="plan-feature-list">
-                <li><Check size={15} aria-hidden="true" /> 5 AI helps per day (explain, steps, quiz, cards)</li>
-                <li><Check size={15} aria-hidden="true" /> Planner, tiny steps and focus timer</li>
-                <li><Check size={15} aria-hidden="true" /> Read-only Gmail, Calendar, Docs & Classroom</li>
-              </ul>
-              <button type="button" className="btn btn--coral" onClick={() => openUpgrade()}>
-                <Sparkles size={16} aria-hidden="true" /> Start 7-day free trial
-              </button>
-              <p className="upgrade-fineprint">
-                <ShieldCheck size={14} aria-hidden="true" />
-                {config.stripeConfigured
-                  ? "$4.99/mo or $34.99/yr after the trial. Cancel anytime."
-                  : "Demo mode: upgrade activates instantly. Add Stripe keys for real billing."}
-              </p>
-            </>
-          )}
-        </section>
+            </form>
+          </section>
+        </div>
+      )}
 
-        {/* CONNECTIONS */}
-        <section className="card settings-card" aria-labelledby="settings-connections">
-          <div className="settings-card-head">
-            <span className="settings-icon">
-              <Plug size={19} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="eyebrow">Connectors</p>
-              <h3 id="settings-connections">Built-in school connections</h3>
+      {/* LOOK */}
+      {tab === "look" && (
+        <div {...panelProps} className="settings-panel">
+          <section className="card settings-card settings-card--narrow" aria-labelledby="settings-look">
+            <div className="settings-card-head">
+              <div>
+                <p className="eyebrow">Colour</p>
+                <h3 id="settings-look">Pick your palette.</h3>
+              </div>
             </div>
-            <Link href="/app/connectors" className="quiet-link settings-card-link">
-              Manage <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="settings-connections">
-            {(
-              [
-                { name: "Gmail", brand: "gmail" },
-                { name: "Google Calendar", brand: "calendar" },
-                { name: "Docs & Drive", brand: "drive" },
-                { name: "Google Classroom", brand: "classroom" },
-              ] as Array<{ name: string; brand: BrandName }>
-            ).map((item) => (
-              <div key={item.name} className="settings-conn-row">
-                <BrandLogo name={item.brand} size={32} />
-                <strong>{item.name}</strong>
-                <span className={cx("tag", user.googleConnected ? "tag--green" : "tag--demo")}>
-                  {user.googleConnected ? "Live · read-only" : "Demo · read-only"}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="settings-note">
-            {user.googleConnected
-              ? `Connected as ${user.googleEmail ?? "your Google account"}. Cue only reads; it never sends, edits or deletes.`
-              : "You're viewing demo data. Connect Google on the Connectors page to read your real school account."}
-          </p>
-        </section>
-
-        {/* AI HELPER */}
-        <section className="card settings-card" aria-labelledby="settings-ai">
-          <div className="settings-card-head">
-            <span className="settings-icon">
-              <Sparkles size={19} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="eyebrow">AI helper</p>
-              <h3 id="settings-ai">Ask Cue&apos;s brain</h3>
+            <ThemePicker />
+            <div className="look-preview" aria-hidden="true">
+              <span className="lime-tag">Now</span>
+              <span className="btn btn--lime btn--sm">Start focus</span>
+              <span className="btn btn--coral btn--sm">Help me learn</span>
+              <span className="btn btn--ink btn--sm">Save changes</span>
             </div>
-            <span className={cx("tag", config.aiConfigured ? "tag--green" : "tag--demo")}>
-              {config.aiConfigured ? "Connected" : "Not connected"}
-            </span>
-          </div>
+          </section>
+        </div>
+      )}
 
-          {config.aiConfigured ? (
-            <div className="ai-status">
-              <p className="ai-status-lede">
-                Live answers are on. Cue is using <strong>{friendlyModel(config.aiModel)}</strong>
-                {config.aiProviderLabel && config.aiProviderLabel !== "Not connected" ? (
+      {/* PLAN */}
+      {tab === "plan" && (
+        <div {...panelProps} className="settings-panel">
+          <section
+            className={cx("card settings-card plan-card-settings settings-card--narrow", isPlus && "is-plus")}
+            aria-labelledby="settings-plan"
+          >
+            <div className="settings-card-head">
+              <div>
+                <p className="eyebrow">Plan</p>
+                <h3 id="settings-plan">Your Cue plan</h3>
+              </div>
+              <span className={cx("plan-pill", isPlus ? "plan-pill--plus" : "plan-pill--free")}>
+                {isPlus ? "Cue Plus" : "Free"}
+              </span>
+            </div>
+
+            {isPlus ? (
+              <>
+                <div className="plan-price-row">
+                  <strong className="num">{user.planInterval === "yearly" ? "$34.99" : "$4.99"}</strong>
+                  <span>{user.planInterval === "yearly" ? "per year" : "per month"}</span>
+                </div>
+                <p className="plan-copy">
+                  Unlimited AI help, photo questions and every study mode.
+                  {user.planRenewsAt ? (
+                    <>
+                      {" "}
+                      Renews <strong>{formatDue(user.planRenewsAt)}</strong>.
+                    </>
+                  ) : null}
+                </p>
+                {user.stripeCustomerId ? (
+                  <button type="button" className="btn btn--ink" onClick={() => void manageBilling()} disabled={billingBusy}>
+                    {billingBusy ? "Opening…" : "Manage billing"} <ArrowUpRight size={16} aria-hidden="true" />
+                  </button>
+                ) : (
                   <>
-                    {" "}
-                    through <strong>{config.aiProviderLabel}</strong>
+                    <p className="demo-note">
+                      Demo subscription — no card was charged.{" "}
+                      {config.stripeConfigured
+                        ? "Use Manage billing after a real checkout."
+                        : "Add Stripe keys to accept real payments."}
+                    </p>
+                    <button type="button" className="btn btn--ghost" onClick={() => void downgrade()} disabled={billingBusy}>
+                      {billingBusy ? "Switching…" : "Switch back to Free (demo)"}
+                    </button>
                   </>
-                ) : null}
-                .
-              </p>
-              <div className="ai-status-rows">
-                <div>
-                  <span>Text questions</span>
-                  <strong>Ready</strong>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="plan-price-row">
+                  <strong className="num">$0</strong>
+                  <span>free forever</span>
                 </div>
-                <div>
-                  <span>Photo questions</span>
-                  <strong>Ready</strong>
+                <div className="usage-block">
+                  <div className="usage-row">
+                    <span>AI helps today</span>
+                    <strong className="num">{aiUsedToday} / 5</strong>
+                  </div>
+                  <div
+                    className="usage-meter"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={5}
+                    aria-valuenow={aiUsedToday}
+                    aria-label="Free AI helps used today"
+                  >
+                    <span style={{ width: `${usagePct}%` }} />
+                  </div>
+                  <p className="usage-note">Resets every day. Planner, focus, library and connectors stay free.</p>
                 </div>
-                <div>
-                  <span>Free plan</span>
-                  <strong>5 AI helps a day</strong>
-                </div>
-              </div>
-              {config.aiKeySource === "store" ? (
-                <button type="button" className="btn btn--ghost" onClick={() => setAiSetupOpen(true)}>
-                  Replace API key
+                <button type="button" className="btn btn--coral" onClick={() => openUpgrade()}>
+                  <Sparkles size={16} aria-hidden="true" /> Start 7-day free trial
                 </button>
-              ) : (
-                <p className="settings-note">This site&apos;s AI is set up by the workspace owner.</p>
-              )}
+                <p className="upgrade-fineprint">
+                  {config.stripeConfigured
+                    ? "$4.99/mo or $34.99/yr after the trial. Cancel anytime."
+                    : "Demo mode: upgrade activates instantly. Add Stripe keys for real billing."}
+                </p>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+
+      {/* AI */}
+      {tab === "ai" && (
+        <div {...panelProps} className="settings-panel">
+          <section className="card settings-card settings-card--narrow" aria-labelledby="settings-ai">
+            <div className="settings-card-head">
+              <div>
+                <p className="eyebrow">AI helper</p>
+                <h3 id="settings-ai">Ask Cue&apos;s brain</h3>
+              </div>
+              <span className={cx("tag", config.aiConfigured ? "tag--green" : "tag--demo")}>
+                {config.aiConfigured ? "Connected" : "Demo tutor"}
+              </span>
             </div>
-          ) : (
-            <div className="ai-disconnected">
-              <p className="ai-status-lede">
-                Right now you&apos;re using the built-in sample tutor. Connect a <strong>free NVIDIA API key</strong> to get
-                real answers for any question or photo. It takes about 2 minutes and needs no credit card.
-              </p>
-              <button type="button" className="btn btn--coral" onClick={() => setAiSetupOpen(true)}>
-                <Sparkles size={16} aria-hidden="true" /> Connect AI with NVIDIA
+
+            {config.aiConfigured ? (
+              <div className="ai-status">
+                <p className="ai-status-lede">
+                  Live answers are on with <strong>{friendlyModel(config.aiModel)}</strong>
+                  {config.aiProviderLabel && config.aiProviderLabel !== "Not connected" ? (
+                    <>
+                      {" "}
+                      via <strong>{config.aiProviderLabel}</strong>
+                    </>
+                  ) : null}
+                  .
+                </p>
+                <div className="ai-status-rows">
+                  <div>
+                    <span>Text &amp; photo questions</span>
+                    <strong>Ready</strong>
+                  </div>
+                  <div>
+                    <span>Free plan</span>
+                    <strong>5 AI helps a day</strong>
+                  </div>
+                </div>
+                {config.aiKeySource === "store" ? (
+                  <button type="button" className="btn btn--ghost" onClick={() => setAiSetupOpen(true)}>
+                    Replace API key
+                  </button>
+                ) : (
+                  <p className="settings-note">Set up by the workspace owner.</p>
+                )}
+              </div>
+            ) : (
+              <div className="ai-disconnected">
+                <p className="ai-status-lede">
+                  You&apos;re using sample answers. Add a <strong>free NVIDIA key</strong> for real answers on any question
+                  or photo. About 2 minutes, no card.
+                </p>
+                <button type="button" className="btn btn--coral" onClick={() => setAiSetupOpen(true)}>
+                  <Sparkles size={16} aria-hidden="true" /> Connect AI with NVIDIA
+                </button>
+              </div>
+            )}
+
+            <p className="settings-privacy-line">
+              Plans, not answers: Cue won&apos;t sit an exam for you, and your data is never sold.{" "}
+              <Link href="/privacy" className="quiet-link">
+                Privacy
+              </Link>
+            </p>
+          </section>
+        </div>
+      )}
+
+      {/* DATA */}
+      {tab === "data" && (
+        <div {...panelProps} className="settings-panel">
+          <section className="card settings-card settings-card--narrow" aria-labelledby="settings-data-heading">
+            <div className="settings-card-head">
+              <div>
+                <p className="eyebrow">Your data</p>
+                <h3 id="settings-data-heading">Yours to keep or delete.</h3>
+              </div>
+            </div>
+            <p className="settings-note">
+              Download a JSON copy of your tasks, focus log, study helps and connector data — or delete your account for
+              good. Signing out only ends this session.
+            </p>
+            <div className="settings-data-actions">
+              <a href="/api/account/export" className="btn btn--ghost" download>
+                <Download size={16} aria-hidden="true" /> Download my data
+              </a>
+              <button type="button" className="btn settings-danger-btn" onClick={() => void deleteAccount()} disabled={deleting}>
+                <Trash2 size={16} aria-hidden="true" /> {deleting ? "Deleting…" : "Delete account"}
               </button>
-              <p className="settings-note">
-                Step-by-step instructions are in the setup guide. You can keep using the planner and connectors while you
-                decide.
-              </p>
             </div>
-          )}
-
-          <div className="ai-privacy-notes">
-            <p>
-              <ShieldCheck size={15} aria-hidden="true" />
-              <span>
-                <strong>Plans, never pretends.</strong> Cue walks through the steps and checks your understanding. It
-                won&apos;t impersonate you or sit a live exam.
-              </span>
+            <p className="settings-privacy-line">
+              <CheckCircle2 size={14} aria-hidden="true" /> Questions? <strong>support@cue.study</strong>
             </p>
-            <p>
-              <Lock size={15} aria-hidden="true" />
-              <span>
-                <strong>Your data stays yours.</strong> Student content is never sold, and Cue doesn&apos;t use it to train
-                external AI models.
-              </span>
-            </p>
-          </div>
-        </section>
-      </div>
-
-      <section className="card settings-data-card" aria-labelledby="settings-data-heading">
-        <div>
-          <p className="eyebrow">Data &amp; account</p>
-          <h3 id="settings-data-heading">Take it with you, or delete it.</h3>
-          <p>
-            Download a JSON copy of your tasks, focus log, study helps and cached connector data — or delete your Cue account
-            entirely. Signing out only ends this session; deleting removes your data from this workspace.
-          </p>
+          </section>
         </div>
-        <div className="settings-data-actions">
-          <a href="/api/account/export" className="btn btn--ghost" download>
-            <Download size={16} aria-hidden="true" /> Download my data
-          </a>
-          <button type="button" className="btn settings-danger-btn" onClick={() => void deleteAccount()} disabled={deleting}>
-            <Trash2 size={16} aria-hidden="true" /> {deleting ? "Deleting…" : "Delete account"}
-          </button>
-        </div>
-      </section>
-
-      <section className="settings-foot-note">
-        <CheckCircle2 size={16} aria-hidden="true" />
-        <span>
-          Questions about privacy or billing? Email <strong>support@cue.study</strong>. We never sell student data, and you
-          can disconnect Google at any time from Connectors.
-        </span>
-      </section>
+      )}
 
       {aiSetupOpen && <AiSetupModal open onClose={() => setAiSetupOpen(false)} />}
     </div>

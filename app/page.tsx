@@ -1,14 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   Brain,
-  CalendarDays,
   Camera,
+  CalendarDays,
   Check,
   CheckCircle2,
-  Clock,
   FileText,
   GraduationCap,
   Layers,
@@ -16,35 +15,145 @@ import {
   ListOrdered,
   Lock,
   Mail,
-  Monitor,
   Play,
   Plug,
   ShieldCheck,
-  Smartphone,
   Sparkles,
-  Volume2,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import BrandLogo from "@/components/BrandLogo";
+import {
+  OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_NAME,
+  SITE_OG_DESCRIPTION,
+  SITE_TITLE,
+  SITE_TITLE_FULL,
+  requestSiteUrl,
+} from "@/lib/seo";
 
-export default function LandingPage() {
+/** Rendered per request so canonical/OG/JSON-LD URLs always match the live domain. */
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const base = await requestSiteUrl();
+  return {
+    title: { absolute: SITE_TITLE_FULL },
+    description: SITE_DESCRIPTION,
+    keywords: SITE_KEYWORDS,
+    alternates: { canonical: `${base}/` },
+    openGraph: {
+      type: "website",
+      url: `${base}/`,
+      siteName: SITE_NAME,
+      locale: "en_US",
+      title: SITE_TITLE,
+      description: SITE_OG_DESCRIPTION,
+      images: [{ ...OG_IMAGE, url: `${base}/og.png` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: SITE_TITLE,
+      description: SITE_OG_DESCRIPTION,
+      images: [`${base}/og.png`],
+    },
+  };
+}
+
+
+const FAQ = [
+  {
+    q: "What does Cue do?",
+    a: "Cue connects Gmail, Calendar, Docs and Classroom (read-only), spots tests from clues across all of them, and turns what's due into one small next step. Ask Cue adds step-by-step study help that teaches instead of just answering.",
+  },
+  {
+    q: "Is it really free?",
+    a: "Yes. The planner, focus timer, library and connectors are free, with 5 AI helps a day. Cue Plus ($4.99/mo or $34.99/yr, 7 days free) removes the cap and adds live photo questions.",
+  },
+  {
+    q: "Does Cue do my homework for me?",
+    a: "No. Ask Cue shows the steps, a common trap and a quick check, plus quiz and flashcard follow-ups. It won't impersonate you or sit a live exam.",
+  },
+  {
+    q: "Does it work on my phone and computer?",
+    a: "Yes. Cue is an installable web app (PWA) for iPhone, Android, Chromebook, Mac and Windows. Add it to your home screen and it opens like an app.",
+  },
+  {
+    q: "What happens to my data?",
+    a: "It stays yours. Connectors are read-only, student data is never sold, and you can disconnect Google or delete your account at any time.",
+  },
+];
+
+function buildJsonLd(siteUrlBase: string) {
+  return {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrlBase}/#website`,
+      url: `${siteUrlBase}/`,
+      name: "Cue",
+      alternateName: ["Cue AI", "Cue study app"],
+      description: "Cue AI — Never wonder what's next. The AI study planner and homework helper that connects your school tools.",
+      publisher: { "@id": `${siteUrlBase}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${siteUrlBase}/#organization`,
+      name: "Cue",
+      url: `${siteUrlBase}/`,
+      logo: `${siteUrlBase}/icons/icon-512.png`,
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Cue",
+      alternateName: ["Cue AI", "Cue study app"],
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web, iOS, Android",
+      url: `${siteUrlBase}/`,
+      description:
+        "Cue AI connects Gmail, Calendar, Docs and Classroom, spots upcoming tests, turns work into one tiny next step, and gives step-by-step AI study help that teaches.",
+      offers: [
+        { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
+        { "@type": "Offer", name: "Cue Plus monthly", price: "4.99", priceCurrency: "USD" },
+        { "@type": "Offer", name: "Cue Plus yearly", price: "34.99", priceCurrency: "USD" },
+      ],
+      featureList: [
+        "Upcoming test suggestions across Gmail, Calendar, Docs and Classroom",
+        "One tiny next step every day",
+        "Week planner and focus timer",
+        "AI study help: explain, step-by-step, quiz and flashcards",
+        "Installable web app for phone, tablet and computer",
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
+  ],
+  };
+}
+
+export default async function LandingPage() {
+  const baseUrl = await requestSiteUrl();
+  const jsonLd = buildJsonLd(baseUrl);
+
   return (
     <div className="landing">
-      <div className="lp-announce">
-        <span className="lp-announce-dot" aria-hidden="true" />
-        New: built-in Gmail, Calendar, Docs &amp; Classroom connectors
-        <Link href="#connectors" className="lp-announce-link">
-          See how it works <ArrowRight size={13} aria-hidden="true" />
-        </Link>
-      </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <header className="lp-nav">
         <div className="lp-container lp-nav-inner">
           <Logo href="/" />
           <nav className="lp-nav-links" aria-label="Primary">
-            <Link href="#product">Product</Link>
+            <Link href="#features">Features</Link>
             <Link href="#connectors">Connectors</Link>
-            <Link href="#ask">Study help</Link>
+            <Link href="#ask">Ask Cue</Link>
             <Link href="#pricing">Pricing</Link>
           </nav>
           <div className="lp-nav-actions">
@@ -65,7 +174,7 @@ export default function LandingPage() {
             <div className="lp-hero-copy">
               <p className="lp-kicker">
                 <span className="lp-kicker-dot" aria-hidden="true" />
-                Built for grades 6–12 · iPhone, Android &amp; desktop
+                Never wonder what&apos;s next.
               </p>
               <h1 className="lp-hero-title">
                 School,
@@ -73,12 +182,12 @@ export default function LandingPage() {
                 <em>already sorted.</em>
               </h1>
               <p className="lp-hero-sub">
-                Cue connects your Gmail, Calendar, Docs and Classroom, turns what&apos;s due into{" "}
-                <strong>one small next step</strong>, and helps you learn it for real — not just copy an answer.
+                Cue connects your school tools, flags tests before they sneak up, and turns what&apos;s due into{" "}
+                <strong>one tiny next step</strong> — then helps you learn it for real.
               </p>
               <div className="lp-hero-actions">
                 <Link href="/login" className="btn btn--coral btn--lg">
-                  Start studying free <ArrowRight size={18} aria-hidden="true" />
+                  Start free <ArrowRight size={18} aria-hidden="true" />
                 </Link>
                 <a href="/api/auth/demo?next=/app" className="btn btn--ghost btn--lg">
                   <span className="lp-play-dot">
@@ -88,7 +197,7 @@ export default function LandingPage() {
                 </a>
               </div>
               <p className="lp-hero-note">
-                <CheckCircle2 size={15} aria-hidden="true" /> Free plan forever
+                <CheckCircle2 size={15} aria-hidden="true" /> Free forever
                 <span>·</span>
                 <CheckCircle2 size={15} aria-hidden="true" /> 7-day Plus trial
                 <span>·</span>
@@ -114,7 +223,7 @@ export default function LandingPage() {
                   <span>Gmail · Ms. Alvarez</span>
                   <strong>Lab report due Thu</strong>
                 </div>
-                <span className="hero-chip-plus">+</span>
+                <span className="hero-chip-plus" aria-hidden="true">+</span>
               </div>
 
               <div className="hero-chip hero-chip--calendar">
@@ -180,7 +289,7 @@ export default function LandingPage() {
 
           <div className="lp-container">
             <div className="lp-works-with">
-              <span>Works with the tools your school already uses</span>
+              <span>Works with your school&apos;s tools</span>
               <div className="lp-works-with-list">
                 <span><BrandLogo name="gmail" size={20} /> Gmail</span>
                 <span><BrandLogo name="calendar" size={20} /> Google Calendar</span>
@@ -192,8 +301,8 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* PRODUCT / 3 FEATURES */}
-        <section className="lp-section" id="product">
+        {/* FEATURES */}
+        <section className="lp-section" id="features">
           <div className="lp-container">
             <div className="lp-section-head">
               <p className="eyebrow">Why Cue</p>
@@ -202,10 +311,7 @@ export default function LandingPage() {
                 <br />
                 <em>Less than a panic.</em>
               </h2>
-              <p>
-                Most school apps give you another list to maintain. Cue starts with what&apos;s already in your school
-                tools and carries it all the way to <strong>handed in</strong>.
-              </p>
+              <p>Most school apps hand you another list. Cue starts with what&apos;s already in your school tools and carries it to handed in.</p>
             </div>
 
             <div className="lp-feature-grid">
@@ -215,10 +321,7 @@ export default function LandingPage() {
                   <Camera size={22} aria-hidden="true" />
                 </span>
                 <h3>Capture once, from anywhere.</h3>
-                <p>
-                  A photo of the whiteboard, a teacher email, a doc in Drive or a line you type. Cue pulls out the task,
-                  the due date and the class — then breaks it into tiny steps.
-                </p>
+                <p>Snap it, paste it, or let Cue pull it from Gmail, Classroom or Drive — then it breaks the work into tiny steps.</p>
                 <div className="lp-feature-visual lp-capture-visual" aria-hidden="true">
                   <span className="lp-mini-chip"><Mail size={13} /> lab report due Thu</span>
                   <span className="lp-mini-arrow"><ArrowRight size={13} /></span>
@@ -231,11 +334,8 @@ export default function LandingPage() {
                 <span className="lp-feature-icon">
                   <ListOrdered size={22} aria-hidden="true" />
                 </span>
-                <h3>Always know your one next step.</h3>
-                <p>
-                  Open Cue and see one two-minute move — not a wall of red overdue items. The Now card keeps the rest of
-                  today&apos;s work waiting its turn, and missed tasks get rescheduled without the shame.
-                </p>
+                <h3>One next step. Always.</h3>
+                <p>Open Cue to one two-minute move — never a wall of overdue red. The rest waits its turn, and missed work gets re-planned without the shame.</p>
                 <div className="lp-feature-visual lp-step-visual" aria-hidden="true">
                   <span className="lp-step-pill is-current"><Check size={12} /> 1. Open to p.142</span>
                   <span className="lp-step-pill">2. First two problems</span>
@@ -249,10 +349,7 @@ export default function LandingPage() {
                   <Lightbulb size={22} aria-hidden="true" />
                 </span>
                 <h3>Cue connects the dots.</h3>
-                <p>
-                  Cue reads your emails, calendar, docs and slides together. When several clues point to the same test — say,
-                  a science test on animals — it says so, shows the evidence, and builds a prep plan.
-                </p>
+                <p>Emails, calendar, docs and slides read together. When clues point to a test — like a science test on animals — Cue says so and builds the prep plan.</p>
                 <div className="lp-feature-visual lp-dots-visual" aria-hidden="true">
                   <BrandLogo name="gmail" size={24} />
                   <BrandLogo name="calendar" size={24} />
@@ -276,37 +373,34 @@ export default function LandingPage() {
                 <br />
                 <em>Cue handles the rest.</em>
               </h2>
-              <p>
-                No copy-pasting between portals. Built-in, read-only connectors bring the schoolwork that&apos;s already
-                in your inbox, calendar and Drive into one calm plan.
-              </p>
+              <p>Read-only connectors bring the schoolwork already in your inbox, calendar and Drive into one calm plan.</p>
               <ul className="lp-dark-list">
                 <li>
                   <span><Mail size={18} aria-hidden="true" /></span>
                   <div>
                     <strong>Gmail → tasks</strong>
-                    <p>Teacher emails with deadlines become one-tap tasks — nothing to retype.</p>
+                    <p>Teacher emails with deadlines become one-tap tasks.</p>
                   </div>
                 </li>
                 <li>
                   <span><CalendarDays size={18} aria-hidden="true" /></span>
                   <div>
                     <strong>Calendar → context</strong>
-                    <p>Quizzes, practices and club meetings sit beside your study plan.</p>
+                    <p>Quizzes, practices and meetings sit beside your plan.</p>
                   </div>
                 </li>
                 <li>
                   <span><FileText size={18} aria-hidden="true" /></span>
                   <div>
                     <strong>Docs &amp; Drive → study sessions</strong>
-                    <p>Turn notes, templates and review sheets into explanations, quizzes and flashcards.</p>
+                    <p>Notes and review sheets become quizzes and flashcards.</p>
                   </div>
                 </li>
                 <li>
                   <span><GraduationCap size={18} aria-hidden="true" /></span>
                   <div>
                     <strong>Classroom → everything due</strong>
-                    <p>Assignments from every class land in one place, sorted by what needs you first.</p>
+                    <p>Assignments from every class, in one place.</p>
                   </div>
                 </li>
               </ul>
@@ -350,9 +444,9 @@ export default function LandingPage() {
                 <BrandLogo name="classroom" size={34} />
                 <div>
                   <em>Classroom · 4 classes</em>
-                  <strong>6 assignments due this week</strong>
+                  <strong>Science test on animals — clues found</strong>
                 </div>
-                <span className="pipe-tag">Synced</span>
+                <span className="pipe-tag">Spotted</span>
               </div>
               <div className="lp-pipe-flow" aria-hidden="true">
                 <span />
@@ -381,40 +475,32 @@ export default function LandingPage() {
                 <br />
                 <em>Teaches faster.</em>
               </h2>
-              <p>
-                Snap a photo or paste a question. Choose how you want to learn it: a plain-language explanation, a
-                step-by-step walk-through, a five-question quiz or eight quick flashcards.
-              </p>
+              <p>Snap a photo or paste a question. Choose how you want to learn it — a plain explanation, a walk-through, a quick quiz or flashcards.</p>
               <div className="lp-mode-grid">
                 <div>
                   <span className="lp-mode-icon lp-mode-icon--coral"><ListOrdered size={18} aria-hidden="true" /></span>
                   <strong>Step-by-step</strong>
-                  <p>See the reasoning, not just the final line.</p>
+                  <p>Reasoning, not just the last line.</p>
                 </div>
                 <div>
                   <span className="lp-mode-icon lp-mode-icon--lime"><Brain size={18} aria-hidden="true" /></span>
                   <strong>Quiz me</strong>
-                  <p>Five questions from easy to stretch, with a key.</p>
+                  <p>Five questions, easy to stretch.</p>
                 </div>
                 <div>
                   <span className="lp-mode-icon lp-mode-icon--sky"><Layers size={18} aria-hidden="true" /></span>
                   <strong>Flashcards</strong>
-                  <p>Eight quick cards you can cover and self-test.</p>
+                  <p>Eight cards to cover and self-test.</p>
                 </div>
                 <div>
                   <span className="lp-mode-icon lp-mode-icon--amber"><Sparkles size={18} aria-hidden="true" /></span>
                   <strong>Explain</strong>
-                  <p>The idea in plain words, with a quick check.</p>
+                  <p>The idea in plain words.</p>
                 </div>
               </div>
-              <div className="lp-ask-privacy">
-                <ShieldCheck size={18} aria-hidden="true" />
-                <p>
-                  <strong>Plans, never pretends.</strong> Cue won&apos;t impersonate you, sit a live exam, or dump answers
-                  without reasoning. Photo questions use a live AI key; the demo tutor shows sample responses until you add
-                  one.
-                </p>
-              </div>
+              <p className="lp-ask-integrity">
+                <ShieldCheck size={17} aria-hidden="true" /> Plans, never pretends — Cue won&apos;t impersonate you, sit a live exam or dump answers without reasoning.
+              </p>
               <Link href="/login?next=%2Fapp%2Fask" className="btn btn--ink">
                 Try a question <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
@@ -471,73 +557,17 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ONE APP EVERY SCREEN */}
-        <section className="lp-section lp-section--tint">
-          <div className="lp-container">
-            <div className="lp-section-head lp-section-head--center">
-              <p className="eyebrow">Any screen. Every kind of brain.</p>
-              <h2>
-                One calm app.
-                <br />
-                <em>Wherever you study.</em>
-              </h2>
-            </div>
-            <div className="lp-values">
-              <article>
-                <span className="lp-value-icon"><Smartphone size={20} aria-hidden="true" /></span>
-                <h3>iPhone, Android &amp; desktop</h3>
-                <p>Install from the browser as an app (PWA), or use it on any computer. One account, always in sync.</p>
-                <div className="lp-value-tags">
-                  <span><Smartphone size={13} /> iOS</span>
-                  <span><Monitor size={13} /> Desktop</span>
-                  <span><Plug size={13} /> Android</span>
-                </div>
-              </article>
-              <article>
-                <span className="lp-value-icon"><Volume2 size={20} aria-hidden="true" /></span>
-                <h3>Built for different brains</h3>
-                <p>Read-aloud, plain language, big targets and calm mode. Three age modes: Together, Co-pilot and Solo.</p>
-                <div className="lp-value-tags">
-                  <span>Together · PreK–5</span>
-                  <span>Co-pilot · 5–9</span>
-                  <span>Solo · 9–12</span>
-                </div>
-              </article>
-              <article>
-                <span className="lp-value-icon"><Clock size={20} aria-hidden="true" /></span>
-                <h3>Start in two minutes</h3>
-                <p>A focus timer that counts starts, not broken streaks. Ambient noise optional. Stopping early is always allowed.</p>
-                <div className="lp-value-tags">
-                  <span>2-min start</span>
-                  <span>No shame replans</span>
-                  <span>Session log</span>
-                </div>
-              </article>
-              <article>
-                <span className="lp-value-icon"><BookOpen size={20} aria-hidden="true" /></span>
-                <h3>Everything you learn, saved</h3>
-                <p>Every explanation, quiz and flashcard stays in your Library, alongside the class docs you studied it from.</p>
-                <div className="lp-value-tags">
-                  <span>Saved helps</span>
-                  <span>Connected docs</span>
-                  <span>Searchable</span>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
         {/* PRICING */}
-        <section className="lp-section" id="pricing">
+        <section className="lp-section lp-section--tint" id="pricing">
           <div className="lp-container">
             <div className="lp-section-head lp-section-head--center">
               <p className="eyebrow">Pricing</p>
               <h2>
                 Free to get sorted.
                 <br />
-                <em>Plus when you want more help.</em>
+                <em>Plus when you want more.</em>
               </h2>
-              <p>Start with the full planner and connectors, free. Upgrade for unlimited AI study help.</p>
+              <p>Start free. Upgrade for unlimited AI help.</p>
             </div>
 
             <div className="lp-pricing-grid">
@@ -548,14 +578,13 @@ export default function LandingPage() {
                     <strong>$0</strong>
                     <span>forever</span>
                   </div>
-                  <p>Everything you need to get organized and try Cue.</p>
+                  <p>Planner, focus, library and connectors.</p>
                 </div>
                 <ul className="lp-price-features">
-                  <li><Check size={16} aria-hidden="true" /> Full planner, Now card and tiny steps</li>
+                  <li><Check size={16} aria-hidden="true" /> One next step, tiny steps and planner</li>
                   <li><Check size={16} aria-hidden="true" /> Focus timer and saved study library</li>
-                  <li><Check size={16} aria-hidden="true" /> 5 AI helps per day — explain, steps, quiz, cards</li>
+                  <li><Check size={16} aria-hidden="true" /> 5 AI helps per day</li>
                   <li><Check size={16} aria-hidden="true" /> Read-only Gmail, Calendar, Docs &amp; Classroom</li>
-                  <li><Check size={16} aria-hidden="true" /> Works on iPhone, Android &amp; desktop</li>
                 </ul>
                 <Link href="/login?next=%2Fapp" className="btn btn--ghost btn--full">
                   Start free <ArrowRight size={16} aria-hidden="true" />
@@ -570,16 +599,15 @@ export default function LandingPage() {
                     <strong>$34.99</strong>
                     <span>/year · or $4.99/mo</span>
                   </div>
-                  <p>Unlimited study help for every class, every night. 7 days free.</p>
+                  <p>Unlimited study help. 7 days free.</p>
                 </div>
                 <ul className="lp-price-features">
                   <li><Check size={16} aria-hidden="true" /> <strong>Unlimited AI helps</strong> — no daily cap</li>
                   <li><Check size={16} aria-hidden="true" /> Photo questions with live vision AI</li>
-                  <li><Check size={16} aria-hidden="true" /> All four study modes + follow-up questions</li>
-                  <li><Check size={16} aria-hidden="true" /> Saved library and connected docs</li>
-                  <li><Check size={16} aria-hidden="true" /> One Plus plan across every device</li>
+                  <li><Check size={16} aria-hidden="true" /> All four study modes + follow-ups</li>
+                  <li><Check size={16} aria-hidden="true" /> One Plus plan on every device</li>
                 </ul>
-                <Link href="/login?next=%2Fapp%2Fsettings" className="btn btn--coral btn--full">
+                <Link href="/login?next=%2Fapp%2Fsettings%3Ftab%3Dplan" className="btn btn--coral btn--full">
                   Start 7-day free trial <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <p className="lp-price-fine">Cancel anytime. Save 42% with yearly billing.</p>
@@ -587,68 +615,33 @@ export default function LandingPage() {
             </div>
 
             <p className="lp-pricing-foot">
-              <ShieldCheck size={15} aria-hidden="true" /> No ads for minors. No selling student data. Prices in USD.
-              Cancel in two taps.
+              <ShieldCheck size={15} aria-hidden="true" /> No ads for minors. No selling student data. Cancel in two taps.
             </p>
           </div>
         </section>
 
         {/* FAQ */}
-        <section className="lp-section lp-section--tint" id="faq">
+        <section className="lp-section" id="faq">
           <div className="lp-container lp-faq-grid">
             <div>
-              <p className="eyebrow">Questions, answered</p>
+              <p className="eyebrow">FAQ</p>
               <h2>
                 Good to know
                 <br />
                 <em>before you start.</em>
               </h2>
-              <p className="lp-faq-intro">
-                Still curious? Try the demo — it takes one tap and uses demo data, so nothing is connected until you choose
-                to.
-              </p>
+              <p className="lp-faq-intro">Still curious? Try the demo — one tap, sample data, nothing connected until you choose.</p>
               <a href="/api/auth/demo?next=/app" className="btn btn--ink">
-                Try the demo workspace <ArrowRight size={16} aria-hidden="true" />
+                Try the demo <ArrowRight size={16} aria-hidden="true" />
               </a>
             </div>
             <div className="lp-faq-list">
-              <details open>
-                <summary>What does Cue connect to?</summary>
-                <p>
-                  Built in: Gmail, Google Calendar, Google Docs/Drive and Google Classroom. Cue asks for read-only access,
-                  so it can read schoolwork but can&apos;t send email, edit files or change your calendar. Outlook &amp;
-                  Microsoft 365, Notion and Canvas are on the roadmap.
-                </p>
-              </details>
-              <details>
-                <summary>Is Cue just another homework-answer app?</summary>
-                <p>
-                  No. Ask Cue gives you a path to understanding: steps, a common trap, a quick check — plus quiz and
-                  flashcard modes. It won&apos;t impersonate you, sit a live exam, or hand over answers without reasoning.
-                </p>
-              </details>
-              <details>
-                <summary>Does it work on my phone and computer?</summary>
-                <p>
-                  Yes. Cue is a fast, installable web app (PWA) that works in any modern browser on iPhone, Android,
-                  Chromebook, Mac and Windows. Add it to your home screen or dock like an app.
-                </p>
-              </details>
-              <details>
-                <summary>Is it free? How does Plus work?</summary>
-                <p>
-                  The planner, focus timer, library and connectors are free, with 5 AI helps per day. Cue Plus is $4.99/mo
-                  or $34.99/yr after a 7-day free trial and removes the cap, including live photo questions. Cancel anytime.
-                </p>
-              </details>
-              <details>
-                <summary>What happens to my data?</summary>
-                <p>
-                  Your work belongs to you. Cue doesn&apos;t sell student data or use it to train external AI models.
-                  Disconnect Google at any time and Cue stops syncing. In this demo build, data is stored locally on the
-                  server you run it on.
-                </p>
-              </details>
+              {FAQ.map((item, index) => (
+                <details key={item.q} open={index === 0}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
             </div>
           </div>
         </section>
@@ -657,7 +650,7 @@ export default function LandingPage() {
         <section className="lp-cta">
           <div className="lp-container lp-cta-inner">
             <div>
-              <p className="eyebrow eyebrow--lime">Your next step is waiting</p>
+              <p className="eyebrow eyebrow--lime">Never wonder what&apos;s next.</p>
               <h2>
                 The assignment is already in your inbox.
                 <br />
@@ -666,7 +659,7 @@ export default function LandingPage() {
             </div>
             <div className="lp-cta-actions">
               <Link href="/login" className="btn btn--lime btn--lg">
-                Start studying free <ArrowRight size={18} aria-hidden="true" />
+                Start free <ArrowRight size={18} aria-hidden="true" />
               </Link>
               <a href="/api/auth/demo?next=/app" className="btn btn--on-dark btn--lg">
                 Try the demo
@@ -680,12 +673,12 @@ export default function LandingPage() {
         <div className="lp-container lp-footer-inner">
           <div className="lp-footer-brand">
             <Logo href="/" light />
-            <p>School, already sorted. Built for students who need a nudge — and the grown-ups who love them.</p>
+            <p>Never wonder what&apos;s next. Built for students — and the grown-ups who love them.</p>
           </div>
           <div className="lp-footer-cols">
             <div>
               <strong>Product</strong>
-              <Link href="#product">Why Cue</Link>
+              <Link href="#features">Why Cue</Link>
               <Link href="#connectors">Connectors</Link>
               <Link href="#ask">Ask Cue</Link>
               <Link href="#pricing">Pricing</Link>
@@ -694,22 +687,19 @@ export default function LandingPage() {
               <strong>Get started</strong>
               <Link href="/login">Log in</Link>
               <a href="/api/auth/demo?next=/app">Demo workspace</a>
-              <Link href="/login?next=%2Fapp%2Fsettings">Cue Plus</Link>
+              <Link href="/login?next=%2Fapp%2Fsettings%3Ftab%3Dplan">Cue Plus</Link>
             </div>
             <div>
-              <strong>Roadmap</strong>
-              <span>Outlook &amp; Microsoft 365</span>
-              <span>Notion</span>
-              <span>Canvas LMS</span>
-              <span>Parent digest</span>
+              <strong>Legal</strong>
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+              <a href="mailto:support@cue.study">support@cue.study</a>
             </div>
           </div>
         </div>
         <div className="lp-container lp-footer-bottom">
-          <span>© 2026 Cue. Built for students who need a nudge.</span>
+          <span>© 2026 Cue. Never wonder what&apos;s next.</span>
           <span className="lp-footer-legal">
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
             <span>Read-only connectors · No ads for minors</span>
           </span>
         </div>

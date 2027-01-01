@@ -86,7 +86,7 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
             <li>
               <span className="setup-step-num">1</span>
               <div className="setup-step-body">
-                <h4>Open NVIDIA&apos;s free API page</h4>
+                <h3>Open NVIDIA&apos;s free API page</h3>
                 <p>Sign in with a free NVIDIA account, or create one. It takes about a minute.</p>
                 <div className="setup-links">
                   <a href={NVIDIA_MODEL_PAGE} target="_blank" rel="noopener noreferrer" className="setup-link">
@@ -101,7 +101,7 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
             <li>
               <span className="setup-step-num">2</span>
               <div className="setup-step-body">
-                <h4>Get your API key</h4>
+                <h3>Get your API key</h3>
                 <p>
                   On the model page, click <strong>Get API Key</strong> (or open your account menu → <strong>API Keys</strong>),
                   then copy the key. It starts with <code>nvapi-</code>.
@@ -111,7 +111,7 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
             <li>
               <span className="setup-step-num">3</span>
               <div className="setup-step-body">
-                <h4>Paste it here</h4>
+                <h3>Paste it here</h3>
                 <div className="setup-key-row">
                   <div className="setup-key-input">
                     <KeyRound size={16} aria-hidden="true" />

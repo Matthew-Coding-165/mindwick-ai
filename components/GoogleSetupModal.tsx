@@ -90,7 +90,7 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
         <li>
           <span className="setup-step-num">1</span>
           <div className="setup-step-body">
-            <h4>Create a free Google Cloud project</h4>
+            <h3>Create a free Google Cloud project</h3>
             <p>Open Google Cloud, click <strong>Create project</strong>, name it <strong>Cue</strong>, and click Create.</p>
             <a
               href="https://console.cloud.google.com/projectcreate"
@@ -106,7 +106,7 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
         <li>
           <span className="setup-step-num">2</span>
           <div className="setup-step-body">
-            <h4>Turn on the 4 school tools</h4>
+            <h3>Turn on the 4 school tools</h3>
             <p>
               Open each link below and click the blue <strong>Enable</strong> button. Make sure your <strong>Cue</strong>{" "}
               project is selected at the top of Google Cloud.
@@ -132,7 +132,7 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
         <li>
           <span className="setup-step-num">3</span>
           <div className="setup-step-body">
-            <h4>Create a sign-in key</h4>
+            <h3>Create a sign-in key</h3>
             <p>
               Open <strong>Google Auth Platform → Clients</strong>. If Google asks you to set up a consent screen first,
               choose <strong>External</strong>, enter <strong>Cue</strong> as the app name and your email, save, then add
@@ -174,7 +174,7 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
         <li>
           <span className="setup-step-num">4</span>
           <div className="setup-step-body">
-            <h4>Paste them here</h4>
+            <h3>Paste them here</h3>
             <form className="setup-google-form" onSubmit={saveAndConnect}>
               <div className="field">
                 <label htmlFor="google-client-id">Client ID</label>

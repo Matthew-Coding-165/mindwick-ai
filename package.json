@@ -26,5 +26,6 @@
     "@types/react-dom": "^19.3.0",
     "playwright-core": "^1.66.1",
     "typescript": "^7.1.2"
-  }
+  },
+  "description": "Cue AI \u2014 Never wonder what's next. Study app with test suggestions, step-by-step AI help, planner, focus and read-only Google connectors."
 }

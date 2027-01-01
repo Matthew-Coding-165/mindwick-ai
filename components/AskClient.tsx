@@ -12,9 +12,7 @@ import {
   Layers,
   Lightbulb,
   ListOrdered,
-  Lock,
   RotateCcw,
-  ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
@@ -220,10 +218,8 @@ export default function AskClient() {
       <section className="page-head">
         <div>
           <p className="eyebrow">Ask Cue</p>
-          <h2 className="page-title">Stuck? Let&apos;s make it make sense.</h2>
-          <p className="page-sub">
-            Photo, paste or type it. Get the steps, the why, and a quick check — not just a number to copy.
-          </p>
+          <h2 className="page-title">Stuck? Ask Cue.</h2>
+          <p className="page-sub">Steps, not just answers. Type it, paste it or add a photo.</p>
         </div>
         <div className="usage-card">
           <div className="usage-card-top">
@@ -315,6 +311,7 @@ export default function AskClient() {
                   type="file"
                   accept="image/*"
                   className="sr-only"
+                  aria-label="Add a photo of your question"
                   onChange={(e) => {
                     void onPickImage(e.target.files?.[0]);
                     e.target.value = "";
@@ -344,11 +341,11 @@ export default function AskClient() {
 
             {!config.aiConfigured && (
               <p className="demo-note">
-                <span className="tag tag--demo">Demo tutor</span> You&apos;re seeing sample answers.{" "}
-                <Link href="/app/settings" className="text-btn text-btn--coral">
+                <span className="tag tag--demo">Demo tutor</span> Sample answers for now.{" "}
+                <Link href="/app/settings?tab=ai" className="text-btn text-btn--coral">
                   Connect AI in Settings <ArrowUpRight size={13} aria-hidden="true" />
                 </Link>{" "}
-                for live answers and photos — free with NVIDIA, about 2 minutes.
+                for live help — free, about 2 minutes.
               </p>
             )}
 
@@ -441,16 +438,9 @@ export default function AskClient() {
             )}
 
             {!loading && !result && (
-              <section className="ask-idle">
-                <div className="ask-idle-art" aria-hidden="true">
-                  <span className="idle-bubble idle-bubble--one">?</span>
-                  <span className="idle-bubble idle-bubble--two">2x + 5 = 17</span>
-                  <span className="idle-bubble idle-bubble--three">→ steps</span>
-                </div>
-                <p>
-                  Ask once. You&apos;ll get a clear answer, the reasoning behind it, and a quick check so it sticks.
-                </p>
-              </section>
+              <p className="ask-idle-hint">
+                You&apos;ll get the steps, a common trap to avoid and a quick check — then quiz or flashcard follow-ups.
+              </p>
             )}
           </div>
         </div>
@@ -503,24 +493,6 @@ export default function AskClient() {
             )}
           </section>
 
-          <section className="integrity-card" aria-labelledby="integrity-heading">
-            <div className="integrity-icon" aria-hidden="true">
-              <ShieldCheck size={20} />
-            </div>
-            <p className="eyebrow">How Cue helps</p>
-            <h3 id="integrity-heading">Plans it. Explains it. Never pretends.</h3>
-            <ul>
-              <li>
-                <CheckCircle2 size={15} aria-hidden="true" /> Shows the steps and checks understanding
-              </li>
-              <li>
-                <CheckCircle2 size={15} aria-hidden="true" /> Photo questions need a live AI key
-              </li>
-              <li>
-                <Lock size={15} aria-hidden="true" /> Won&apos;t impersonate you or sit a live exam
-              </li>
-            </ul>
-          </section>
         </aside>
       </div>
     </div>

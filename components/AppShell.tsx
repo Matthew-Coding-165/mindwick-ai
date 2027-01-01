@@ -72,6 +72,23 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest(".topbar-menu") && !target?.closest(".topbar-avatar")) setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
     let alive = true;
     const loadCount = async () => {
       try {
@@ -122,6 +139,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <aside className="sidebar" aria-label="Cue navigation">
         <div className="sidebar-brand">
           <Logo href="/app" light />
+          <span className="side-motto">Never wonder what&apos;s next.</span>
         </div>
 
         <nav className="side-nav" aria-label="Primary">
@@ -172,17 +190,21 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
         <div className="sidebar-foot">
           {!isPlus ? (
-            <div className="side-upgrade">
-              <span className="eyebrow eyebrow--lime">Cue Plus</span>
-              <p>Unlimited AI help, photo questions and no daily cap.</p>
+            <div className="side-upgrade side-upgrade--compact">
+              <div className="side-upgrade-copy">
+                <span className="eyebrow eyebrow--lime">Cue Plus</span>
+                <p>Unlimited AI</p>
+              </div>
               <button type="button" className="btn btn--lime btn--sm" onClick={() => openUpgrade()}>
                 Upgrade <ArrowUpRight size={15} aria-hidden="true" />
               </button>
             </div>
           ) : (
-            <div className="side-upgrade side-upgrade--active">
-              <span className="eyebrow eyebrow--lime">Plus active</span>
-              <p>Unlimited AI help and photo questions are on.</p>
+            <div className="side-upgrade side-upgrade--active side-upgrade--compact">
+              <div className="side-upgrade-copy">
+                <span className="eyebrow eyebrow--lime">Plus active</span>
+                <p>Unlimited AI is on</p>
+              </div>
             </div>
           )}
 
@@ -218,10 +240,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <h1 className="topbar-title">{activeItem.title}</h1>
           </div>
           <div className="topbar-right">
-            <span className="sync-pill" title={user.googleConnected ? "Google connectors are live" : "Demo connectors are active"}>
+            <Link
+              href="/app/connectors"
+              className="sync-pill"
+              title={user.googleConnected ? "Google connectors are live" : "Demo data — connect your school tools"}
+            >
               <span className={cx("status-dot", user.googleConnected ? "status-dot--live" : "status-dot--demo")} aria-hidden="true" />
-              {user.googleConnected ? "Google live" : "Demo workspace"}
-            </span>
+              {user.googleConnected ? "Google live" : "Demo"}
+            </Link>
             <button
               type="button"
               className="btn btn--ink btn--sm topbar-capture"

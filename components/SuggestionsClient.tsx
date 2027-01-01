@@ -240,11 +240,8 @@ export default function SuggestionsClient() {
       <section className="page-head">
         <div>
           <p className="eyebrow">Suggestions</p>
-          <h2 className="page-title">Cue connects the dots.</h2>
-          <p className="page-sub">
-            Cue scans your Gmail, Calendar, Docs and Classroom for clues that point to the same test, then turns them into
-            a study plan. It never edits your work — you decide what to add.
-          </p>
+          <h2 className="page-title">Tests, before they sneak up.</h2>
+          <p className="page-sub">Cue connects clues from your school tools, shows the evidence, and maps a study plan.</p>
         </div>
         <button type="button" className="btn btn--ink" onClick={() => setReportFor({ suggestion: null })}>
           <Plus size={17} aria-hidden="true" /> Cue missed a test

@@ -128,10 +128,8 @@ export default function PlannerClient() {
       <section className="page-head">
         <div>
           <p className="eyebrow">Planner</p>
-          <h2 className="page-title">Your week, shaped around what&apos;s actually due.</h2>
-          <p className="page-sub">
-            Three things matter today. Everything else can wait its turn — move it without the guilt.
-          </p>
+          <h2 className="page-title">Your week.</h2>
+          <p className="page-sub">Move things around. Nothing due slips through.</p>
         </div>
         <button
           type="button"

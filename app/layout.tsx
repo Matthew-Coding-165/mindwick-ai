@@ -5,39 +5,50 @@ import "@fontsource-variable/figtree/wght.css";
 import "./globals.css";
 import "./app.css";
 import PwaRegister from "@/components/PwaRegister";
+import { THEME_IDS, THEME_STORAGE_KEY } from "@/lib/themes";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE_FULL, requestSiteUrl } from "@/lib/seo";
 
-const appUrl = process.env.APP_URL || "http://localhost:3000";
-
-export const metadata: Metadata = {
-  metadataBase: new URL(appUrl),
-  title: {
-    default: "Cue — School, already sorted.",
-    template: "%s · Cue",
-  },
-  description:
-    "Cue connects your Gmail, Calendar, Docs and Classroom, turns what's due into one next step, and gives step-by-step study help that teaches — not just answers.",
-  applicationName: "Cue",
-  manifest: "/manifest.webmanifest",
-  appleWebApp: {
-    capable: true,
-    title: "Cue",
-    statusBarStyle: "default",
-  },
-  icons: {
-    icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-  },
-  openGraph: {
-    title: "Cue — School, already sorted.",
-    description:
-      "Your school tools, connected. What's due, turned into one calm next step. Study help that teaches, not just answers.",
-    type: "website",
-  },
-  formatDetection: { telephone: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const base = await requestSiteUrl();
+  return {
+    metadataBase: new URL(base),
+    title: {
+      default: SITE_TITLE_FULL,
+      template: `%s · ${SITE_NAME} AI`,
+    },
+    description: SITE_DESCRIPTION,
+    applicationName: SITE_NAME,
+    authors: [{ name: SITE_NAME, url: base }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
+    category: "education",
+    manifest: "/manifest.webmanifest",
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    appleWebApp: {
+      capable: true,
+      title: SITE_NAME,
+      statusBarStyle: "default",
+    },
+    icons: {
+      icon: [
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    },
+    formatDetection: { telephone: false },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#F4EFE4",
@@ -46,9 +57,17 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/** Applies the saved accent colour before first paint so there is no flash. */
+const themeScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
+  THEME_STORAGE_KEY,
+)});if(t&&${JSON.stringify(THEME_IDS)}.indexOf(t)>-1){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         {children}
         <PwaRegister />

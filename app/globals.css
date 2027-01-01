@@ -11,16 +11,20 @@
   --ink: #16231d;
   --ink-2: #24362d;
   --ink-3: #33473c;
-  --muted: #5f6c63;
-  --muted-2: #879087;
+  --muted: #56635a;
+  --muted-2: #5c6860;
   --line: rgba(22, 35, 29, 0.11);
   --line-strong: rgba(22, 35, 29, 0.2);
   --coral: #ee6a47;
   --coral-soft: #f9dfd4;
-  --coral-deep: #b9462a;
+  --coral-deep: #ae4126;
   --lime: #d9f26f;
   --lime-soft: #eaf3c4;
-  --lime-deep: #6e8618;
+  --lime-deep: #55690f;
+  --accent-rgb: 217 242 111;
+  --accent-deep-rgb: 85 105 15;
+  --action-rgb: 238 106 71;
+  --action-deep-rgb: 174 65 38;
   --leaf: #1f6b4f;
   --leaf-soft: #d9eee3;
   --sky: #3f76dc;
@@ -44,6 +48,76 @@
   --shadow-md: 0 2px 4px rgba(22, 35, 29, 0.05), 0 18px 38px -18px rgba(22, 35, 29, 0.28);
   --shadow-lg: 0 3px 6px rgba(22, 35, 29, 0.06), 0 34px 70px -30px rgba(22, 35, 29, 0.42);
   --sidebar-w: 258px;
+}
+
+
+/* -------------------------- colour themes (Settings → Look) -------------- */
+/* Each theme swaps the two accent families (--lime* and --coral*) so buttons,
+   highlights, tags, the sidebar and the landing page follow one palette. */
+
+html[data-theme="ocean"] {
+  --lime: #a6d3ff;
+  --lime-soft: #deedff;
+  --lime-deep: #17508f;
+  --accent-rgb: 166 211 255;
+  --accent-deep-rgb: 23 80 143;
+  --coral: #6aa9f5;
+  --coral-soft: #dbe9fc;
+  --coral-deep: #1c55a0;
+  --action-rgb: 106 169 245;
+  --action-deep-rgb: 28 85 160;
+}
+
+html[data-theme="grape"] {
+  --lime: #d5c1ff;
+  --lime-soft: #ede5ff;
+  --lime-deep: #4e2fa8;
+  --accent-rgb: 213 193 255;
+  --accent-deep-rgb: 78 47 168;
+  --coral: #ab8cf7;
+  --coral-soft: #e7dcff;
+  --coral-deep: #4c2ea6;
+  --action-rgb: 171 140 247;
+  --action-deep-rgb: 76 46 166;
+}
+
+html[data-theme="sunset"] {
+  --lime: #ffd27a;
+  --lime-soft: #fff0d2;
+  --lime-deep: #754a00;
+  --accent-rgb: 255 210 122;
+  --accent-deep-rgb: 117 74 0;
+  --coral: #ff9d6c;
+  --coral-soft: #ffe2d3;
+  --coral-deep: #98400f;
+  --action-rgb: 255 157 108;
+  --action-deep-rgb: 152 64 15;
+}
+
+html[data-theme="berry"] {
+  --lime: #ffbdd7;
+  --lime-soft: #ffe2ee;
+  --lime-deep: #972a5e;
+  --accent-rgb: 255 189 215;
+  --accent-deep-rgb: 151 42 94;
+  --coral: #f48ab5;
+  --coral-soft: #fbdce8;
+  --coral-deep: #9a255c;
+  --action-rgb: 244 138 181;
+  --action-deep-rgb: 154 37 92;
+}
+
+html[data-theme="mint"] {
+  --lime: #a9e8c9;
+  --lime-soft: #dcf5e9;
+  --lime-deep: #145f42;
+  --accent-rgb: 169 232 201;
+  --accent-deep-rgb: 20 95 66;
+  --coral: #5fc59a;
+  --coral-soft: #d6f0e4;
+  --coral-deep: #145c40;
+  --action-rgb: 95 197 154;
+  --action-deep-rgb: 20 92 64;
 }
 
 *,
@@ -312,7 +386,7 @@ code {
   background: var(--coral);
   color: var(--ink);
   font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 20px -12px rgba(185, 70, 42, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 20px -12px rgb(var(--action-deep-rgb) / 0.55);
 }
 
 .btn--coral:hover:not(:disabled) {
@@ -415,7 +489,7 @@ code {
 
 .text-btn--coral {
   color: var(--coral-deep);
-  text-decoration-color: rgba(185, 70, 42, 0.4);
+  text-decoration-color: rgb(var(--action-deep-rgb) / 0.4);
 }
 
 .text-btn--coral:hover:not(:disabled) {
@@ -466,6 +540,7 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-height: 26px;
   font-size: 13px;
   font-weight: 650;
   color: var(--muted);
@@ -637,7 +712,7 @@ code {
   height: 7px;
   border-radius: 50%;
   background: var(--lime);
-  box-shadow: 0 0 0 3px rgba(217, 242, 111, 0.2);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.2);
 }
 
 .lp-announce-link {
@@ -710,8 +785,8 @@ code {
   position: relative;
   padding: 68px 0 34px;
   background:
-    radial-gradient(560px 420px at 86% 6%, rgba(217, 242, 111, 0.32), transparent 70%),
-    radial-gradient(460px 380px at 4% 68%, rgba(238, 106, 71, 0.09), transparent 72%),
+    radial-gradient(560px 420px at 86% 6%, rgb(var(--accent-rgb) / 0.32), transparent 70%),
+    radial-gradient(460px 380px at 4% 68%, rgb(var(--action-rgb) / 0.09), transparent 72%),
     var(--paper);
 }
 
@@ -741,7 +816,7 @@ code {
   height: 8px;
   border-radius: 50%;
   background: var(--coral);
-  box-shadow: 0 0 0 3px rgba(238, 106, 71, 0.18);
+  box-shadow: 0 0 0 3px rgb(var(--action-rgb) / 0.18);
 }
 
 .lp-hero-title {
@@ -846,7 +921,7 @@ code {
   padding: 22px 22px 20px;
   border-radius: 26px;
   background:
-    radial-gradient(300px 180px at 100% 0%, rgba(217, 242, 111, 0.16), transparent 70%),
+    radial-gradient(300px 180px at 100% 0%, rgb(var(--accent-rgb) / 0.16), transparent 70%),
     var(--ink);
   color: var(--cream);
   box-shadow: 0 40px 80px -34px rgba(15, 24, 20, 0.7), 0 2px 4px rgba(15, 24, 20, 0.2);
@@ -1384,8 +1459,8 @@ code {
   position: relative;
   padding: 104px 0;
   background:
-    radial-gradient(600px 420px at 88% 0%, rgba(217, 242, 111, 0.1), transparent 70%),
-    radial-gradient(520px 420px at 0% 100%, rgba(238, 106, 71, 0.12), transparent 70%),
+    radial-gradient(600px 420px at 88% 0%, rgb(var(--accent-rgb) / 0.1), transparent 70%),
+    radial-gradient(520px 420px at 0% 100%, rgb(var(--action-rgb) / 0.12), transparent 70%),
     var(--ink);
   color: var(--cream);
   overflow: hidden;
@@ -1496,7 +1571,7 @@ code {
 
 .lp-pipe-head .status-dot {
   background: var(--lime);
-  box-shadow: 0 0 0 3px rgba(217, 242, 111, 0.18);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.18);
 }
 
 .lp-pipe-head span:last-child {
@@ -2029,7 +2104,7 @@ code {
 
 .lp-price-card--plus {
   background:
-    radial-gradient(420px 260px at 100% 0%, rgba(238, 106, 71, 0.2), transparent 70%),
+    radial-gradient(420px 260px at 100% 0%, rgb(var(--action-rgb) / 0.2), transparent 70%),
     var(--ink);
   color: var(--cream);
   border-color: rgba(251, 247, 238, 0.16);
@@ -2234,7 +2309,7 @@ code {
   position: relative;
   padding: 74px 0;
   background:
-    radial-gradient(520px 300px at 90% 0%, rgba(238, 106, 71, 0.22), transparent 70%),
+    radial-gradient(520px 300px at 90% 0%, rgb(var(--action-rgb) / 0.22), transparent 70%),
     var(--ink);
   color: var(--cream);
   overflow: hidden;
@@ -2323,7 +2398,7 @@ code {
   padding-top: 20px;
   border-top: 1px solid rgba(251, 247, 238, 0.1);
   font-size: 12.5px;
-  color: rgba(251, 247, 238, 0.42);
+  color: rgba(251, 247, 238, 0.66);
 }
 
 .lp-footer-legal {
@@ -2349,7 +2424,7 @@ code {
 .legal-page {
   min-height: 100vh;
   background:
-    radial-gradient(560px 380px at 100% 0%, rgba(217, 242, 111, 0.25), transparent 70%),
+    radial-gradient(560px 380px at 100% 0%, rgb(var(--accent-rgb) / 0.25), transparent 70%),
     var(--paper);
 }
 
@@ -2478,8 +2553,8 @@ code {
   gap: 34px;
   padding: 34px 48px 36px;
   background:
-    radial-gradient(620px 440px at 100% 0%, rgba(217, 242, 111, 0.16), transparent 70%),
-    radial-gradient(520px 440px at 0% 100%, rgba(238, 106, 71, 0.2), transparent 70%),
+    radial-gradient(620px 440px at 100% 0%, rgb(var(--accent-rgb) / 0.16), transparent 70%),
+    radial-gradient(520px 440px at 0% 100%, rgb(var(--action-rgb) / 0.2), transparent 70%),
     var(--ink);
   color: var(--cream);
   border-radius: 0 32px 32px 0;
@@ -2613,7 +2688,7 @@ code {
   justify-content: center;
   padding: 40px 28px;
   background:
-    radial-gradient(420px 320px at 100% 100%, rgba(217, 242, 111, 0.25), transparent 70%),
+    radial-gradient(420px 320px at 100% 100%, rgb(var(--accent-rgb) / 0.25), transparent 70%),
     var(--paper);
 }
 
@@ -3110,4 +3185,36 @@ code {
     align-self: flex-start;
     margin-bottom: 12px;
   }
+}
+
+/* ------------------------------ landing + auth additions ------------------ */
+.lp-ask-integrity {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 18px 0 22px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.lp-ask-integrity svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--leaf);
+}
+
+.auth-setup-note {
+  margin: 4px 0 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
 }

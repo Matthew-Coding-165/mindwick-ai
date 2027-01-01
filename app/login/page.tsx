@@ -37,7 +37,7 @@ export default async function LoginPage({
     : "";
 
   return (
-    <div className="auth-page">
+    <main className="auth-page">
       <div className="auth-visual">
         <div className="auth-visual-top">
           <Logo href="/" light />
@@ -47,7 +47,7 @@ export default async function LoginPage({
         </div>
 
         <div className="auth-pitch">
-          <p className="eyebrow eyebrow--lime">One calm place for school</p>
+          <p className="eyebrow eyebrow--lime">Never wonder what&apos;s next.</p>
           <h1>
             Stop juggling <em>five</em> apps before you can start one assignment.
           </h1>
@@ -63,7 +63,7 @@ export default async function LoginPage({
               </span>
               <div>
                 <strong>Built-in connectors</strong>
-                <p>Gmail, Calendar, Docs and Classroom — read together to spot upcoming tests.</p>
+                <p>Gmail, Calendar, Docs and Classroom — read together to spot tests.</p>
               </div>
             </li>
             <li>
@@ -72,7 +72,7 @@ export default async function LoginPage({
               </span>
               <div>
                 <strong>Ask Cue anything</strong>
-                <p>Step-by-step help, quizzes and flashcards from text or a photo.</p>
+                <p>Steps, quizzes and flashcards from text or a photo.</p>
               </div>
             </li>
             <li>
@@ -81,7 +81,7 @@ export default async function LoginPage({
               </span>
               <div>
                 <strong>Built for real students</strong>
-                <p>No shame streaks. No answer-dumping. Works on phone, tablet and computer.</p>
+                <p>No shame streaks, no answer-dumping. Phone, tablet or computer.</p>
               </div>
             </li>
           </ul>
@@ -107,7 +107,7 @@ export default async function LoginPage({
         <div className="auth-card">
           <p className="eyebrow">Welcome to Cue</p>
           <h2>Pick up where you left off.</h2>
-          <p className="auth-card-sub">Sign in with Google to bring your real school tools along, or explore the full workspace with demo data first.</p>
+          <p className="auth-card-sub">Sign in with Google to bring your school tools along — or explore the demo first.</p>
 
           {errorMessage && (
             <div className="auth-error" role="alert">
@@ -116,43 +116,51 @@ export default async function LoginPage({
             </div>
           )}
 
-          <a href={`/api/auth/google?next=${encodedNext}`} className="btn btn--google btn--full">
-            <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
-              <path
-                fill="#EA4335"
-                d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.7 17.6 9.5 24 9.5Z"
-              />
-              <path
-                fill="#4285F4"
-                d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.7 7l7.6 5.9c4.4-4.1 6.8-10.1 6.8-17.4Z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M10.4 28.2A14.6 14.6 0 0 1 9.6 24c0-1.5.3-2.9.8-4.2l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.6Z"
-              />
-              <path
-                fill="#34A853"
-                d="M24 47.5c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2 1.4-4.6 2.3-7.7 2.3-6.4 0-11.7-4.2-13.6-10.1l-7.8 6.6C6.5 42.1 14.6 47.5 24 47.5Z"
-              />
-            </svg>
-            Continue with Google
-            <ArrowRight size={17} aria-hidden="true" />
-          </a>
-          <p className="auth-scope-note">
-            Read-only access to Gmail, Calendar, Docs/Drive and Classroom. Cue never sends email, edits files or changes your
-            calendar. {configured ? "" : "Add Google OAuth keys to enable this button."}
-          </p>
-
-          <div className="auth-divider">
-            <span>or try it first</span>
-          </div>
+          {configured ? (
+            <>
+              <a href={`/api/auth/google?next=${encodedNext}`} className="btn btn--google btn--full">
+                <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+                  <path
+                    fill="#EA4335"
+                    d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.7 17.6 9.5 24 9.5Z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.7 7l7.6 5.9c4.4-4.1 6.8-10.1 6.8-17.4Z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M10.4 28.2A14.6 14.6 0 0 1 9.6 24c0-1.5.3-2.9.8-4.2l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.6Z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M24 47.5c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2 1.4-4.6 2.3-7.7 2.3-6.4 0-11.7-4.2-13.6-10.1l-7.8 6.6C6.5 42.1 14.6 47.5 24 47.5Z"
+                  />
+                </svg>
+                Continue with Google
+                <ArrowRight size={17} aria-hidden="true" />
+              </a>
+              <p className="auth-scope-note">
+                Read-only access to Gmail, Calendar, Docs and Classroom. Cue never sends email, edits files or changes your
+                calendar.
+              </p>
+              <div className="auth-divider">
+                <span>or try it first</span>
+              </div>
+            </>
+          ) : (
+            <p className="auth-setup-note">
+              Google sign-in isn&apos;t connected on this site yet. Start with the demo below — you can connect Google inside
+              Connectors in about 5 minutes.
+            </p>
+          )}
 
           <a href={`/api/auth/demo?next=${encodedNext}`} className="btn btn--ink btn--full">
             Explore the demo workspace
             <ArrowRight size={17} aria-hidden="true" />
           </a>
           <p className="auth-demo-note">
-            Demo account: Alex Rivera, Grade 9 — full planner, connectors, AI tutor and a demo subscription. No card needed.
+            You&apos;ll look around as Alex (Grade 9) with sample data. No card, no setup.
           </p>
 
           <ul className="auth-trust">
@@ -169,6 +177,6 @@ export default async function LoginPage({
           By continuing, you agree to use Cue for learning — not to cheat or share another student&apos;s work.
         </p>
       </div>
-    </div>
+    </main>
   );
 }

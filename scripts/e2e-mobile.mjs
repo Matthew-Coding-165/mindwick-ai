@@ -61,6 +61,15 @@ check(!(await page.locator(".sidebar").isVisible()), "Desktop sidebar is hidden 
 check((await page.locator(".now-card").boundingBox())?.width <= 390, "Now card fits the mobile viewport");
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${EVIDENCE}/today-390-viewport.png` });
+check((await page.getByRole("tab", { name: "Now" }).getAttribute("aria-selected")) === "true", "Today opens on the Now tab");
+await page.getByRole("tab", { name: "School" }).click();
+await page.locator(".inbox-card").waitFor();
+check((await page.locator(".inbox-card .brand-logo img").first().getAttribute("src")) === "/logos/gmail.svg", "School tab shows the inbox with the real Gmail logo");
+const schoolOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+check(schoolOverflow <= 1, `Today School tab has no horizontal overflow at 390px (overflow ${schoolOverflow}px)`);
+await page.screenshot({ path: `${EVIDENCE}/today-school-390-viewport.png` });
+await page.getByRole("tab", { name: "Now" }).click();
+await page.locator(".now-card").waitFor();
 
 async function visit(name, path, waitFor, action) {
   await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
@@ -80,8 +89,20 @@ await page.waitForTimeout(400);
 await page.screenshot({ path: `${EVIDENCE}/suggestions-390-viewport.png` });
 await visit("planner", "/app/planner", ".week-scroller");
 await visit("connectors", "/app/connectors", "#conn-gmail");
+await page.getByRole("tab", { name: /Calendar/ }).click();
+await page.locator("#conn-calendar").waitFor();
+check(true, "Connector tabs switch to Calendar on mobile");
 await visit("library", "/app/library", ".library-card");
-await visit("settings", "/app/settings", ".plan-card-settings");
+await page.getByRole("tab", { name: /Class docs/ }).click();
+await page.locator(".doc-library-list .library-card").first().waitFor();
+check(true, "Library tabs switch to Class docs on mobile");
+await visit("settings", "/app/settings", "#settings-profile");
+await page.getByRole("tab", { name: "Look" }).click();
+await page.locator(".theme-grid").waitFor();
+await page.waitForTimeout(350);
+const lookOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+check(lookOverflow <= 1, `settings Look tab has no horizontal overflow at 390px (overflow ${lookOverflow}px)`);
+await page.screenshot({ path: `${EVIDENCE}/settings-look-390.png`, fullPage: true });
 await visit("focus", "/app/focus", ".focus-card");
 await visit("ask", "/app/ask", ".ask-card", async () => {
   await page.getByRole("button", { name: "Solve 2x + 5 = 17" }).click();

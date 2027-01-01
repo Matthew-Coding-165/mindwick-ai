@@ -26,7 +26,7 @@ export default function Logo({
       </span>
       {!compact && (
         <span className="logo-word">
-          cue<span className="logo-period">.</span>
+          cue<span className="logo-period" aria-hidden="true">.</span>
         </span>
       )}
     </Link>

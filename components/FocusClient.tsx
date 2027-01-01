@@ -270,8 +270,8 @@ export default function FocusClient() {
       <section className="page-head">
         <div>
           <p className="eyebrow">Focus</p>
-          <h2 className="page-title">One step. Then the next.</h2>
-          <p className="page-sub">You only need to start. A two-minute beginning counts.</p>
+          <h2 className="page-title">Just start.</h2>
+          <p className="page-sub">Two minutes counts. Stopping early is allowed.</p>
         </div>
         <div className="usage-card">
           <div className="usage-card-top">

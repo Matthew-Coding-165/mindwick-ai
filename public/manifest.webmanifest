@@ -1,16 +1,23 @@
 {
-  "name": "Cue — School, already sorted.",
+  "name": "Cue \u2014 Never wonder what's next.",
   "short_name": "Cue",
-  "description": "Connect Gmail, Calendar, Docs and Classroom. Cue turns what's due into one calm next step and gives step-by-step study help that teaches.",
+  "description": "Cue AI connects Gmail, Calendar, Docs and Classroom, spots upcoming tests, turns what's due into one tiny next step, and gives step-by-step study help that teaches.",
   "id": "/",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#F4EFE4",
   "theme_color": "#F4EFE4",
-  "categories": ["education", "productivity"],
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -36,19 +43,49 @@
       "name": "Today",
       "short_name": "Today",
       "url": "/app",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Suggestions",
+      "short_name": "Tests",
+      "url": "/app/suggestions",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Ask Cue",
       "short_name": "Ask",
       "url": "/app/ask",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Planner",
       "short_name": "Planner",
       "url": "/app/planner",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

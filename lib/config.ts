@@ -15,7 +15,7 @@ export function isGoogleConfigured(): boolean {
 }
 
 export function getAppUrl(req?: Request): string {
-  const fromEnv = process.env.APP_URL?.trim().replace(/\/+$/, "");
+  const fromEnv = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL)?.trim().replace(/\/+$/, "");
   if (fromEnv) return fromEnv;
   if (req) {
     // Behind tunnels/proxies (Cloudflare, Render, Fly), req.url can contain

@@ -1,0 +1,13 @@
+# Cue — Never wonder what's next.
+
+Cue (also searched as "Cue AI" or "Cue study app") is a study app for middle and high school students.
+
+- Connects Gmail, Google Calendar, Google Docs/Drive and Google Classroom with read-only access.
+- Reads those school tools together to infer upcoming tests and quizzes, shows the evidence, and builds a short prep plan.
+- Turns everything due into one tiny next step, with a week planner, focus timer and saved study library.
+- Provides step-by-step AI study help (explain, steps, quiz, flashcards) powered by NVIDIA NIM (Nemotron 3 Ultra) that teaches rather than just answering.
+- Free plan: 5 AI helps a day. Cue Plus: $4.99/month or $34.99/year after a 7-day trial.
+- Works on iPhone, Android and desktop as an installable web app (PWA).
+- Students can report a test Cue missed with school, grade, subject, topic and date.
+
+Homepage: /

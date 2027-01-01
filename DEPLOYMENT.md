@@ -2,7 +2,7 @@
 
 Cue is a full-stack Next.js app: it needs a server for OAuth, AI calls and Stripe, and it stores data in a JSON file. The simplest reliable setup is **one always-on container with a persistent disk**. That gives you a public HTTPS URL right away, and you can attach a custom domain in a few minutes.
 
-> Honest note: I can build and test everything here, but I can't buy a domain or sign in to your hosting/Stripe/Google accounts. The steps below are the exact path; once you have accounts, it's copy-paste.
+> Honest note: I can build and test everything here, but I can't buy a domain or sign in to your hosting/Stripe/Google accounts. The steps below are the exact path; once you have accounts, it's copy-paste. The repo is already public at `https://github.com/Matthew-Coding-165/cue-study`.
 
 ## What you need
 
@@ -19,21 +19,16 @@ Cue is a full-stack Next.js app: it needs a server for OAuth, AI calls and Strip
 
 ## Option A — Render (recommended, one-click blueprint)
 
-1. **Put the code on GitHub.**
-   ```bash
-   git init
-   git add .
-   git commit -m "Build Cue study app"
-   gh repo create cue-study --private --source=. --push   # or create a repo in GitHub UI and push
-   ```
+1. **The code is already on GitHub:** `https://github.com/Matthew-Coding-165/cue-study` (public). Push future changes with `git push`.
 2. Go to **Render Dashboard → New → Blueprint** and pick your `cue-study` repo. Render reads `render.yaml`, builds the `Dockerfile`, mounts a 1 GB disk at `/app/data`, and creates the web service.
 3. Fill in the secret environment variables Render asks for (leave blank anything you're not enabling yet):
 
    | Key | Value |
    | --- | --- |
    | `APP_URL` | Your final public URL, e.g. `https://cue-study.onrender.com` (change to `https://yourdomain.com` after adding the domain) |
-   | `NVIDIA_API_KEY` | Optional here — easiest is to deploy first, then use **Settings → Connect AI with NVIDIA** inside the app. If you prefer env vars, paste your `nvapi-...` key |
+   | `NVIDIA_API_KEY` | Optional here — easiest is to deploy first, then use **Settings → AI → Connect AI with NVIDIA** inside the app. If you prefer env vars, paste your `nvapi-...` key |
    | `NVIDIA_MODEL` | Optional; defaults to `nvidia/nemotron-3-ultra-550b-a55b` |
+   | `NVIDIA_VISION_MODEL` | Optional; defaults to `nvidia/nemotron-3.5-super-vl-120b-a12b` (photo questions) |
    | `GOOGLE_CLIENT_ID` | Optional here — easiest is **Connectors → Connect Google Workspace** inside the app after deploy |
    | `GOOGLE_CLIENT_SECRET` | Optional here — same in-app Google guide |
    | `STRIPE_SECRET_KEY` | From Stripe (below) |
@@ -41,7 +36,7 @@ Cue is a full-stack Next.js app: it needs a server for OAuth, AI calls and Strip
 
    `render.yaml` uses Render's paid `starter` plan because persistent disks are not available on free instances. If the plan name has changed in Render, pick the smallest paid instance that supports a disk.
 4. Deploy. Open the `https://…onrender.com` URL. The landing page should load; click **Try the live demo** to confirm the workspace works.
-5. **Set `APP_URL` to your live URL** (and redeploy/restart) before testing Google or Stripe.
+5. **Set `APP_URL` to your live URL** (and redeploy/restart) before testing Google or Stripe. Canonical links, Open Graph tags, JSON-LD, `robots.txt` and `sitemap.xml` all read `APP_URL` at request time. If `APP_URL` is blank, Cue falls back to Render's `RENDER_EXTERNAL_URL`.
 
 ### Add your custom domain on Render
 
@@ -85,7 +80,7 @@ Put Caddy or Nginx in front for HTTPS, proxy to `127.0.0.1:3000`, and point your
 
 Cue's primary AI is **NVIDIA NIM** with **Nemotron 3 Ultra 550B A55B** (`nvidia/nemotron-3-ultra-550b-a55b`), which has a free developer API key.
 
-**Easiest (no env vars):** after Cue is deployed, open **Settings → Connect AI with NVIDIA** in the app:
+**Easiest (no env vars):** after Cue is deployed, open **Settings → AI → Connect AI with NVIDIA** in the app:
 1. Click **Open Nemotron 3 Ultra on NVIDIA** (build.nvidia.com), sign in / create a free NVIDIA account.
 2. Click **Get API Key** and copy the key (`nvapi-...`).
 3. Paste it into Cue and click **Save & test key**. Cue tests it with a tiny live request and saves it on the server.
@@ -134,7 +129,19 @@ Cue requests **read-only** scopes. It cannot send email, edit docs or change you
 5. **Settings → Billing → Customer portal**: enable the portal (cancel subscriptions, update payment methods, view invoices). The "Manage billing" button in Settings opens it for subscribers who have a Stripe customer ID.
 6. Test with card `4242 4242 4242 4242`, any future expiry, any CVC. The `success_url` also activates the plan via `/api/billing/complete`, and the webhook keeps it in sync afterward. Without Stripe keys, Upgrade activates Plus instantly in demo mode — useful for demos, not real revenue.
 
-## Step 4 — Custom domain + public access checklist
+## Step 4 — Get found on Google (after the custom domain is live)
+
+The app already ships search basics: a landing page with an H1 and `Cue AI` in the title/description, keywords, canonical URL, Open Graph + Twitter cards with `/og.png`, JSON-LD (`WebSite`, `SoftwareApplication`, `FAQPage`), `robots.txt` (private `/app` and `/api` blocked), `sitemap.xml`, `llms.txt`, and a fast server-rendered page.
+
+Do these once the final domain is connected:
+
+1. Open `https://yourdomain.com/robots.txt` and `https://yourdomain.com/sitemap.xml` — confirm they show your real domain, not `localhost`. If they show localhost, set `APP_URL` and restart.
+2. Go to **Google Search Console → Add property → Domain** and verify with the DNS TXT record (or use the URL-prefix method with the HTML tag).
+3. In Search Console → **Sitemaps**, submit `sitemap.xml`. Use **URL Inspection → Request indexing** for the homepage.
+4. Optional: repeat in **Bing Webmaster Tools** (it can import from Search Console) and add the site link to your GitHub repo's **Website** field and your social bios.
+5. Ranking for a generic term like "cue ai" is competitive and takes days to weeks (sometimes months) of crawling, links and usage. Being indexed is quick; being #1 is not guaranteed. Publishing a few help/study pages later (e.g., "how to study for a science test") gives Google more pages to rank.
+
+## Step 5 — Custom domain + public access checklist
 
 - [ ] `APP_URL` set to final HTTPS custom domain
 - [ ] DNS records verified and HTTPS certificate issued by host
@@ -147,7 +154,12 @@ Cue requests **read-only** scopes. It cannot send email, edit docs or change you
 - [ ] Global rate limiting, abuse protection and monitoring added before large public launch
 - [ ] Database backup plan (copy `data/store.json` from the disk/volume regularly, or migrate to Postgres for production scale)
 
-## Temporary live links (no hosting account)
+## What is already live (no hosting account needed)
+
+- **Public repo:** https://github.com/Matthew-Coding-165/cue-study
+- **Temporary demo link:** see the top of `README.md` (Cloudflare Quick Tunnel to this Mac; changes when the tunnel restarts). It is only for demo/testing, not for search indexing.
+
+## Temporary live links (Cloudflare Quick Tunnel)
 
 For demos, you can expose a local server with Cloudflare Quick Tunnel:
 
