@@ -79,6 +79,11 @@ try {
   await page.screenshot({ path: `${EVIDENCE}/landing-hero-1440.png` });
   const demoLinks = page.getByRole("link", { name: /Open in your browser/i });
   check((await demoLinks.count()) >= 2, "Landing has 'Open in your browser' demo button in hero and final CTA");
+  const detected = await page.locator(".dk-detect").first().innerText();
+  check(
+    /^Detected: (Mac|Windows|Linux|Chromebook|iPhone|iPad|Android phone|Android tablet|your device) · (Chrome|Edge|Safari|Firefox|Samsung Internet|Opera|your browser)\./.test(detected),
+    `Landing automatically detects the device and browser (${detected.split(".")[0]})`,
+  );
   const downloadBtn = page.getByRole("button", { name: /^Download for / }).first();
   const downloadLabel = await downloadBtn.innerText();
   check(
@@ -97,6 +102,30 @@ try {
   await installDialog.getByRole("button", { name: "Close dialog" }).click();
   await installDialog.waitFor({ state: "detached" });
   await page.screenshot({ path: `${EVIDENCE}/landing-1440.png`, fullPage: true });
+
+  // Chromebooks: auto-detected, with ChromeOS install steps.
+  const cbCtx = await browser.newContext({
+    viewport: { width: 1366, height: 850 },
+    userAgent:
+      "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  });
+  const cbPage = await cbCtx.newPage();
+  await cbPage.goto(`${BASE}/`, { waitUntil: "networkidle" });
+  const cbDetected = await cbPage.locator(".dk-detect").first().innerText();
+  check(cbDetected.includes("Detected: Chromebook · Chrome."), "Landing auto-detects a Chromebook (ChromeOS)");
+  const cbBtn = cbPage.getByRole("button", { name: "Install on your Chromebook" });
+  check((await cbBtn.count()) === 2, "Chromebook gets its own 'Install on your Chromebook' button in hero and final CTA");
+  await cbBtn.first().click();
+  const cbDialog = cbPage.getByRole("dialog");
+  await cbDialog.waitFor({ timeout: 6000 });
+  const cbDialogText = await cbDialog.innerText();
+  check(
+    cbDialogText.includes("Get Kokako on your Chromebook") && /launcher and shelf/i.test(cbDialogText),
+    "Chromebook install sheet explains installing from the address bar into the Launcher and shelf",
+  );
+  await cbPage.screenshot({ path: `${EVIDENCE}/landing-chromebook-install.png` });
+  await cbCtx.close();
+
   await demoLinks.first().click();
   await page.waitForURL("**/app", { timeout: 20000 });
   await page.locator(".now-card").waitFor({ timeout: 15000 });

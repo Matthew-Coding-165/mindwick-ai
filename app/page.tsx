@@ -248,9 +248,10 @@ export default async function LandingPage() {
           </div>
 
           <div className="dk-container dk-hero-cta">
-            <LandingCtas />
+            <LandingCtas showDetected />
             <p className="dk-hero-note">
-              Free forever · 5 AI helps + 3 humanizer rewrites a day · No card · iPhone, Android, Mac &amp; Windows
+              Free forever · 5 AI helps + 3 humanizer rewrites a day · No card · iPhone, iPad, Android, Chromebook, Mac
+              &amp; Windows
             </p>
           </div>
         </section>

@@ -2090,6 +2090,33 @@ code {
   color: rgba(255, 255, 255, 0.76);
 }
 
+.dk-detect {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  max-width: 660px;
+  min-height: 40px;
+  padding: 9px 15px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: left;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.dk-detect svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--dk-lime);
+}
+
+.dk-detect strong {
+  color: #fff;
+}
+
 /* --------------------------------- panels --------------------------------- */
 .dk-panel {
   position: relative;

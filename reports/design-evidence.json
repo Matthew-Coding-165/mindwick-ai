@@ -48,7 +48,17 @@
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/landing-hero-1440.png",
+      "observation": "Hero now shows automatic device detection: 'Detected: Mac \u00b7 Chrome. Kokako installs as an app straight from the address bar \u2014 no app store.' above the benefit note (iPhone, iPad, Android, Chromebook, Mac & Windows)."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/landing-hero-1440.png",
       "observation": "Discord-inspired hero: deep indigo gradient + blobs/stars, kokako. logo, nav links, 'Open Kokako' white pill, 'SCHOOL, / already sorted.' heavy uppercase + Fraunces italic lime, Now card mock with floats (Test spotted, Humanizer before/after, four source logos), 'Download for Mac' (device-aware) + 'Open in your browser' buttons and benefit note."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/landing-chromebook-install.png",
+      "observation": "Chromebook emulation (ChromeOS user agent): landing shows 'Detected: Chromebook \u00b7 Chrome.', buttons read 'Install on your Chromebook', and the install sheet gives ChromeOS steps (address-bar install icon \u2192 Launcher and shelf)."
     },
     {
       "viewport": "1440x900",
@@ -150,5 +160,10 @@
       "artifact": "design-evidence/connectors-390.png",
       "observation": "Mobile Connectors with 2x2 logo tabs."
     }
-  ]
+  ],
+  "pages": {
+    "url": "https://matthew-coding-165.github.io/kokako-ai/",
+    "artifact": "docs/index.html",
+    "observation": "Static GitHub Pages overview: same indigo hero, auto device detection (including Chromebook), Download/Install modal, feature cards, install table for all 6 platforms, CTA linking to the live app and GitHub repo."
+  }
 }
