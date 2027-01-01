@@ -62,13 +62,13 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
   }
 
   return (
-    <Modal open={open} onClose={close} title="Connect AI in 2 minutes" size="md">
+    <Modal open={open} onClose={close} title="Connect AI in 3 tiny steps" size="md">
       <div className="setup-intro">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logos/nvidia.svg" alt="NVIDIA" className="setup-brand-wide" />
         <p>
-          Kokako uses <strong>NVIDIA NIM</strong> with <strong>Nemotron 3 Ultra</strong> — a powerful model you can try with a
-          free NVIDIA API key. No credit card needed.
+          NVIDIA is Kokako&apos;s AI brain — it answers questions, spots what to study and helps with writing. It&apos;s{" "}
+          <strong>free</strong>, takes about 2 minutes, and needs <strong>no card</strong>.
         </p>
       </div>
 
@@ -86,14 +86,14 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
             <li>
               <span className="setup-step-num">1</span>
               <div className="setup-step-body">
-                <h3>Open NVIDIA&apos;s free API page</h3>
-                <p>Sign in with a free NVIDIA account, or create one. It takes about a minute.</p>
+                <h3>Open NVIDIA and sign in</h3>
+                <p>Sign in, or make a free NVIDIA account. It takes about a minute.</p>
                 <div className="setup-links">
-                  <a href={NVIDIA_MODEL_PAGE} target="_blank" rel="noopener noreferrer" className="setup-link">
-                    Open Nemotron 3 Ultra on NVIDIA <ExternalLink size={14} aria-hidden="true" />
+                  <a href={NVIDIA_KEYS_PAGE} target="_blank" rel="noopener noreferrer" className="setup-big-link">
+                    Open NVIDIA API keys <ExternalLink size={15} aria-hidden="true" />
                   </a>
-                  <a href={NVIDIA_KEYS_PAGE} target="_blank" rel="noopener noreferrer" className="setup-link setup-link--quiet">
-                    Or open API keys directly
+                  <a href={NVIDIA_MODEL_PAGE} target="_blank" rel="noopener noreferrer" className="setup-link setup-link--quiet">
+                    Or open the Nemotron model page
                   </a>
                 </div>
               </div>
@@ -101,10 +101,10 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
             <li>
               <span className="setup-step-num">2</span>
               <div className="setup-step-body">
-                <h3>Get your API key</h3>
+                <h3>Click Generate API Key and copy it</h3>
                 <p>
-                  On the model page, click <strong>Get API Key</strong> (or open your account menu → <strong>API Keys</strong>),
-                  then copy the key. It starts with <code>nvapi-</code>.
+                  Click <strong>Generate API Key</strong> (it may say <strong>Get API Key</strong>), give it any name, then
+                  copy the key. It starts with <code>nvapi-</code> and is only shown once.
                 </p>
               </div>
             </li>
@@ -155,8 +155,11 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
           </button>
           <p className="setup-privacy">
             <ShieldCheck size={14} aria-hidden="true" />
-            Your key is stored only on this Kokako server and is never shown to students or visitors. Kokako uses Nemotron 3 Ultra
-            for text; photo questions use a Nemotron vision model. You can remove the key in Settings at any time.
+            <span>
+              <strong>Good to know:</strong> the free NVIDIA tier is a trial (about 40 questions a minute) — fine for trying
+              Kokako, not for a big public launch. NVIDIA saves prompts to improve its models, so don&apos;t paste private
+              info. Your key stays on this server and you can remove it in Settings.
+            </span>
           </p>
         </form>
       )}

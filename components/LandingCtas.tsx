@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, MonitorDown, MonitorSmartphone, Share, Smartphone } from "lucide-react";
+import { ArrowRight, MonitorDown, MonitorSmartphone, Share, Smartphone } from "lucide-react";
 import Modal from "./Modal";
 import { cx } from "@/lib/format";
 
@@ -239,7 +239,7 @@ export default function LandingCtas({
           {actionLabel(device)}
         </button>
         <a
-          href="/api/auth/demo?next=/app"
+          href="/login"
           className={cx("dk-btn dk-btn--browser", size === "lg" && "dk-btn--lg")}
         >
           Open in your browser
@@ -306,8 +306,8 @@ export default function LandingCtas({
               </>
             )}
           </div>
-          <a href="/api/auth/demo?next=/app" className="btn btn--coral btn--full">
-            <Check size={16} aria-hidden="true" /> Or try the demo in your browser
+          <a href="/login" className="btn btn--coral btn--full">
+            Or open Kokako in your browser <ArrowRight size={16} aria-hidden="true" />
           </a>
         </div>
       </Modal>

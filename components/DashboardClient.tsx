@@ -211,7 +211,9 @@ export default function DashboardClient() {
       <section className="today-head">
         <div>
           <p className="eyebrow">{formatFullDate(now)}</p>
-          <h2 className="page-greeting">{greetingFor(now)}, {user.name.split(" ")[0]}.</h2>
+          <h2 className="page-greeting">
+            {user.isDemo ? "Sample preview." : `${greetingFor(now)}, ${user.name.split(" ")[0]}.`}
+          </h2>
         </div>
         <Tabs
           baseId={tabsId}

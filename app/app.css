@@ -6906,3 +6906,576 @@ textarea.input {
     flex-wrap: wrap;
   }
 }
+
+/* ----------------------- two-step connection gate ------------------------- */
+.gate {
+  min-height: 100vh;
+  padding: 26px 20px 54px;
+  background:
+    radial-gradient(720px 420px at 88% 0%, rgb(var(--accent-rgb) / 0.16), transparent 70%),
+    radial-gradient(620px 420px at 4% 100%, rgb(var(--action-rgb) / 0.16), transparent 70%),
+    linear-gradient(160deg, #1b2a22 0%, #111c16 58%, #0d1611 100%);
+}
+
+.gate-top {
+  width: min(960px, 100%);
+  margin: 0 auto 22px;
+}
+
+.gate-card {
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 38px 38px 26px;
+  border-radius: 32px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 44px 90px -40px rgba(0, 0, 0, 0.65);
+}
+
+.gate-eyebrow {
+  color: var(--coral-deep);
+}
+
+.gate-card h1 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4.7vw, 54px);
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.gate-lede {
+  max-width: 690px;
+  margin-top: 14px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.gate-lede strong {
+  color: var(--ink);
+}
+
+.gate-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 26px;
+}
+
+.gate-steps > section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px 22px 22px;
+  border-radius: 24px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  min-width: 0;
+}
+
+.gate-steps > section.is-done {
+  background: var(--lime-soft);
+  border-color: rgb(var(--accent-deep-rgb) / 0.3);
+}
+
+.gate-step-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.gate-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--lime);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.gate-step-top h2 {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 560;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.gate-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--lime);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.gate-steps p {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.gate-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gate-tools > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px 4px 5px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.gate-steps .gate-hint {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.gate-steps .gate-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.gate-ok svg {
+  color: var(--leaf);
+  flex: none;
+}
+
+.gate-btn {
+  margin-top: 2px;
+  min-height: 50px;
+  padding: 0 22px;
+  font-size: 15.5px;
+}
+
+.gate-privacy {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 20px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.gate-privacy svg {
+  flex: none;
+  color: var(--leaf);
+}
+
+.gate-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.gate-signout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.gate-signout:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* preview banner (sample data is clearly labelled and never pretends to be connected) */
+.preview-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 9px 32px;
+  background: var(--amber-soft);
+  border-bottom: 1px solid rgba(117, 84, 10, 0.22);
+  color: var(--amber-ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.preview-banner p {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.preview-banner strong {
+  font-weight: 800;
+}
+
+.preview-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.preview-banner-btn:hover {
+  background: var(--ink-2);
+}
+
+@media (max-width: 760px) {
+  .gate {
+    padding: 18px 14px 40px;
+  }
+
+  .gate-top {
+    margin-bottom: 16px;
+  }
+
+  .gate-card {
+    padding: 26px 18px 20px;
+    border-radius: 26px;
+  }
+
+  .gate-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gate-steps > section {
+    padding: 18px 16px;
+  }
+
+  .gate-step-top h2 {
+    font-size: 24px;
+  }
+
+  .preview-banner {
+    padding: 8px 16px;
+  }
+}
+
+/* ------------------- simpler two-step gate + setup wizards --------------- */
+.gate-steps > section.is-next {
+  border-color: rgba(22, 35, 29, 0.38);
+  box-shadow: 0 18px 34px -26px rgba(0, 0, 0, 0.55);
+}
+
+.gate-next-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.setup-wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.setup-progress-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.setup-progress-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.setup-progress-time {
+  font-weight: 600;
+}
+
+.setup-progress-track {
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.setup-progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--coral);
+  transition: width 0.2s ease;
+}
+
+.setup-step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 18px 18px 17px;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.setup-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--lime);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.setup-step-body .setup-step-title {
+  margin: 3px 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3.2vw, 27px);
+  font-weight: 560;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.setup-step-body .setup-step-title:focus {
+  outline: none;
+}
+
+.setup-step-card .setup-step-body > p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.setup-step-card .setup-step-body > p + p {
+  margin-top: 8px;
+}
+
+.setup-step-body .setup-tip {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.setup-big-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.setup-big-link:hover {
+  background: var(--ink-2);
+}
+
+.setup-big-link:active {
+  transform: scale(0.98);
+}
+
+.setup-big-link > svg {
+  flex: none;
+}
+
+.setup-step-body .setup-links {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.setup-plain-list {
+  display: grid;
+  gap: 3px;
+  margin: 10px 0;
+  padding: 10px 13px 10px 28px;
+  list-style: disc;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.setup-plain-list strong {
+  color: var(--ink-2);
+}
+
+.setup-scope-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-scope-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 11px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.setup-scope-row > div {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.setup-scope-row strong {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.setup-scope-row code {
+  padding: 0;
+  background: transparent;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.setup-scope-row .btn {
+  flex: none;
+  min-height: 32px;
+  white-space: nowrap;
+}
+
+.setup-nav {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.setup-nav .btn {
+  min-height: 48px;
+  font-size: 14.5px;
+}
+
+.setup-nav .btn--ghost {
+  flex: 0 0 auto;
+  padding: 0 16px;
+}
+
+.setup-nav .setup-next {
+  flex: 1;
+}
+
+.setup-nav--back-only {
+  justify-content: flex-start;
+}
+
+.setup-privacy strong {
+  color: var(--ink-2);
+}
+
+.setup-step-body .setup-google-form {
+  margin-top: 12px;
+}
+
+.setup-step-body .setup-google-form .input {
+  min-height: 44px;
+}
+
+.setup-step-body .setup-copy-row {
+  margin-top: 10px;
+}
+
+@media (max-width: 560px) {
+  .setup-step-card {
+    padding: 15px 13px 14px;
+    gap: 10px;
+  }
+
+  .setup-step-badge {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+
+  .setup-big-link {
+    width: 100%;
+    padding: 8px 14px;
+    text-align: center;
+  }
+
+  .setup-scope-row {
+    align-items: flex-start;
+  }
+
+  .setup-nav .btn {
+    min-height: 46px;
+  }
+}

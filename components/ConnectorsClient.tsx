@@ -103,7 +103,9 @@ export default function ConnectorsClient() {
       const res = await api<{ connectors: ConnectorData | null }>("/api/connectors/disconnect", { method: "POST" });
       if (res.connectors) setConnectors(res.connectors);
       await refreshUser();
-      toast("Google disconnected. Back to demo data.", "default");
+      toast("Google disconnected. Connect your tools again whenever you're ready.", "default");
+      // Connection-first: without Google the workspace shows only the connect gate.
+      window.location.href = "/app";
     } catch (err) {
       toast(err instanceof ApiError ? err.message : "Couldn't disconnect Google.", "error");
     } finally {

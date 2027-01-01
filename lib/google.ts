@@ -11,6 +11,17 @@ export const GOOGLE_SCOPES = [
   "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
 ];
 
+/** Error with Google's machine-readable OAuth code (for example invalid_grant or redirect_uri_mismatch). */
+export class GoogleOAuthError extends Error {
+  readonly code: string;
+
+  constructor(code: string, message: string) {
+    super(message);
+    this.name = "GoogleOAuthError";
+    this.code = code;
+  }
+}
+
 export interface GoogleTokenResponse {
   access_token: string;
   expires_in?: number;
@@ -87,7 +98,14 @@ export async function exchangeGoogleCode(code: string, origin: string): Promise<
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(`Google token exchange failed (${res.status}): ${text.slice(0, 240)}`);
+    let code = `http_${res.status}`;
+    try {
+      const parsed = JSON.parse(text) as { error?: unknown };
+      if (typeof parsed.error === "string" && parsed.error) code = parsed.error;
+    } catch {
+      // Keep the HTTP status fallback code.
+    }
+    throw new GoogleOAuthError(code, `Google token exchange failed (${res.status}): ${text.slice(0, 240)}`);
   }
   return (await res.json()) as GoogleTokenResponse;
 }

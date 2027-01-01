@@ -5,6 +5,11 @@ export const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
 export const NVIDIA_MODEL = "nvidia/nemotron-3-ultra-550b-a55b";
 export const NVIDIA_VISION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
 
+/** NVIDIA's OpenAI-compatible base URL (override with NVIDIA_BASE_URL for local mocks/tests). */
+export function nvidiaBaseUrl(): string {
+  return process.env.NVIDIA_BASE_URL?.trim().replace(/\/+$/, "") || NVIDIA_BASE_URL;
+}
+
 export type AiProvider = "nvidia" | "openai" | "gemini" | "custom" | "none";
 
 export interface AiRuntime {
@@ -30,7 +35,7 @@ export function getAiRuntime(): AiRuntime {
       return {
         configured: true,
         apiKey: stored.apiKey,
-        baseUrl: stored.baseUrl || NVIDIA_BASE_URL,
+        baseUrl: stored.baseUrl || nvidiaBaseUrl(),
         model: stored.model || NVIDIA_MODEL,
         visionModel: stored.visionModel || NVIDIA_VISION_MODEL,
         provider: "nvidia",
@@ -49,7 +54,7 @@ export function getAiRuntime(): AiRuntime {
   const explicitBase = process.env.AI_BASE_URL?.trim().replace(/\/+$/, "");
   const explicitModel = process.env.AI_MODEL?.trim();
   const explicitVision = process.env.AI_VISION_MODEL?.trim();
-  const nvidiaBase = process.env.NVIDIA_BASE_URL?.trim().replace(/\/+$/, "") || NVIDIA_BASE_URL;
+  const nvidiaBase = nvidiaBaseUrl();
   const nvidiaModel = process.env.NVIDIA_MODEL?.trim() || orDefault(explicitModel, NVIDIA_MODEL);
   const nvidiaVision = process.env.NVIDIA_VISION_MODEL?.trim() || explicitVision || NVIDIA_VISION_MODEL;
 
@@ -192,8 +197,13 @@ export async function askLiveAi(req: TutorRequest): Promise<{ answer: string; so
     },
     body: JSON.stringify({
       model,
-      temperature: req.mode === "steps" || req.mode === "explain" ? 0.25 : 0.5,
-      max_tokens: 1600,
+      // NVIDIA docs: Ultra temperature must be > 0 (max 1); top_p 0.95 is the recommended default.
+      temperature: req.mode === "steps" || req.mode === "explain" ? 0.4 : 0.6,
+      top_p: 0.95,
+      max_tokens: 2000,
+      // Nemotron 3 Ultra / 3.5 Super VL are reasoning models with thinking ON by default.
+      // Turn it off so the whole token budget goes to the visible answer (and never comes back empty).
+      ...(runtime.provider === "nvidia" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: userContent },
@@ -209,13 +219,23 @@ export async function askLiveAi(req: TutorRequest): Promise<{ answer: string; so
   }
 
   const data = (await res.json()) as {
-    choices?: Array<{ message?: { content?: string | Array<{ text?: string }> } }>;
+    choices?: Array<{
+      message?: { content?: string | Array<{ text?: string }>; reasoning_content?: string };
+      finish_reason?: string;
+    }>;
   };
   const rawContent = data.choices?.[0]?.message?.content;
   const answer = Array.isArray(rawContent)
     ? rawContent.map((part) => part.text ?? "").join("")
     : (rawContent ?? "");
-  if (!answer.trim()) throw new Error("AI provider returned an empty response");
+  if (!answer.trim()) {
+    const hadReasoning = Boolean(data.choices?.[0]?.message?.reasoning_content);
+    throw new Error(
+      hadReasoning
+        ? "The model spent its whole reply on reasoning and returned no answer"
+        : "AI provider returned an empty response",
+    );
+  }
   return { answer: answer.trim(), source: "live" };
 }
 
@@ -887,7 +907,9 @@ async function humanizeLiveAi(runtime: AiRuntime, req: HumanizeRequest): Promise
     body: JSON.stringify({
       model: runtime.model,
       temperature: req.tone === "casual" ? 0.75 : 0.6,
-      max_tokens: 1600,
+      top_p: 0.95,
+      max_tokens: 2000,
+      ...(runtime.provider === "nvidia" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
       messages: [
         { role: "system", content: HUMANIZE_SYSTEM },
         {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Try Kokako AI study tool through this link — free AI study planner, tutor & humanizer</title>
-<meta name="description" content="Try Kokako AI study tool through this link: free school planner, test finder, step-by-step AI tutor and a limited AI humanizer. Works in your browser and installs as an app on iPhone, Android, Chromebook, Mac and Windows.">
+<meta name="description" content="Try Kokako AI study tool through this link: free school planner, test finder, step-by-step AI tutor and a limited AI humanizer. Connects read-only to Gmail, Calendar, Docs and Classroom. Works in your browser and installs as an app on iPhone, Android, Chromebook, Mac and Windows.">
 <meta name="keywords" content="Kokako AI, Kokako, Kokako study tool, Kokako AI study tool, try Kokako AI, AI humanizer, study planner, AI tutor, Google Classroom planner, Cue alternative">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0b0a1f">
@@ -184,7 +184,7 @@ footer{padding:48px 0 26px;background:#070614;color:rgba(255,255,255,.72)}
     </nav>
     <div class="nav-actions">
       <a class="login" href="https://surround-pipeline-clara-moss.trycloudflare.com/login">Log in</a>
-      <a class="btn lime sm" href="https://surround-pipeline-clara-moss.trycloudflare.com/api/auth/demo?next=/app">Open Kokako</a>
+      <a class="btn lime sm" href="https://surround-pipeline-clara-moss.trycloudflare.com/login">Open Kokako</a>
     </div>
   </div>
 </header>
@@ -198,11 +198,11 @@ footer{padding:48px 0 26px;background:#070614;color:rgba(255,255,255,.72)}
         <h1>School,<br><em>already sorted.</em></h1>
         <p class="sub">Your school tools, one tiny next step, tests spotted early, and an AI that helps you learn it, write it and sound like <strong>you</strong>.</p>
         <div class="ctas">
-          <a class="btn lime" href="https://surround-pipeline-clara-moss.trycloudflare.com/api/auth/demo?next=/app">Open Kokako in your browser</a>
+          <a class="btn lime" href="https://surround-pipeline-clara-moss.trycloudflare.com/login">Open Kokako</a>
           <button class="btn white" id="downloadBtn" type="button">Download for your device</button>
         </div>
         <p class="detect" id="detect" role="status"><span>Detecting your device&hellip;</span></p>
-        <p class="note">Free forever &middot; 5 AI helps + 3 humanizer rewrites a day &middot; No card &middot; iPhone, iPad, Android, Chromebook, Mac &amp; Windows</p>
+        <p class="note">Free forever &middot; 5 AI helps + 3 humanizer rewrites a day &middot; No card &middot; Connects read-only to Gmail, Calendar, Docs &amp; Classroom &middot; iPhone, iPad, Android, Chromebook, Mac &amp; Windows</p>
       </div>
       <div class="art" aria-hidden="true">
         <div class="glow"></div>
@@ -275,9 +275,9 @@ footer{padding:48px 0 26px;background:#070614;color:rgba(255,255,255,.72)}
     <div class="wrap">
       <span class="chip">Kokako AI</span>
       <h2>Never wonder<br><em>what&rsquo;s next.</em></h2>
-      <p class="lead">Open the live app in your browser &mdash; no account needed to try the demo. Free plan: 5 AI helps + 3 humanizer rewrites a day.</p>
+      <p class="lead">Open the live app to connect your school tools (read-only) and a free NVIDIA key in minutes &mdash; or preview the sample workspace from the sign-in page. Free plan: 5 AI helps + 3 humanizer rewrites a day.</p>
       <div class="ctas">
-        <a class="btn lime" href="https://surround-pipeline-clara-moss.trycloudflare.com/api/auth/demo?next=/app">Open Kokako in your browser</a>
+        <a class="btn lime" href="https://surround-pipeline-clara-moss.trycloudflare.com/login">Open Kokako</a>
         <a class="btn outline" href="https://github.com/Matthew-Coding-165/kokako-ai" target="_blank" rel="noopener">View on GitHub</a>
       </div>
     </div>
@@ -290,7 +290,7 @@ footer{padding:48px 0 26px;background:#070614;color:rgba(255,255,255,.72)}
       <p>Never wonder what&rsquo;s next. Kokako AI is a study tool for students &mdash; planner, test finder, step-by-step AI help and a limited AI humanizer. This is the static overview page; the live app runs at the link above.</p>
     </div>
     <nav class="foot-links" aria-label="Footer">
-      <a href="https://surround-pipeline-clara-moss.trycloudflare.com/api/auth/demo?next=/app">Open the app</a>
+      <a href="https://surround-pipeline-clara-moss.trycloudflare.com/login">Open Kokako</a>
       <a href="https://github.com/Matthew-Coding-165/kokako-ai" target="_blank" rel="noopener">GitHub repo</a>
       <a href="https://surround-pipeline-clara-moss.trycloudflare.com/privacy">Privacy</a>
       <a href="https://surround-pipeline-clara-moss.trycloudflare.com/terms">Terms</a>
@@ -310,13 +310,13 @@ footer{padding:48px 0 26px;background:#070614;color:rgba(255,255,255,.72)}
     <p class="modal-lede" id="modalLede"></p>
     <ol class="modal-steps" id="modalSteps"></ol>
     <p class="modal-note" id="modalNote"></p>
-    <a class="btn lime full" href="https://surround-pipeline-clara-moss.trycloudflare.com/api/auth/demo?next=/app" id="modalOpen">Open the live app to install</a>
+    <a class="btn lime full" href="https://surround-pipeline-clara-moss.trycloudflare.com/login" id="modalOpen">Open the live app to install</a>
   </div>
 </div>
 
 <script>
 (function () {
-  var DEMO = "https://surround-pipeline-clara-moss.trycloudflare.com/api/auth/demo?next=/app";
+  var DEMO = "https://surround-pipeline-clara-moss.trycloudflare.com/login";
   function parse() {
     var ua = navigator.userAgent || "";
     var nav = navigator, platform = (nav.userAgentData && nav.userAgentData.platform) || navigator.platform || "";
@@ -350,7 +350,7 @@ footer{padding:48px 0 26px;background:#070614;color:rgba(255,255,255,.72)}
   function steps(d) {
     if (d.os === "ios") return ["Open the live app in Safari (not inside another app).", "Tap the Share button — the square with an arrow pointing up.", "Scroll down, tap “Add to Home Screen”, then tap “Add”."];
     if (d.os === "android") return ["Tap the ⋮ menu in Chrome (top-right).", "Tap “Install app” (or “Add to Home screen”), then confirm.", "Kokako opens full-screen from your home screen and app drawer."];
-    if (d.os === "chromeos") return ["Open the live app (button below) in Chrome on your Chromebook.", "Click the install icon in the address bar — or ⋮ → “Cast, save and share” → “Install page as app”.", "Click “Install”. Kokako opens in its own window and appears in your Launcher and shelf."];
+    if (d.os === "chromeos") return ["Open this page in Chrome on your Chromebook.", "Click the install icon in the address bar — or ⋮ → “Cast, save and share” → “Install page as app”.", "Click “Install”. Kokako opens in its own window and appears in your Launcher and shelf."];
     if (d.browser === "firefox") return ["Firefox can't install web apps. Open the live app in Chrome or Edge (or Safari on a Mac).", "In Chrome or Edge: click the install icon in the address bar.", "Or open the three-dot menu → “Cast, save and share” → “Install page as app”."];
     if (d.os === "mac") return ["Open the live app in Chrome, Edge or Safari.", "Chrome/Edge: click the install icon in the address bar. Safari: File → “Add to Dock”.", "Kokako opens like any other app — and stays signed in."];
     if (d.os === "windows") return ["Open the live app in Chrome or Edge.", "Click the install icon in the address bar — or ⋮ → “Apps” → “Install this site as an app”.", "Kokako opens in its own window and pins to your taskbar."];

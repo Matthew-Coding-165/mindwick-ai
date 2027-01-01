@@ -245,10 +245,16 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <Link
               href="/app/connectors"
               className="sync-pill"
-              title={user.googleConnected ? "Google connectors are live" : "Demo data — connect your school tools"}
+              title={
+                user.googleConnected
+                  ? "Google connectors are live"
+                  : user.isDemo
+                    ? "Sample preview — not connected to school tools"
+                    : "Not connected — connect your school tools"
+              }
             >
               <span className={cx("status-dot", user.googleConnected ? "status-dot--live" : "status-dot--demo")} aria-hidden="true" />
-              {user.googleConnected ? "Google live" : "Demo"}
+              {user.googleConnected ? "Google live" : user.isDemo ? "Preview" : "Not connected"}
             </Link>
             <button
               type="button"
@@ -323,6 +329,19 @@ export default function AppShell({ children }: { children: ReactNode }) {
             </div>
           )}
         </header>
+
+        {user.isDemo && (
+          <div className="preview-banner" role="status">
+            <span className="tag tag--demo">Sample preview</span>
+            <p>
+              You&apos;re viewing sample data — <strong>not connected</strong> to your school tools. Connect Google and Kokako
+              will read your real Gmail, Calendar, Docs and Classroom.
+            </p>
+            <Link href="/app/connectors" className="preview-banner-btn">
+              Connect tools
+            </Link>
+          </div>
+        )}
 
         <main id="app-main" className="app-main" tabIndex={-1}>
           {children}

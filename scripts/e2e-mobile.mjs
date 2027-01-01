@@ -4,12 +4,15 @@
  * Run: node scripts/e2e-mobile.mjs
  */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { chromium } from "playwright-core";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
 const CHROME =
   process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const EVIDENCE = "reports/design-evidence";
+const STORE_PATH = path.resolve(process.cwd(), "data", "store.json");
 
 function check(condition, message) {
   assert.ok(condition, `CHECK FAILED: ${message}`);
@@ -44,7 +47,69 @@ const loginOverflow = await pub.evaluate(() => document.documentElement.scrollWi
 check(loginOverflow <= 1, `Login has no horizontal overflow at 390px (overflow ${loginOverflow}px)`);
 await publicCtx.close();
 
-// Authenticated app at mobile width.
+// Connection gate + setup wizards at mobile width (seeded real account, no connections).
+const store = fs.existsSync(STORE_PATH)
+  ? JSON.parse(fs.readFileSync(STORE_PATH, "utf8"))
+  : { users: [], sessions: {}, tasks: [], focusSessions: [], studySessions: [], reportedTests: [], connectorCache: {}, settings: {} };
+store.users.push({
+  id: "u_gate_mobile",
+  name: "Mobile Gate Tester",
+  email: "gate-mobile@example.com",
+  grade: "Grade 9",
+  mode: "copilot",
+  plan: "free",
+  aiUsesDate: "2026-01-01",
+  aiUsesCount: 0,
+  isDemo: false,
+  createdAt: new Date().toISOString(),
+});
+store.sessions.s_gate_mobile = "u_gate_mobile";
+fs.mkdirSync(path.dirname(STORE_PATH), { recursive: true });
+fs.writeFileSync(STORE_PATH, JSON.stringify(store, null, 2));
+
+const gateCtx = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 2,
+  isMobile: true,
+  hasTouch: true,
+});
+await gateCtx.addCookies([{ name: "kokako_session", value: "s_gate_mobile", url: BASE }]);
+const gatePage = await gateCtx.newPage();
+gatePage.on("pageerror", (e) => errors.push(`gate pageerror: ${e.message}`));
+await gatePage.goto(`${BASE}/app`, { waitUntil: "networkidle" });
+await gatePage.locator(".gate-card").waitFor({ timeout: 15000 });
+const gateOverflow = await gatePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+check(gateOverflow <= 1, `Connect gate has no horizontal overflow at 390px (overflow ${gateOverflow}px)`);
+await gatePage.screenshot({ path: `${EVIDENCE}/gate-390.png`, fullPage: true });
+
+await gatePage.getByRole("button", { name: /Connect school stuff/i }).click();
+const mobileGoogle = gatePage.getByRole("dialog");
+await mobileGoogle.waitFor();
+check((await mobileGoogle.innerText()).includes("Step 1 of 6"), "Google wizard opens on mobile");
+const googleOverflow = await gatePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+check(googleOverflow <= 1, `Google wizard step 1 has no horizontal overflow at 390px (overflow ${googleOverflow}px)`);
+await gatePage.screenshot({ path: `${EVIDENCE}/google-guide-step1-390.png` });
+for (let i = 0; i < 4; i += 1) {
+  await mobileGoogle.getByRole("button", { name: "Next", exact: true }).click();
+}
+check((await mobileGoogle.innerText()).includes("Step 5 of 6"), "Google wizard advances to the Data Access scopes step on mobile");
+const scopeOverflow = await gatePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+check(scopeOverflow <= 1, `Google wizard scopes step has no horizontal overflow at 390px (overflow ${scopeOverflow}px)`);
+await gatePage.screenshot({ path: `${EVIDENCE}/google-guide-step5-390.png` });
+await mobileGoogle.getByRole("button", { name: "Close dialog" }).click();
+await mobileGoogle.waitFor({ state: "detached" });
+
+await gatePage.getByRole("button", { name: /Connect AI brain/i }).click();
+const mobileAi = gatePage.getByRole("dialog");
+await mobileAi.waitFor();
+check((await mobileAi.innerText()).includes("Connect AI in 3 tiny steps"), "AI wizard opens on mobile");
+const aiOverflow = await gatePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+check(aiOverflow <= 1, `AI wizard has no horizontal overflow at 390px (overflow ${aiOverflow}px)`);
+await gatePage.screenshot({ path: `${EVIDENCE}/ai-guide-390.png` });
+await mobileAi.getByRole("button", { name: "Close dialog" }).click();
+await gateCtx.close();
+
+// Authenticated sample preview at mobile width.
 const ctx = await browser.newContext({
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 2,
@@ -56,6 +121,8 @@ page.on("pageerror", (e) => errors.push(`app pageerror: ${e.message}`));
 await page.goto(`${BASE}/api/auth/demo?next=/app`, { waitUntil: "networkidle" });
 await page.locator(".now-card").waitFor({ timeout: 15000 });
 
+check(await page.locator(".preview-banner").isVisible(), "Sample preview banner is visible on mobile");
+check((await page.locator(".page-greeting").innerText()).includes("Sample preview."), "Mobile sample preview greeting is labelled");
 check(await page.locator(".bottom-nav").isVisible(), "Bottom navigation is visible on mobile");
 check(!(await page.locator(".sidebar").isVisible()), "Desktop sidebar is hidden on mobile");
 check((await page.locator(".now-card").boundingBox())?.width <= 390, "Now card fits the mobile viewport");

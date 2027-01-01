@@ -8,11 +8,34 @@ import {
   upsertGoogleUser,
 } from "@/lib/auth";
 import { getAppUrl } from "@/lib/config";
-import { exchangeGoogleCode, fetchGoogleUserInfo } from "@/lib/google";
+import { GoogleOAuthError, exchangeGoogleCode, fetchGoogleUserInfo } from "@/lib/google";
 import { sanitizeNext } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+/** Map Google's OAuth error codes to actionable messages on the login page. */
+function oauthErrorCode(code: string): string {
+  switch (code) {
+    case "redirect_uri_mismatch":
+    case "invalid_redirect_uri":
+      return "google_redirect";
+    case "invalid_client":
+    case "unauthorized_client":
+      return "google_client";
+    case "invalid_grant":
+    case "expired_token":
+      return "google_grant";
+    case "org_internal":
+      return "google_org_internal";
+    case "admin_policy_enforced":
+      return "google_admin";
+    case "access_denied":
+      return "google_denied";
+    default:
+      return "google_failed";
+  }
+}
 
 function decodeNext(state: string): string {
   const parts = state.split(".");
@@ -44,7 +67,7 @@ export async function GET(req: NextRequest) {
 
   if (error) {
     clearState();
-    return NextResponse.redirect(new URL("/login?error=google_denied", origin));
+    return NextResponse.redirect(new URL(`/login?error=${oauthErrorCode(error)}`, origin));
   }
   if (!code || !state || !expectedState || state !== expectedState) {
     clearState();
@@ -55,6 +78,8 @@ export async function GET(req: NextRequest) {
     const tokens = await exchangeGoogleCode(code, origin);
     const profile = await fetchGoogleUserInfo(tokens.access_token);
     const current = await getCurrentUser();
+    // Preview/sample accounts never carry over sample tasks into a real connected account.
+    const attachId = current && !current.isDemo ? current.id : null;
     const user = upsertGoogleUser(
       profile,
       {
@@ -68,7 +93,7 @@ export async function GET(req: NextRequest) {
           scope: tokens.scope,
         },
       },
-      current?.id ?? null,
+      attachId,
     );
     const sessionId = createSession(user.id);
     await setSessionCookie(sessionId);
@@ -77,6 +102,7 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     console.error("[kokako] Google OAuth callback failed", err);
     clearState();
-    return NextResponse.redirect(new URL("/login?error=google_failed", origin));
+    const code = err instanceof GoogleOAuthError ? oauthErrorCode(err.code) : "google_failed";
+    return NextResponse.redirect(new URL(`/login?error=${code}`, origin));
   }
 }

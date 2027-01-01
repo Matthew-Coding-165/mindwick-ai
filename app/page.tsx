@@ -55,6 +55,10 @@ const FAQ = [
     a: "Kokako AI connects your Gmail, Calendar, Docs and Classroom (read-only), spots tests from clues across all of them, turns what's due into one small next step, adds step-by-step AI study help, and includes an AI humanizer for your own writing.",
   },
   {
+    q: "Do I need to connect anything first?",
+    a: "Yes. Kokako only shows your workspace after you connect your school tools (read-only Gmail, Calendar, Docs and Classroom) and a free NVIDIA AI key. The app walks you through every click — about 7 minutes, once. Want a peek first? Choose “Preview the sample workspace (not connected)” on the sign-in page.",
+  },
+  {
     q: "Is it really free?",
     a: "Yes. The planner, focus timer, library, connectors and Suggestions are free, with 5 AI helps and 3 humanizer rewrites a day. Kokako Plus ($4.99/mo or $34.99/yr, 7 days free) removes the AI cap and gives 30 humanizer rewrites a day.",
   },
@@ -250,8 +254,8 @@ export default async function LandingPage() {
           <div className="dk-container dk-hero-cta">
             <LandingCtas showDetected />
             <p className="dk-hero-note">
-              Free forever · 5 AI helps + 3 humanizer rewrites a day · No card · iPhone, iPad, Android, Chromebook, Mac
-              &amp; Windows
+              Free forever · 5 AI helps + 3 humanizer rewrites a day · No card · Connects read-only to Gmail, Calendar,
+              Docs &amp; Classroom · iPhone, iPad, Android, Chromebook, Mac &amp; Windows
             </p>
           </div>
         </section>
@@ -466,7 +470,7 @@ export default async function LandingPage() {
                   <Check size={16} aria-hidden="true" /> Explain · Step-by-step · Quiz · Flashcards
                 </li>
                 <li>
-                  <Check size={16} aria-hidden="true" /> Photo or text questions, with a demo built in
+                  <Check size={16} aria-hidden="true" /> Photo or text questions once AI is connected
                 </li>
               </ul>
             </div>
@@ -587,12 +591,13 @@ export default async function LandingPage() {
                 <em>before you start.</em>
               </h2>
               <p className="dk-faq-intro">
-                Still curious? Tap &ldquo;Open in your browser&rdquo; above — it takes one tap and uses sample data, so
-                nothing is connected until you choose.
+                Still curious? Tap &ldquo;Open in your browser&rdquo; above to connect your school tools and a free NVIDIA
+                key — or preview the clearly labelled sample workspace, with nothing connected. The sign-in page shows
+                both.
               </p>
-              <a href="/api/auth/demo?next=/app" className="dk-btn dk-btn--outline">
-                Try the demo <ArrowRight size={16} aria-hidden="true" />
-              </a>
+              <Link href="/login" className="dk-btn dk-btn--outline">
+                Open Kokako <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </div>
             <div className="dk-faq-list">
               {FAQ.map((item, index) => (
@@ -644,7 +649,7 @@ export default async function LandingPage() {
             <div>
               <strong>Get started</strong>
               <Link href="/login">Log in</Link>
-              <a href="/api/auth/demo?next=/app">Demo workspace</a>
+              <Link href="/login">Sample preview (not connected)</Link>
               <Link href="/login?next=%2Fapp%2Fsettings%3Ftab%3Dplan">Kokako Plus</Link>
               <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
                 GitHub

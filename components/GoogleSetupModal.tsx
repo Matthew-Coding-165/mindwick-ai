@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Check, Copy, ExternalLink, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, ShieldCheck } from "lucide-react";
 import Modal from "./Modal";
 import BrandLogo, { type BrandName } from "./BrandLogo";
 import { useApp } from "./AppProvider";
@@ -15,31 +15,81 @@ const APIS: Array<{ name: string; brand: BrandName; url: string }> = [
   { name: "Google Classroom API", brand: "classroom", url: "https://console.cloud.google.com/apis/library/classroom.googleapis.com" },
 ];
 
-export default function GoogleSetupModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+const SCOPES: Array<{ key: string; label: string; url: string }> = [
+  { key: "gmail", label: "Gmail — read your emails", url: "https://www.googleapis.com/auth/gmail.readonly" },
+  { key: "calendar", label: "Calendar — read your events", url: "https://www.googleapis.com/auth/calendar.readonly" },
+  { key: "drive", label: "Drive — read your Docs and files", url: "https://www.googleapis.com/auth/drive.readonly" },
+  {
+    key: "classroom-courses",
+    label: "Classroom — see your classes",
+    url: "https://www.googleapis.com/auth/classroom.courses.readonly",
+  },
+  {
+    key: "classroom-work",
+    label: "Classroom — see your coursework",
+    url: "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
+  },
+];
+
+const STEP_COUNT = 6;
+
+export default function GoogleSetupModal({
+  open,
+  onClose,
+  next = "/app/connectors",
+}: {
+  open: boolean;
+  onClose: () => void;
+  next?: string;
+}) {
   const { config, refreshUser, toast } = useApp();
+  const [step, setStep] = useState(0);
   const [clientId, setClientId] = useState("");
   const [clientSecret, setClientSecret] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(0);
 
   const redirectUri = `${config.appUrl.replace(/\/+$/, "")}/api/auth/google/callback`;
+
+  useEffect(() => {
+    if (!open) return;
+    if (step !== previousStep.current) headingRef.current?.focus();
+    previousStep.current = step;
+  }, [step, open]);
 
   function close() {
     if (busy) return;
     setError("");
+    setCopied(null);
+    setStep(0);
+    previousStep.current = 0;
     onClose();
   }
 
-  async function copyRedirect() {
+  async function copyText(value: string, key: string, message: string) {
     try {
-      await navigator.clipboard.writeText(redirectUri);
-      setCopied(true);
-      toast("Address copied. Paste it into Google's Authorized redirect URIs box.", "success");
-      window.setTimeout(() => setCopied(false), 2500);
+      await navigator.clipboard.writeText(value);
+      setCopied(key);
+      toast(message, "success");
+      window.setTimeout(() => setCopied((current) => (current === key ? null : current)), 2500);
     } catch {
-      toast(`Copy this address manually: ${redirectUri}`, "default");
+      toast(`Copy this manually: ${value}`, "default");
     }
+  }
+
+  function goNext() {
+    setError("");
+    setCopied(null);
+    setStep((current) => Math.min(STEP_COUNT - 1, current + 1));
+  }
+
+  function goBack() {
+    setError("");
+    setCopied(null);
+    setStep((current) => Math.max(0, current - 1));
   }
 
   async function saveAndConnect(event: React.FormEvent) {
@@ -63,7 +113,7 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
       });
       await refreshUser();
       toast("Google setup saved. Taking you to Google to approve read-only access…", "success");
-      window.location.href = "/api/auth/google?next=/app/connectors";
+      window.location.href = `/api/auth/google?next=${encodeURIComponent(next)}`;
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't save those details. Please try again.");
       setBusy(false);
@@ -71,158 +121,289 @@ export default function GoogleSetupModal({ open, onClose }: { open: boolean; onC
   }
 
   return (
-    <Modal open={open} onClose={close} title="Connect Google in about 5 minutes" size="lg">
-      <div className="setup-intro">
-        <div className="setup-google-row" aria-hidden="true">
-          <BrandLogo name="gmail" size={32} />
-          <BrandLogo name="calendar" size={32} />
-          <BrandLogo name="drive" size={32} />
-          <BrandLogo name="classroom" size={32} />
-        </div>
-        <p>
-          Connect your real <strong>Gmail, Calendar, Docs and Classroom</strong>. Google requires every app to use its own
-          sign-in key, so you&apos;ll create a free one in your Google account. Follow the 4 steps below — copy and paste
-          each value into Kokako, and we&apos;ll finish the connection.
-        </p>
-      </div>
-
-      <ol className="setup-steps setup-steps--google">
-        <li>
-          <span className="setup-step-num">1</span>
-          <div className="setup-step-body">
-            <h3>Create a free Google Cloud project</h3>
-            <p>Open Google Cloud, click <strong>Create project</strong>, name it <strong>Kokako</strong>, and click Create.</p>
-            <a
-              href="https://console.cloud.google.com/projectcreate"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="setup-link"
-            >
-              Open Google Cloud project page <ExternalLink size={14} aria-hidden="true" />
-            </a>
+    <Modal open={open} onClose={close} title="Connect school stuff — 6 tiny steps" size="lg">
+      <div className="setup-wizard">
+        <div className="setup-progress">
+          <div className="setup-progress-top">
+            <span className="setup-progress-label">Step {step + 1} of {STEP_COUNT}</span>
+            <span className="setup-progress-time">about 5 minutes · only once</span>
           </div>
-        </li>
+          <div className="setup-progress-track" aria-hidden="true">
+            <span style={{ width: `${((step + 1) / STEP_COUNT) * 100}%` }} />
+          </div>
+        </div>
 
-        <li>
-          <span className="setup-step-num">2</span>
+        <section className="setup-step-card" aria-labelledby="google-step-title">
+          <span className="setup-step-badge" aria-hidden="true">
+            {step + 1}
+          </span>
           <div className="setup-step-body">
-            <h3>Turn on the 4 school tools</h3>
-            <p>
-              Open each link below and click the blue <strong>Enable</strong> button. Make sure your <strong>Kokako</strong>{" "}
-              project is selected at the top of Google Cloud.
-            </p>
-            <div className="setup-api-grid">
-              {APIS.map((api) => (
+            <h3 id="google-step-title" ref={headingRef} tabIndex={-1} className="setup-step-title">
+              {step === 0 && "Make a free Google project"}
+              {step === 1 && "Turn on 4 school tools"}
+              {step === 2 && "Tell Google who Kokako is"}
+              {step === 3 && "Add your email as a test user"}
+              {step === 4 && "Tick the 5 things Kokako may read"}
+              {step === 5 && "Make a sign-in key — then paste it here"}
+            </h3>
+
+            {step === 0 && (
+              <>
+                <p>
+                  Google makes every app bring its own free key. You only do this once, and you <strong>don&apos;t need a
+                  credit card</strong>.
+                </p>
+                <p>
+                  Click the button, type <strong>Kokako</strong> as the project name, and click <strong>Create</strong>.
+                </p>
                 <a
-                  key={api.name}
-                  href={api.url}
+                  href="https://console.cloud.google.com/projectcreate"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="setup-api-link"
+                  className="setup-big-link"
                 >
-                  <BrandLogo name={api.brand} size={26} />
-                  <span className="setup-api-name">{api.name}</span>
-                  <ExternalLink size={13} aria-hidden="true" />
+                  Open Google Cloud project page <ExternalLink size={15} aria-hidden="true" />
                 </a>
-              ))}
-            </div>
-          </div>
-        </li>
+                <p className="setup-tip">Keep that tab open — you&apos;ll use it again in the next steps.</p>
+              </>
+            )}
 
-        <li>
-          <span className="setup-step-num">3</span>
-          <div className="setup-step-body">
-            <h3>Create a sign-in key</h3>
-            <p>
-              Open <strong>Google Auth Platform → Clients</strong>. If Google asks you to set up a consent screen first,
-              choose <strong>External</strong>, enter <strong>Kokako</strong> as the app name and your email, save, then add
-              your own Gmail address under <strong>Audience → Test users</strong>.
-            </p>
-            <div className="setup-links">
-              <a
-                href="https://console.cloud.google.com/auth/clients"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="setup-link"
-              >
-                Open Clients (create OAuth client) <ExternalLink size={14} aria-hidden="true" />
-              </a>
-              <a
-                href="https://console.cloud.google.com/auth/overview"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="setup-link setup-link--quiet"
-              >
-                Consent screen setup
-              </a>
-            </div>
-            <p>
-              Click <strong>Create client</strong> → <strong>Web application</strong>, name it Kokako. Under{" "}
-              <strong>Authorized redirect URIs</strong>, click <strong>Add URI</strong> and paste this exact address:
-            </p>
-            <div className="setup-copy-row">
-              <code>{redirectUri}</code>
-              <button type="button" className="btn btn--tiny btn--ghost" onClick={() => void copyRedirect()}>
-                {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                {copied ? "Copied" : "Copy"}
-              </button>
-            </div>
-            <p>Click Create. Copy the <strong>Client ID</strong> and <strong>Client secret</strong> Google shows you.</p>
-          </div>
-        </li>
-
-        <li>
-          <span className="setup-step-num">4</span>
-          <div className="setup-step-body">
-            <h3>Paste them here</h3>
-            <form className="setup-google-form" onSubmit={saveAndConnect}>
-              <div className="field">
-                <label htmlFor="google-client-id">Client ID</label>
-                <input
-                  id="google-client-id"
-                  className="input"
-                  type="text"
-                  placeholder="1234567890-abc.apps.googleusercontent.com"
-                  value={clientId}
-                  onChange={(e) => setClientId(e.target.value)}
-                  autoComplete="off"
-                  spellCheck={false}
-                  disabled={busy}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="google-client-secret">Client secret</label>
-                <input
-                  id="google-client-secret"
-                  className="input"
-                  type="password"
-                  placeholder="GOCSPX-..."
-                  value={clientSecret}
-                  onChange={(e) => setClientSecret(e.target.value)}
-                  autoComplete="off"
-                  spellCheck={false}
-                  disabled={busy}
-                />
-              </div>
-              {error && (
-                <p className="form-error" role="alert">
-                  {error}
+            {step === 1 && (
+              <>
+                <p>
+                  Open each one below. Check the top of the page says <strong>Kokako</strong>, then click the blue{" "}
+                  <strong>Enable</strong> button. If it already says <strong>Manage</strong> or <strong>Disable</strong>,
+                  it&apos;s already on — just close that tab.
                 </p>
-              )}
-              <button type="submit" className="btn btn--coral btn--full" disabled={busy}>
-                {busy ? "Saving and opening Google…" : "Save & connect Google"}
-                {!busy && <ArrowRight size={17} aria-hidden="true" />}
-              </button>
-            </form>
-          </div>
-        </li>
-      </ol>
+                <div className="setup-api-grid">
+                  {APIS.map((api) => (
+                    <a
+                      key={api.name}
+                      href={api.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="setup-api-link"
+                    >
+                      <BrandLogo name={api.brand} size={26} />
+                      <span className="setup-api-name">{api.name}</span>
+                      <ExternalLink size={13} aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+                <p className="setup-tip">All four are free. No billing needed.</p>
+              </>
+            )}
 
-      <p className="setup-privacy">
-        <ShieldCheck size={14} aria-hidden="true" />
-        Kokako asks Google for <strong>read-only</strong> access. It can read schoolwork, but it cannot send email, edit files
-        or change your calendar. Your sign-in key stays on this Kokako server and is never shown to students or visitors.
-      </p>
+            {step === 2 && (
+              <>
+                <p>
+                  Open Google Auth Platform and click <strong>Get started</strong>. Fill it in like this:
+                </p>
+                <ul className="setup-plain-list">
+                  <li>
+                    <strong>App name:</strong> Kokako
+                  </li>
+                  <li>
+                    <strong>Support email:</strong> your email
+                  </li>
+                  <li>
+                    <strong>Audience:</strong> External
+                  </li>
+                  <li>
+                    <strong>Contact email:</strong> your email
+                  </li>
+                </ul>
+                <p>
+                  Tick the agree box, then click <strong>Create</strong>.
+                </p>
+                <a
+                  href="https://console.cloud.google.com/auth/overview"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="setup-big-link"
+                >
+                  Open Google Auth Platform <ExternalLink size={15} aria-hidden="true" />
+                </a>
+                <p className="setup-tip">Already see a dashboard there? It&apos;s done — go to the next step.</p>
+              </>
+            )}
+
+            {step === 3 && (
+              <>
+                <p>
+                  Open <strong>Audience</strong>, find <strong>Test users</strong>, click <strong>Add users</strong>, type
+                  your own Gmail address, then click <strong>Save</strong>.
+                </p>
+                <a
+                  href="https://console.cloud.google.com/auth/audience"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="setup-big-link"
+                >
+                  Open Audience (Test users) <ExternalLink size={15} aria-hidden="true" />
+                </a>
+                <p className="setup-tip">
+                  While the app is in <strong>Testing</strong>, only emails you add here can sign in (up to 100 people).
+                  That&apos;s fine for you and friends — Google makes test users reconnect once a week.
+                </p>
+              </>
+            )}
+
+            {step === 4 && (
+              <>
+                <p>
+                  Open <strong>Data Access</strong> → <strong>Add or remove scopes</strong>. For each one below: click{" "}
+                  <strong>Copy</strong>, paste it into <strong>Manually add scopes</strong>, click{" "}
+                  <strong>Add to table</strong>, then tick its box.
+                </p>
+                <ul className="setup-scope-list">
+                  {SCOPES.map((scope) => (
+                    <li key={scope.key} className="setup-scope-row">
+                      <div>
+                        <strong>{scope.label}</strong>
+                        <code>{scope.url}</code>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn--tiny btn--ghost"
+                        onClick={() => void copyText(scope.url, scope.key, "Scope copied. Paste it into Manually add scopes.")}
+                        aria-label={`Copy scope: ${scope.label}`}
+                      >
+                        {copied === scope.key ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                        {copied === scope.key ? "Copied" : "Copy"}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  Then click <strong>Update</strong> and <strong>Save</strong>.
+                </p>
+                <a
+                  href="https://console.cloud.google.com/auth/scopes"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="setup-big-link"
+                >
+                  Open Data Access <ExternalLink size={15} aria-hidden="true" />
+                </a>
+                <p className="setup-tip">
+                  Leave the basic email / profile scopes Google already lists ticked. Without this step Google won&apos;t
+                  let Kokako read your school stuff.
+                </p>
+              </>
+            )}
+
+            {step === 5 && (
+              <>
+                <p>
+                  Open <strong>Clients</strong> → <strong>Create client</strong> → <strong>Web application</strong>. Name
+                  it Kokako.
+                </p>
+                <p>
+                  Under <strong>Authorized redirect URIs</strong>, click <strong>Add URI</strong> and paste this exact
+                  address:
+                </p>
+                <div className="setup-copy-row">
+                  <code>{redirectUri}</code>
+                  <button
+                    type="button"
+                    className="btn btn--tiny btn--ghost"
+                    onClick={() => void copyText(redirectUri, "redirect", "Address copied. Paste it into Authorized redirect URIs.")}
+                  >
+                    {copied === "redirect" ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                    {copied === "redirect" ? "Copied" : "Copy"}
+                  </button>
+                </div>
+                <p>
+                  Click <strong>Create</strong>. Copy the <strong>Client ID</strong> and <strong>Client secret</strong> it
+                  shows (copy the secret right away — Google hides it after this), then paste them here:
+                </p>
+                <a
+                  href="https://console.cloud.google.com/auth/clients"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="setup-big-link"
+                >
+                  Open Clients <ExternalLink size={15} aria-hidden="true" />
+                </a>
+
+                <form className="setup-google-form" onSubmit={saveAndConnect}>
+                  <div className="field">
+                    <label htmlFor="google-client-id">Client ID</label>
+                    <input
+                      id="google-client-id"
+                      className="input"
+                      type="text"
+                      placeholder="1234567890-abc.apps.googleusercontent.com"
+                      value={clientId}
+                      onChange={(e) => setClientId(e.target.value)}
+                      autoComplete="off"
+                      spellCheck={false}
+                      disabled={busy}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="google-client-secret">Client secret</label>
+                    <input
+                      id="google-client-secret"
+                      className="input"
+                      type="password"
+                      placeholder="GOCSPX-..."
+                      value={clientSecret}
+                      onChange={(e) => setClientSecret(e.target.value)}
+                      autoComplete="off"
+                      spellCheck={false}
+                      disabled={busy}
+                    />
+                  </div>
+                  {error && (
+                    <p className="form-error" role="alert">
+                      {error}
+                    </p>
+                  )}
+                  <button type="submit" className="btn btn--coral btn--full" disabled={busy}>
+                    {busy ? "Saving and opening Google…" : "Save & connect Google"}
+                    {!busy && <ArrowRight size={17} aria-hidden="true" />}
+                  </button>
+                </form>
+                <p className="setup-tip">
+                  If the Kokako web address changes later (a new tunnel or domain), come back to this step and update the
+                  redirect address in Google.
+                </p>
+              </>
+            )}
+          </div>
+        </section>
+
+        {step < STEP_COUNT - 1 && (
+          <div className="setup-nav">
+            {step > 0 && (
+              <button type="button" className="btn btn--ghost" onClick={goBack} disabled={busy}>
+                <ArrowLeft size={16} aria-hidden="true" /> Back
+              </button>
+            )}
+            <button type="button" className="btn btn--coral setup-next" onClick={goNext}>
+              Next <ArrowRight size={17} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        {step > 0 && step === STEP_COUNT - 1 && (
+          <div className="setup-nav setup-nav--back-only">
+            <button type="button" className="btn btn--ghost" onClick={goBack} disabled={busy}>
+              <ArrowLeft size={16} aria-hidden="true" /> Back
+            </button>
+          </div>
+        )}
+
+        <p className="setup-privacy">
+          <ShieldCheck size={14} aria-hidden="true" />
+          <span>
+            Kokako asks Google for <strong>read-only</strong> access. It can read schoolwork, but it cannot send email,
+            edit files or change your calendar. Your sign-in key stays on this Kokako server and is never shown to
+            students or visitors.
+          </span>
+        </p>
+      </div>
     </Modal>
   );
 }

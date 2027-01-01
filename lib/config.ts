@@ -14,24 +14,30 @@ export function isGoogleConfigured(): boolean {
   return getGoogleCredentials().configured;
 }
 
-export function getAppUrl(req?: Request): string {
+type HeaderBag = { get(name: string): string | null };
+
+/** Public origin from env or proxy headers (works in Server Components via next/headers). */
+export function getAppUrlFromHeaders(headers: HeaderBag, fallbackUrl?: string): string {
   const fromEnv = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL)?.trim().replace(/\/+$/, "");
   if (fromEnv) return fromEnv;
-  if (req) {
-    // Behind tunnels/proxies (Cloudflare, Render, Fly), req.url can contain
-    // the internal localhost origin. Rebuild the public origin from forwarded headers.
-    const first = (value: string | null) => value?.split(",")[0]?.trim() || "";
-    const host = first(req.headers.get("x-forwarded-host")) || first(req.headers.get("host"));
-    let fallbackProto = "https";
+  // Behind tunnels/proxies (Cloudflare, Render, Fly), request URLs can contain
+  // the internal localhost origin. Rebuild the public origin from forwarded headers.
+  const first = (value: string | null) => value?.split(",")[0]?.trim() || "";
+  const host = first(headers.get("x-forwarded-host")) || first(headers.get("host"));
+  let fallbackProto = "https";
+  if (fallbackUrl) {
     try {
-      fallbackProto = new URL(req.url).protocol.replace(":", "") || "https";
+      fallbackProto = new URL(fallbackUrl).protocol.replace(":", "") || "https";
     } catch {
       // keep fallback
     }
-    const proto = first(req.headers.get("x-forwarded-proto")) || fallbackProto;
-    if (host) return `${proto}://${host}`;
+  }
+  const isLocalHost = /^(localhost|127\.|\[::1\])/i.test(host);
+  const proto = first(headers.get("x-forwarded-proto")) || (isLocalHost ? "http" : fallbackProto);
+  if (host) return `${proto}://${host}`;
+  if (fallbackUrl) {
     try {
-      return new URL(req.url).origin;
+      return new URL(fallbackUrl).origin;
     } catch {
       // ignore malformed request URL
     }
@@ -39,7 +45,14 @@ export function getAppUrl(req?: Request): string {
   return "http://localhost:3000";
 }
 
-export function getClientConfig(req?: Request): ClientConfig {
+export function getAppUrl(req?: Request): string {
+  const fromEnv = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL)?.trim().replace(/\/+$/, "");
+  if (fromEnv) return fromEnv;
+  if (req) return getAppUrlFromHeaders(req.headers, req.url);
+  return "http://localhost:3000";
+}
+
+export function getClientConfig(req?: Request, appUrl?: string): ClientConfig {
   const ai = getAiRuntime();
   const google = getGoogleCredentials();
   return {
@@ -50,7 +63,7 @@ export function getClientConfig(req?: Request): ClientConfig {
     aiProviderLabel: ai.label,
     aiModel: ai.configured ? ai.model : "",
     stripeConfigured: isStripeConfigured(),
-    appUrl: getAppUrl(req),
+    appUrl: appUrl ?? getAppUrl(req),
   };
 }
 

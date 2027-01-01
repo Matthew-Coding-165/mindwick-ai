@@ -4,6 +4,9 @@
  * Run: node scripts/e2e-smoke.mjs
  */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
 import { chromium } from "playwright-core";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
@@ -18,6 +21,28 @@ function check(condition, message) {
 
 async function waitText(locator, text, timeout = 8000) {
   await locator.filter({ hasText: text }).first().waitFor({ state: "visible", timeout });
+}
+
+const STORE_PATH = path.resolve(process.cwd(), "data", "store.json");
+function readStoreFile() {
+  try {
+    return JSON.parse(fs.readFileSync(STORE_PATH, "utf8"));
+  } catch {
+    return {
+      users: [],
+      sessions: {},
+      tasks: [],
+      focusSessions: [],
+      studySessions: [],
+      reportedTests: [],
+      connectorCache: {},
+      settings: {},
+    };
+  }
+}
+function writeStoreFile(store) {
+  fs.mkdirSync(path.dirname(STORE_PATH), { recursive: true });
+  fs.writeFileSync(STORE_PATH, JSON.stringify(store, null, 2));
 }
 
 const browser = await chromium.launch({
@@ -77,8 +102,9 @@ try {
   );
   check(seo.ogStatus === 200 && /image\/png/.test(seo.ogType ?? ""), "Social share image /og.png is served");
   await page.screenshot({ path: `${EVIDENCE}/landing-hero-1440.png` });
-  const demoLinks = page.getByRole("link", { name: /Open in your browser/i });
-  check((await demoLinks.count()) >= 2, "Landing has 'Open in your browser' demo button in hero and final CTA");
+  const openLinks = page.getByRole("link", { name: /Open in your browser/i });
+  check((await openLinks.count()) >= 2, "Landing has 'Open in your browser' button in hero and final CTA");
+  check((await openLinks.first().getAttribute("href")) === "/login", "Landing 'Open in your browser' goes to the sign-in page, not straight to fake data");
   const detected = await page.locator(".dk-detect").first().innerText();
   check(
     /^Detected: (Mac|Windows|Linux|Chromebook|iPhone|iPad|Android phone|Android tablet|your device) · (Chrome|Edge|Safari|Firefox|Samsung Internet|Opera|your browser)\./.test(detected),
@@ -95,8 +121,9 @@ try {
   await installDialog.waitFor({ timeout: 6000 });
   check(
     /Get Kokako on /.test(await installDialog.locator("h2").innerText()) &&
-      (await installDialog.innerText()).includes("Or try the demo in your browser"),
-    "Download button opens device-specific install steps plus a browser fallback",
+      (await installDialog.innerText()).includes("Or open Kokako in your browser") &&
+      (await installDialog.getByRole("link", { name: /Or open Kokako in your browser/i }).getAttribute("href")) === "/login",
+    "Download button opens device-specific install steps plus a sign-in browser fallback",
   );
   await page.screenshot({ path: `${EVIDENCE}/landing-install-1440.png` });
   await installDialog.getByRole("button", { name: "Close dialog" }).click();
@@ -126,11 +153,173 @@ try {
   await cbPage.screenshot({ path: `${EVIDENCE}/landing-chromebook-install.png` });
   await cbCtx.close();
 
-  await demoLinks.first().click();
+  /* 1A. Connection-first gate: real accounts must connect BOTH Google and NVIDIA first */
+  const seeded = readStoreFile();
+  const seededAt = new Date().toISOString();
+  seeded.users.push(
+    {
+      id: "u_gate_1",
+      name: "Gate Tester",
+      email: "gate1@example.com",
+      grade: "Grade 9",
+      mode: "copilot",
+      plan: "free",
+      aiUsesDate: "2026-01-01",
+      aiUsesCount: 0,
+      isDemo: false,
+      createdAt: seededAt,
+    },
+    {
+      id: "u_gate_2",
+      name: "Google Tester",
+      email: "gate2@example.com",
+      grade: "Grade 9",
+      mode: "copilot",
+      plan: "free",
+      aiUsesDate: "2026-01-01",
+      aiUsesCount: 0,
+      isDemo: false,
+      createdAt: seededAt,
+      google: {
+        email: "gate2@example.com",
+        name: "Google Tester",
+        tokens: { accessToken: "seed", expiresAt: Date.now() + 3600000, scope: "openid email" },
+      },
+    },
+  );
+  seeded.sessions.s_gate_1 = "u_gate_1";
+  seeded.sessions.s_gate_2 = "u_gate_2";
+  writeStoreFile(seeded);
+
+  const gateCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await gateCtx.addCookies([{ name: "kokako_session", value: "s_gate_1", url: BASE }]);
+  const gatePage = await gateCtx.newPage();
+  await gatePage.goto(`${BASE}/app`, { waitUntil: "networkidle" });
+  await gatePage.locator(".gate-card").waitFor({ timeout: 10000 });
+  const gateText = await gatePage.locator(".gate-card").innerText();
+  check(
+    /Connect two things/.test(gateText) && gateText.includes("School stuff") && gateText.includes("AI brain"),
+    "Signed-in account without connections sees only the two-step connect gate",
+  );
+  check(
+    (await gatePage.locator(".now-card").count()) === 0 &&
+      (await gatePage.locator(".gate-steps > section").count()) === 2 &&
+      (await gatePage.locator(".gate-next-tag").innerText()).trim() === "Do this next",
+    "Nothing from the workspace is shown before connecting; the gate points at the next step",
+  );
+  await gatePage.screenshot({ path: `${EVIDENCE}/gate-1440.png` });
+
+  await gatePage.getByRole("button", { name: /Connect school stuff/i }).click();
+  const googleGuide = gatePage.getByRole("dialog");
+  await googleGuide.waitFor();
+  check(
+    (await googleGuide.innerText()).includes("Step 1 of 6") &&
+      (await googleGuide.innerText()).includes("Make a free Google project"),
+    "Google setup opens a one-thing-at-a-time 6-step wizard",
+  );
+  await googleGuide.getByRole("button", { name: "Next", exact: true }).click();
+  check(
+    (await googleGuide.innerText()).includes("Step 2 of 6") &&
+      (await googleGuide.locator(".setup-api-link").count()) === 4,
+    "Google wizard step 2 links the 4 APIs to enable",
+  );
+  await googleGuide.getByRole("button", { name: "Next", exact: true }).click();
+  check((await googleGuide.innerText()).includes("Tell Google who Kokako is"), "Google wizard step 3 covers the consent screen");
+  await googleGuide.getByRole("button", { name: "Next", exact: true }).click();
+  const testUserStep = await googleGuide.innerText();
+  check(
+    testUserStep.includes("Add your email as a test user") && /once a week/i.test(testUserStep),
+    "Google wizard step 4 adds the user as a test user and explains the 7-day reconnect",
+  );
+  await googleGuide.getByRole("button", { name: "Next", exact: true }).click();
+  const scopeStep = await googleGuide.innerText();
+  check(
+    scopeStep.includes("Tick the 5 things Kokako may read") &&
+      (await googleGuide.locator(".setup-scope-row").count()) === 5 &&
+      scopeStep.includes("gmail.readonly") &&
+      scopeStep.includes("classroom.coursework.me.readonly") &&
+      scopeStep.includes("Manually add scopes"),
+    "Google wizard step 5 includes the Data Access read-only scopes that were previously missing",
+  );
+  await gatePage.screenshot({ path: `${EVIDENCE}/google-guide-step5-1440.png` });
+  await googleGuide.getByRole("button", { name: "Next", exact: true }).click();
+  check(
+    (await googleGuide.innerText()).includes("Make a sign-in key") &&
+      (await googleGuide.locator(".setup-copy-row code").innerText()).endsWith("/api/auth/google/callback") &&
+      (await googleGuide.locator("#google-client-id").count()) === 1 &&
+      (await googleGuide.locator("#google-client-secret").count()) === 1,
+    "Google wizard step 6 copies the exact redirect URI and collects Client ID + secret",
+  );
+  await gatePage.screenshot({ path: `${EVIDENCE}/google-guide-step6-1440.png` });
+  await googleGuide.getByRole("button", { name: /Back/ }).click();
+  check((await googleGuide.innerText()).includes("Step 5 of 6"), "Google wizard Back returns to the previous step");
+  await googleGuide.getByRole("button", { name: "Close dialog" }).click();
+  await googleGuide.waitFor({ state: "detached" });
+
+  await gatePage.getByRole("button", { name: /Connect AI brain/i }).click();
+  const aiGuide = gatePage.getByRole("dialog");
+  await aiGuide.waitFor();
+  const aiGuideText = await aiGuide.innerText();
+  check(
+    aiGuideText.includes("Connect AI in 3 tiny steps") &&
+      aiGuideText.includes("Open NVIDIA API keys") &&
+      (await aiGuide.getByRole("link", { name: /Open NVIDIA API keys/i }).getAttribute("href")) ===
+        "https://build.nvidia.com/settings/api-keys" &&
+      /Generate API Key/i.test(aiGuideText),
+    "AI setup opens a 3-step NVIDIA guide with the real key page",
+  );
+  check(
+    /trial/i.test(aiGuideText) && /saves prompts/i.test(aiGuideText) && /40 questions a minute/i.test(aiGuideText),
+    "AI setup states NVIDIA's trial limits and prompt logging in plain words",
+  );
+  await gatePage.screenshot({ path: `${EVIDENCE}/ai-guide-step1-1440.png` });
+  await aiGuide.getByRole("button", { name: "Close dialog" }).click();
+  await aiGuide.waitFor({ state: "detached" });
+  await gateCtx.close();
+
+  const gateCtx2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await gateCtx2.addCookies([{ name: "kokako_session", value: "s_gate_2", url: BASE }]);
+  const gatePage2 = await gateCtx2.newPage();
+  await gatePage2.goto(`${BASE}/app`, { waitUntil: "networkidle" });
+  await gatePage2.locator(".gate-steps > section.is-done").first().waitFor({ timeout: 10000 });
+  check(
+    (await gatePage2.locator(".gate-steps > section.is-done").count()) === 1 &&
+      (await gatePage2.locator(".gate-next-tag").innerText()).trim() === "Do this next" &&
+      (await gatePage2.locator(".gate-card").innerText()).includes("Connected as gate2@example.com"),
+    "With Google connected, the gate confirms it and points straight at the AI step",
+  );
+  await gatePage2.screenshot({ path: `${EVIDENCE}/gate-google-done-1440.png` });
+  await gatePage2.getByRole("button", { name: /Connect AI brain/i }).click();
+  const gateAiDialog = gatePage2.getByRole("dialog");
+  await gateAiDialog.waitFor();
+  check((await gateAiDialog.innerText()).includes("Connect AI in 3 tiny steps"), "The remaining gate step opens the NVIDIA guide");
+  await gateAiDialog.getByRole("button", { name: "Close dialog" }).click();
+  await gateCtx2.close();
+
+  /* 1B. Landing sign-in → explicit sample preview → Today */
+  await openLinks.first().click();
+  await page.waitForURL("**/login", { timeout: 20000 });
+  check(
+    (await page.getByRole("heading", { name: "Connect your school tools." }).isVisible()) &&
+      /Preview the sample workspace \(not connected\)/.test(await page.locator(".auth-card").innerText()),
+    "Sign-in page asks to connect school tools and offers the clearly labelled sample preview",
+  );
+  await page.screenshot({ path: `${EVIDENCE}/login-1440.png`, fullPage: true });
+  await page.getByRole("link", { name: /Preview the sample workspace/ }).click();
   await page.waitForURL("**/app", { timeout: 20000 });
+  await page.locator(".preview-banner").waitFor({ timeout: 15000 });
+  const bannerText = await page.locator(".preview-banner").innerText();
+  check(
+    bannerText.includes("Sample preview") && /not connected/i.test(bannerText),
+    "Sample preview carries a persistent 'Sample preview — not connected' banner",
+  );
   await page.locator(".now-card").waitFor({ timeout: 15000 });
   await page.locator(".now-first-text").waitFor();
-  check((await page.locator(".page-greeting").innerText()).includes("Alex"), "Demo login opens Alex's Today page");
+  check(
+    (await page.locator(".page-greeting").innerText()).includes("Sample preview.") &&
+      (await page.locator(".side-user-text").innerText()).includes("Sample Student"),
+    "Sample preview is a clearly labelled Sample Student, not a fake real student",
+  );
 
   const firstStep = (await page.locator(".now-first-text").innerText()).trim();
   const laterSteps = await page.locator(".now-step").allInnerTexts();
@@ -398,8 +587,12 @@ try {
   await page.getByRole("button", { name: /Connect Google Workspace/i }).click();
   const googleDialog = page.getByRole("dialog");
   await googleDialog.waitFor({ timeout: 6000 });
+  for (let index = 0; index < 5; index += 1) {
+    await googleDialog.getByRole("button", { name: "Next", exact: true }).click();
+  }
   check(
-    (await googleDialog.innerText()).includes("Connect Google in about 5 minutes") &&
+    (await googleDialog.innerText()).includes("Connect school stuff — 6 tiny steps") &&
+      (await googleDialog.innerText()).includes("Step 6 of 6") &&
       (await googleDialog.locator(".setup-copy-row code").innerText()).endsWith("/api/auth/google/callback"),
     "Google setup guide shows clickable steps and the exact redirect address",
   );
@@ -561,8 +754,11 @@ try {
   await aiDialog.waitFor();
   const aiDialogText = await aiDialog.innerText();
   check(
-    aiDialogText.includes("Connect AI in 2 minutes") && aiDialogText.includes("Open Nemotron 3 Ultra on NVIDIA"),
-    "AI setup guide explains NVIDIA NIM with clickable step-by-step instructions",
+    aiDialogText.includes("Connect AI in 3 tiny steps") &&
+      aiDialogText.includes("Open NVIDIA API keys") &&
+      aiDialogText.includes("Good to know") &&
+      /trial/i.test(aiDialogText),
+    "AI setup guide explains NVIDIA's free key in 3 tiny steps with honest fine print",
   );
   await page.screenshot({ path: `${EVIDENCE}/ai-setup-1440.png` });
   await aiDialog.getByRole("button", { name: "Close dialog" }).click();
@@ -585,9 +781,88 @@ try {
     "Google credentials can be saved from inside the app without editing files",
   );
 
-  /* 10. Auth guard + logout */
+  // Optional: verify the exact NVIDIA request payload against a local mock when the server was
+  // started with NVIDIA_BASE_URL=http://127.0.0.1:3999/v1 (run with MOCK_NVIDIA=1).
+  if (process.env.MOCK_NVIDIA === "1") {
+    const nvidiaRequests = [];
+    const mock = http.createServer((req, res) => {
+      let raw = "";
+      req.on("data", (chunk) => {
+        raw += chunk;
+      });
+      req.on("end", () => {
+        let body = {};
+        try {
+          body = JSON.parse(raw || "{}");
+        } catch {
+          // keep empty body
+        }
+        nvidiaRequests.push({ url: req.url, auth: req.headers.authorization, body });
+        const valid =
+          req.url === "/v1/chat/completions" &&
+          req.headers.authorization === "Bearer nvapi-mock-key" &&
+          typeof body.temperature === "number" &&
+          body.temperature > 0 &&
+          body.temperature <= 1 &&
+          typeof body.top_p === "number" &&
+          body.chat_template_kwargs?.enable_thinking === false;
+        if (!valid) {
+          res.writeHead(422, { "content-type": "application/json" });
+          res.end(JSON.stringify({ error: "mock NVIDIA rejected request settings" }));
+          return;
+        }
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ choices: [{ message: { content: "ready" }, finish_reason: "stop" }] }));
+      });
+    });
+    await new Promise((resolve, reject) => {
+      mock.once("error", reject);
+      mock.listen(3999, "127.0.0.1", resolve);
+    });
+    try {
+      const savedRes = await context.request.post(`${BASE}/api/setup/ai`, {
+        data: { apiKey: "nvapi-mock-key" },
+      });
+      const saved = { status: savedRes.status(), body: await savedRes.json() };
+      check(
+        saved.status === 200 && saved.body.config?.aiConfigured === true && nvidiaRequests.length === 1,
+        "A valid NVIDIA key is tested with a real request before saving",
+      );
+      const sent = nvidiaRequests[0];
+      check(
+        sent.body.model === "nvidia/nemotron-3-ultra-550b-a55b" &&
+          sent.body.temperature > 0 &&
+          sent.body.top_p === 0.95 &&
+          sent.body.chat_template_kwargs?.enable_thinking === false,
+        "NVIDIA test call sends a valid temperature (> 0), top_p and disables reasoning thinking",
+      );
+      const removedRes = await context.request.delete(`${BASE}/api/setup/ai`);
+      const removed = { status: removedRes.status(), body: await removedRes.json() };
+      check(
+        removed.status === 200 && removed.body.config?.aiConfigured === false,
+        "The NVIDIA key can be removed again, returning the app to the connection gate",
+      );
+    } finally {
+      await new Promise((resolve) => mock.close(resolve));
+    }
+  }
+
+  /* 10. Auth guard, OAuth error messages + logout */
+  const oauthErrRes = await context.request.get(`${BASE}/api/auth/google/callback?error=org_internal`, {
+    maxRedirects: 0,
+  });
+  check(
+    oauthErrRes.status() === 307 && (oauthErrRes.headers().location ?? "").includes("/login?error=google_org_internal"),
+    "OAuth callback maps Google error codes to actionable login messages",
+  );
   const anon = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const anonPage = await anon.newPage();
+  await anonPage.goto(`${BASE}/login?error=google_redirect`, { waitUntil: "domcontentloaded" });
+  check(
+    /redirect address doesn't match/i.test(await anonPage.locator(".auth-error").innerText()) &&
+      /step 6/i.test(await anonPage.locator(".auth-error").innerText()),
+    "Login page explains how to fix a redirect_uri_mismatch error",
+  );
   await anonPage.goto(`${BASE}/app`, { waitUntil: "domcontentloaded" });
   check(anonPage.url().includes("/login"), "Unauthenticated /app redirects to /login");
   await anon.close();

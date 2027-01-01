@@ -1,5 +1,5 @@
 {
-  "contract": "Kokako AI (formerly Cue) \u2014 study app + school connectors + AI humanizer for students. Motto: 'Never wonder what's next.' Job: turn scattered schoolwork into one calm next step, flag upcoming tests from clues across Gmail/Calendar/Docs/Classroom, provide step-by-step study help that teaches, and rewrite the student's own drafts so they sound natural. Landing: Discord-inspired dark indigo gradient, big uppercase display type, gradient feature panels, device-aware PWA download + open-in-browser demo. App tone: warm editorial notebook meets modern AI; six switchable colour themes (Lime default, Ocean, Grape, Sunset, Berry, Mint). Target viewports: 1440x900 and 390x844. Constraints: installable PWA; read-only connectors; Humanizer limited to 3 free rewrites/day (30 on Plus) and for own writing only; demo modes for AI, Google and Stripe when keys are absent; WCAG 2.2 AA.",
+  "contract": "Kokako AI (formerly Cue) \u2014 connection-first study app + school connectors + AI humanizer for students. Motto: 'Never wonder what's next.' Nothing in the workspace is shown to a real account until BOTH Google school tools (read-only Gmail, Calendar, Docs, Classroom) and an AI brain (free NVIDIA key) are connected; the sign-in page offers an explicit, clearly labelled sample preview (Sample Student, persistent 'Sample preview \u2014 not connected' banner, never converts). Setup is deliberately tiny-step: 6-step Google wizard (incl. Test users + Data Access scopes + redirect URI) and 3-step NVIDIA wizard. Landing: Discord-inspired dark indigo gradient, big uppercase display type, gradient feature panels, device-aware PWA download + Open in your browser \u2192 /login. App tone: warm editorial notebook meets modern AI; six switchable colour themes (Lime default, Ocean, Grape, Sunset, Berry, Mint). Target viewports: 1440x900 and 390x844. Constraints: installable PWA; read-only connectors; Humanizer limited to 3 free rewrites/day (30 on Plus) and for own writing only; demo modes only in the explicit sample preview or when keys are absent with clearly labelled sample data; WCAG 2.2 AA.",
   "brand": {
     "name": "Kokako AI",
     "motto": "Never wonder what's next.",
@@ -12,11 +12,11 @@
   ],
   "accessibility": {
     "status": "pass",
-    "evidence": "axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice) run on the new landing page, install modal, Today (Now + School), Suggestions + report modal, Ask Kokako, Humanizer (empty + result), Planner, Focus, Library, Connectors, Settings tabs and NVIDIA setup modal: 0 violations. Gradient panels were chosen so white text passes 4.5:1 at every gradient stop (violet 6.5+, teal 5.3+, rose 6.4+, blue 7.0+; hero 9.0+). Modal text colour fixed for modals opened inside the dark landing. Tabs use WAI-ARIA tablists with roving tabindex + arrow keys; Humanizer tone chips use aria-pressed, result output has a labelled region, and usage/limit messages are announced. Reduced-motion, skip link, focus-visible rings, 24px+ targets retained."
+    "evidence": "axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice) re-run after the connection-first changes: 0 violations on landing, install modal, login (normal + OAuth error), two-step connect gate, all 6 Google wizard steps sampled (1, 3, 5, 6), AI setup modal (3 tiny steps), Today with the sample-preview banner, Connectors and Settings; earlier pass also covered Suggestions + report modal, Ask Kokako, Humanizer (empty + result), Planner, Focus and Library. Gate top bar uses a banner landmark (fixed region violation). Text contrast \u2265 4.5:1 for normal text, tablists with roving focus, focus-trapped modals, skip link, \u2265 24px targets, reduced-motion support."
   },
   "responsive": {
     "status": "pass",
-    "evidence": "scripts/e2e-mobile.mjs passed at 390x844 for the new landing, login and all workspace pages with 0px page-level horizontal overflow; bottom nav = Today, Suggestions, Ask, Humanizer, Planner (Library and Settings remain in the top-right account menu and by URL); Humanizer runs a rewrite on mobile; connector tabs wrap 2x2; Settings tabs fit one row; landing stacks hero, panels (copy before visuals), pricing, FAQ and footer."
+    "evidence": "scripts/e2e-mobile.mjs passed at 390x844 after the connection-first changes: 0px horizontal overflow for landing, login, connect gate, Google wizard steps 1 & 5, AI wizard, sample preview Today with banner, and every workspace page; bottom nav = Today, Suggestions, Ask, Humanizer, Planner; gate stacks two big cards with full-width buttons; Google wizard steps stack to one card with full-width copy rows and Next/Back; preview banner wraps cleanly."
   },
   "contentStates": {
     "loading": {
@@ -63,7 +63,7 @@
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/landing-install-1440.png",
-      "observation": "Install sheet opened from 'Download for Mac': step-by-step install instructions for this OS, note, and 'Or try the demo in your browser' fallback."
+      "observation": "Install sheet opened from 'Download for Mac': step-by-step install instructions for this OS, note, and 'Or open Kokako in your browser' fallback linking to /login."
     },
     {
       "viewport": "1440x900",
@@ -73,7 +73,7 @@
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/today-1440.png",
-      "observation": "Today (Now tab) fits one screen: greeting + Now/School tabs, dark Now card, Up next list, 9-item sidebar with compact Kokako Plus upgrade pill and 'Never wonder what's next.' motto."
+      "observation": "Today (Now tab) under the explicit sample preview: persistent amber 'Sample preview \u00b7 not connected' banner with 'Connect tools' button, greeting 'Sample preview.' (Sample Student), Now card, Up next, sidebar with Sample Student and preview sync pill."
     },
     {
       "viewport": "1440x900",
@@ -122,8 +122,8 @@
     },
     {
       "viewport": "1440x900",
-      "artifact": "design-evidence/google-setup-1440.png",
-      "observation": "Google setup modal with 4 numbered steps and copyable redirect URI."
+      "artifact": "design-evidence/google-guide-step6-1440.png",
+      "observation": "Google setup is now a one-thing-at-a-time 6-step wizard; step 6 shows 'Make a sign-in key \u2014 then paste it here', copyable exact redirect URI, Open Clients button, Client ID + Client secret inputs and Save & connect Google."
     },
     {
       "viewport": "1440x900",
@@ -159,11 +159,51 @@
       "viewport": "390x844",
       "artifact": "design-evidence/connectors-390.png",
       "observation": "Mobile Connectors with 2x2 logo tabs."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/gate-1440.png",
+      "observation": "Connection gate for a real account with neither connection: 'Connect two things. Then you're in.' Two big numbered cards \u2014 1 School stuff (Gmail/Calendar/Docs/Classroom logos, 'Do this next', Connect school stuff) and 2 AI brain (free NVIDIA key, Connect AI brain) \u2014 plus read-only privacy line, signed-in email and Sign out. No workspace content rendered."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/gate-google-done-1440.png",
+      "observation": "Gate with Google already connected: step 1 is green 'Done' with 'Connected as gate2@example.com'; step 2 is highlighted with 'Do this next' and Connect AI brain."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/google-guide-step5-1440.png",
+      "observation": "Google wizard step 5 of 6: 'Tick the 5 things Kokako may read' \u2014 Data Access \u2192 Add or remove scopes, five read-only scopes with individual Copy buttons (gmail.readonly, calendar.readonly, drive.readonly, classroom.courses.readonly, classroom.coursework.me.readonly), Update/Save instructions and Open Data Access button."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/ai-guide-step1-1440.png",
+      "observation": "AI setup from the gate in 3 tiny steps: 1 Open NVIDIA and sign in (primary button Open NVIDIA API keys \u2192 build.nvidia.com/settings/api-keys), 2 Click Generate API Key and copy it (nvapi-\u2026, shown once), 3 Paste it here + Save & test key; plain-words fine print says free trial (~40 questions/minute), not for a big public launch, NVIDIA saves prompts so don't paste private info."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/login-1440.png",
+      "observation": "Login is connection-first: 'Connect your school tools.' (+ read-only Google, next connect a free NVIDIA key), unconfigured owner path 'Set up Google connectors', explicit 'Preview the sample workspace (not connected)' link, trust bullets 'Nothing is shown until Google + your free NVIDIA key are connected'."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/gate-390.png",
+      "observation": "Mobile connect gate: stacked two-card checklist fits 390px with 0px overflow; full-width Connect buttons, 'Do this next' pill, privacy line, signed-in email."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/google-guide-step5-390.png",
+      "observation": "Mobile Google wizard step 5: progress bar, big step title, five scope cards each with a Copy button, Open Data Access CTA; modal scrolls internally, 0px page overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/ai-guide-390.png",
+      "observation": "Mobile AI setup wizard: NVIDIA card, 3 numbered tiny steps, full-width Open NVIDIA API keys button and fine print; 0px page overflow."
     }
   ],
   "pages": {
     "url": "https://matthew-coding-165.github.io/kokako-ai/",
     "artifact": "docs/index.html",
-    "observation": "Static GitHub Pages overview: same indigo hero, auto device detection (including Chromebook), Download/Install modal, feature cards, install table for all 6 platforms, CTA linking to the live app and GitHub repo."
+    "observation": "Static GitHub Pages overview: same indigo hero, auto device detection (including Chromebook), Download/Install modal, feature cards, install table for all 6 platforms, FAQ/CTA linking to the live app's /login (connection-first: connect tools or use the explicit sample preview) and GitHub repo; privacy link verified."
   }
 }

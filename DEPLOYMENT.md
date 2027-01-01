@@ -12,8 +12,8 @@ Kokako is a full-stack Next.js app: it needs a server for OAuth, AI calls and St
 | Render (recommended) or Railway/Fly.io/VPS | ~$5–$8/month for a small always-on instance + disk | Runs the app, API routes and OAuth callbacks |
 | Domain (optional but recommended) | ~$10–$15/year for a .com/.app, usually more for a .ai | Your custom link. At research time `kokako.ai` was unregistered (whois: `Domain not found`) and `kokako.com` / `kokako.io` belonged to unrelated businesses. Re-check availability before buying; we have not purchased any domain |
 | Stripe account | Free to start; ~2.9% + $0.30 per charge | Real subscriptions and billing portal |
-| AI provider key | Pay per use | Live Ask Kokako answers and photo questions |
-| Google Cloud project | Free | Google sign-in + Gmail/Calendar/Docs/Classroom connectors |
+| AI provider key | Free NVIDIA developer trial; production needs paid/enterprise or self-host | Live Ask Kokako answers and photo questions (required for real accounts, along with Google) |
+| Google Cloud project | Free (no billing card needed) | Google sign-in + read-only Gmail/Calendar/Docs/Classroom connectors (required for real accounts) |
 
 ---
 
@@ -26,16 +26,16 @@ Kokako is a full-stack Next.js app: it needs a server for OAuth, AI calls and St
    | Key | Value |
    | --- | --- |
    | `APP_URL` | Your final public URL, e.g. `https://kokako-ai.onrender.com` (change to `https://yourdomain.com` after adding the domain) |
-   | `NVIDIA_API_KEY` | Optional here — easiest is to deploy first, then use **Settings → AI → Connect AI with NVIDIA** inside the app. If you prefer env vars, paste your `nvapi-...` key |
+   | `NVIDIA_API_KEY` | Recommended — paste your `nvapi-...` key (free trial from build.nvidia.com). If left blank, the owner can add it in the app via the connect gate (Step 2) or Settings → AI after signing in through the preview owner path |
    | `NVIDIA_MODEL` | Optional; defaults to `nvidia/nemotron-3-ultra-550b-a55b` |
    | `NVIDIA_VISION_MODEL` | Optional; defaults to `nvidia/nemotron-3.5-super-vl-120b-a12b` (photo questions) |
-   | `GOOGLE_CLIENT_ID` | Optional here — easiest is **Connectors → Connect Google Workspace** inside the app after deploy |
-   | `GOOGLE_CLIENT_SECRET` | Optional here — same in-app Google guide |
+   | `GOOGLE_CLIENT_ID` | Recommended — from Google Cloud OAuth client (below). If left blank, the login page offers **Set up Google connectors** (preview workspace → Connectors guide) before Google sign-in works |
+   | `GOOGLE_CLIENT_SECRET` | Recommended — same Google OAuth client |
    | `STRIPE_SECRET_KEY` | From Stripe (below) |
    | `STRIPE_WEBHOOK_SECRET` | From the Stripe webhook you create below |
 
    `render.yaml` uses Render's paid `starter` plan because persistent disks are not available on free instances. If the plan name has changed in Render, pick the smallest paid instance that supports a disk.
-4. Deploy. Open the `https://…onrender.com` URL. The landing page should load; click **Open in your browser** to confirm the demo workspace works.
+4. Deploy. Open the `https://…onrender.com` URL. The landing page should load; click **Open in your browser** → you land on `/login`. You can preview the clearly labelled sample workspace there, but real accounts stay behind the two-step connect gate until Google and NVIDIA are both connected.
 5. **Set `APP_URL` to your live URL** (and redeploy/restart) before testing Google or Stripe. Canonical links, Open Graph tags, JSON-LD, `robots.txt` and `sitemap.xml` all read `APP_URL` at request time. If `APP_URL` is blank, Kokako falls back to Render's `RENDER_EXTERNAL_URL`.
 
 ### Add your custom domain on Render
@@ -44,7 +44,7 @@ Kokako is a full-stack Next.js app: it needs a server for OAuth, AI calls and St
 2. Render Dashboard → your service → **Settings → Custom Domains → Add Custom Domain** → enter `yourdomain.com` (and `www.yourdomain.com` if you want it).
 3. Copy the DNS records Render shows (usually an `A` record for the root and a `CNAME` for `www`) into your registrar's DNS settings. Wait for verification; Render issues an HTTPS certificate automatically.
 4. Update `APP_URL` in Render to `https://yourdomain.com`.
-5. Update the **Authorized redirect URI** in Google Cloud to `https://yourdomain.com/api/auth/google/callback`.
+5. Update the **Authorized redirect URI** in Google Cloud (Auth Platform → Clients) to `https://yourdomain.com/api/auth/google/callback`. Do this whenever the site address changes (new domain, new tunnel) — the in-app guide's step 6 shows the exact current address to paste. Also set `APP_URL` so the app shows the same address.
 6. Update your Stripe webhook endpoint to `https://yourdomain.com/api/billing/webhook` (or create a new one and update `STRIPE_WEBHOOK_SECRET`).
 
 That's your permanent public link.
@@ -78,42 +78,48 @@ Put Caddy or Nginx in front for HTTPS, proxy to `127.0.0.1:3000`, and point your
 
 ## Step 1 — AI helper: NVIDIA NIM (about 2 minutes, no code)
 
-Kokako's primary AI is **NVIDIA NIM** with **Nemotron 3 Ultra 550B A55B** (`nvidia/nemotron-3-ultra-550b-a55b`), which has a free developer API key.
+Kokako's AI is **NVIDIA NIM** with **Nemotron 3 Ultra 550B A55B** (`nvidia/nemotron-3-ultra-550b-a55b`) for text and **Nemotron 3.5 Super VL 120B** (`nvidia/nemotron-3.5-super-vl-120b-a12b`) for photo questions. Both are OpenAI-compatible at `https://integrate.api.nvidia.com/v1`.
 
-**Easiest (no env vars):** after Kokako is deployed, open **Settings → AI → Connect AI with NVIDIA** in the app:
-1. Click **Open Nemotron 3 Ultra on NVIDIA** (build.nvidia.com), sign in / create a free NVIDIA account.
-2. Click **Get API Key** and copy the key (`nvapi-...`).
-3. Paste it into Kokako and click **Save & test key**. Kokako tests it with a tiny live request and saves it on the server.
+**Easiest (no env vars):** after Kokako is deployed, sign in (or use the connect gate). Kokako shows the **Connect AI brain** button → **Connect AI in 3 tiny steps**:
 
-**Environment variable option:** set `NVIDIA_API_KEY=nvapi-...` (optionally `NVIDIA_MODEL`, default `nvidia/nemotron-3-ultra-550b-a55b`). Photo questions use `NVIDIA_VISION_MODEL` (default `nvidia/nemotron-3.5-super-vl-120b-a12b`). Fallback providers `AI_API_KEY`/`AI_BASE_URL`/`AI_MODEL`, `OPENAI_API_KEY` and `GEMINI_API_KEY` still work if NVIDIA is not set.
+1. Click **Open NVIDIA API keys** (`https://build.nvidia.com/settings/api-keys`) or open the model page (`https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b`) and sign in / create a free NVIDIA account.
+2. Click **Generate API Key** (it may say **Get API Key**), give it any name (expiry is optional), and copy the `nvapi-...` key. It is shown once.
+3. Paste it into Kokako and click **Save & test key**. Kokako sends a tiny live request (`temperature: 0.6`, `top_p: 0.95`, `max_tokens: 128`, `chat_template_kwargs: { enable_thinking: false }`) and only saves the key if the model returns text.
 
-Without any key, Kokako uses a built-in demo tutor with sample answers and says so.
+**Why the old setup could reject a valid key:** Nemotron 3 Ultra's request schema requires `temperature > 0` (0 is rejected with HTTP 422), and reasoning models think by default (`reasoning_effort: high`) — with a small `max_tokens` that can consume the budget and return empty `content`. Kokako now always uses a valid temperature/top_p and turns thinking off for setup tests, Ask Kokako and the Humanizer (`enable_thinking: false`).
 
-**Caveats:** NVIDIA's free developer API is a shared trial tier — rate limits apply, and NVIDIA's trial terms allow it to use prompts/outputs to improve its products. For a commercial launch, review current NVIDIA terms and consider a paid/enterprise endpoint. In-app keys are stored for the whole workspace in `data/store.json`; for a large public deployment, use env vars and restrict Settings to the owner.
+**Environment variable option:** set `NVIDIA_API_KEY=nvapi-...` (optionally `NVIDIA_MODEL`, default `nvidia/nemotron-3-ultra-550b-a55b`). Photo questions use `NVIDIA_VISION_MODEL` (default `nvidia/nemotron-3.5-super-vl-120b-a12b`). `NVIDIA_BASE_URL` can point at a proxy or local mock. Fallback providers `AI_API_KEY`/`AI_BASE_URL`/`AI_MODEL`, `OPENAI_API_KEY` and `GEMINI_API_KEY` still work if NVIDIA is not set, but the in-app guide sets up NVIDIA.
 
-## Step 2 — Google Cloud (sign-in + connectors, about 5 minutes)
+Without any AI key, real accounts stay on the connect gate; only the explicit **sample preview** uses the built-in demo tutor and rule-based humanizer, and it is labelled as not connected.
 
-**Easiest (no env vars):** after deploy, open **Connectors → Connect Google Workspace** in Kokako. Kokako gives a 4-step guide with direct links to create a project, enable the four APIs, create the OAuth client, copy the exact redirect address, and paste the Client ID + Secret back into Kokako. It saves them server-side and immediately starts Google sign-in.
+**Honest caveats (the app says these too):**
 
-**Manual / env var path:**
+- NVIDIA's free developer API is a **trial**, not for production. Most models allow about **40 requests per minute** (varies by model and traffic) with no per-token bill. For a commercial launch use NVIDIA AI Enterprise, a partner/paid endpoint, or self-host; review current NVIDIA terms.
+- NVIDIA's **API Trial Terms** allow it to collect prompts/outputs to improve its products, including AI models — don't send personal or confidential data through the free tier.
+- In-app keys are stored for the whole workspace in `data/store.json`; for a public deployment prefer env vars and restrict Settings/setup access.
 
-1. Go to **Google Cloud Console → New Project** (e.g., `kokako-ai`).
-2. **APIs & Services → Library** — enable:
-   - Gmail API
-   - Google Calendar API
-   - Google Drive API
-   - Google Classroom API
-3. **Google Auth Platform / OAuth consent screen**:
-   - User type: **External**
-   - App name: Kokako, support email, developer contact email, link to your Privacy Policy and Terms URLs (`https://yourdomain.com/privacy`, `/terms`).
-   - Scopes: `openid`, `email`, `profile`, plus the read-only Gmail, Calendar, Drive and Classroom scopes requested by the app (`lib/google.ts`).
-   - While in **Testing** mode, only accounts added under **Test users** can sign in. For public use, submit for **verification**; some scopes are restricted/sensitive and may require a security assessment. Budget time for this.
-4. **Credentials → Create Credentials → OAuth client ID → Web application**:
-   - Authorized JavaScript origin: `https://yourdomain.com`
-   - Authorized redirect URI: `https://yourdomain.com/api/auth/google/callback` (add `http://localhost:3000/api/auth/google/callback` for local testing too)
-5. Put the client ID and secret into `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, or paste them into Kokako's Connectors guide (in-app setup takes priority over env vars).
+## Step 2 — Google Cloud (sign-in + connectors, about 5 minutes, 6 tiny steps)
 
-*Note:* for a real public launch, Google requires OAuth app verification for Gmail/Drive/Classroom restricted scopes. Until verified, only Test users you add in Google Cloud can connect.
+**Easiest (no env vars):** the login page can route the owner through the sample workspace → Connectors → **Connect Google Workspace**, and the connect gate's **Connect school stuff** opens the same wizard. The 6-step guide matches what Google actually asks for:
+
+1. **Create a free Google Cloud project** named `Kokako` (no billing card needed).
+2. **Enable the 4 APIs** (blue **Enable** button on each): Gmail (`gmail.googleapis.com`), Google Calendar (`calendar-json.googleapis.com`), Google Drive (`drive.googleapis.com`), Google Classroom (`classroom.googleapis.com`).
+3. **Google Auth Platform → Get started** (`https://console.cloud.google.com/auth/overview`): app name Kokako, support email, Audience **External**, contact email, agree → Create.
+4. **Audience → Test users** (`https://console.cloud.google.com/auth/audience`): add your own Gmail (up to 100 test users). While in **Testing**, only listed users can sign in and authorizations/refresh tokens expire after **7 days**.
+5. **Data Access → Add or remove scopes** (`https://console.cloud.google.com/auth/scopes`): add the 5 read-only scopes (the step the old guide missed — without it Google won't let Kokako read school data):
+   - `https://www.googleapis.com/auth/gmail.readonly`
+   - `https://www.googleapis.com/auth/calendar.readonly`
+   - `https://www.googleapis.com/auth/drive.readonly`
+   - `https://www.googleapis.com/auth/classroom.courses.readonly`
+   - `https://www.googleapis.com/auth/classroom.coursework.me.readonly`
+   (keep the basic `openid`, `email`, `profile` scopes ticked; click Update then Save)
+6. **Clients → Create client → Web application** (`https://console.cloud.google.com/auth/clients`): add the exact **Authorized redirect URI** shown in the wizard (`https://yourdomain.com/api/auth/google/callback`; add `http://localhost:3000/api/auth/google/callback` for local testing if needed), Create, then copy the **Client ID** (`.apps.googleusercontent.com`) and **Client secret** (`GOCSPX-...`, shown at creation) and paste them into Kokako. It saves server-side and immediately starts Google sign-in.
+
+**Manual / env var path:** set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from the same OAuth client (in-app setup takes priority over env).
+
+**When the address changes:** paste the new redirect URI into the same Google client. Google's common errors are mapped to plain-language login messages now: `redirect_uri_mismatch` (update step 6), `invalid_client` (copy ID/secret again), `invalid_grant` (expired/reused code or wrong test-user/redirect), `access_denied` (cancelled, or not a Test user), `org_internal` (account outside the org) and `admin_policy_enforced`.
+
+**Verification reality:** `gmail.readonly` and `drive.readonly` are **restricted** scopes; `calendar.readonly` and the Classroom scopes are **sensitive**. For personal use/testing under 100 users no verification is needed — keep the app in Testing and use Test users (remember the 7-day reconnect). If you click **Publish app** without verification, users see an unverified-app warning and you are capped at 100 new users. Full public verification needs brand + sensitive/restricted review plus a security assessment for restricted scopes; Google's FAQ estimates ~6 weeks for restricted-scope verification (sensitive ~10 business days, brand ~2–3 days). Budget time for this.
 
 Kokako requests **read-only** scopes. It cannot send email, edit docs or change your calendar. Users can disconnect in Kokako or revoke access from their Google Account.
 
@@ -145,7 +151,8 @@ Do these once the final domain is connected:
 
 - [ ] `APP_URL` set to final HTTPS custom domain
 - [ ] DNS records verified and HTTPS certificate issued by host
-- [ ] Google redirect URI updated to the custom domain
+- [ ] Google redirect URI updated to the custom domain (and test users / publishing status reviewed — test-user logins expire after 7 days)
+- [ ] NVIDIA trial terms reviewed (free tier is trial-only and logs prompts to improve NVIDIA's products; production needs NVIDIA AI Enterprise/partner/self-host)
 - [ ] Stripe webhook endpoint updated to the custom domain
 - [ ] OAuth consent screen verified for public use (or test users only)
 - [ ] Privacy + Terms pages updated with your legal entity, real support email, jurisdiction, and reviewed by counsel
@@ -157,7 +164,7 @@ Do these once the final domain is connected:
 ## What is already live (no hosting account needed)
 
 - **Public repo:** https://github.com/Matthew-Coding-165/kokako-ai
-- **Temporary demo link:** see the top of `README.md` (Cloudflare Quick Tunnel to this Mac; changes when the tunnel restarts). It is only for demo/testing, not for search indexing.
+- **Temporary live app link:** see the top of `README.md` (Cloudflare Quick Tunnel to this Mac; changes when the tunnel restarts). It is only for demo/testing, not for search indexing. When the tunnel address changes, update the Google redirect URI too.
 - **Name research:** "Cue AI" was already used by other apps, so we renamed to **Kokako AI** after searching the web, GitHub, the npm registry and the `.ai` WHOIS registry. At check time no AI/study product used "Kokako AI", `kokako.ai` was unregistered, and there were no GitHub repos named `kokako` or `kokako-ai`. (A Kokako coffee company exists in New Zealand, and "Kokako" is a real bird name — check trademarks before commercial launch.)
 
 ## Temporary live links (Cloudflare Quick Tunnel)

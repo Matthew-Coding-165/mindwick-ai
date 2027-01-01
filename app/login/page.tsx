@@ -13,10 +13,22 @@ export const metadata: Metadata = { title: "Sign in" };
 
 const ERRORS: Record<string, string> = {
   google_not_configured:
-    "Google sign-in isn't set up yet. Use the demo workspace below, then open Connectors to connect your Google account in about 5 minutes.",
-  google_denied: "Google sign-in was cancelled before it finished.",
-  google_state: "That sign-in link expired. Please try again.",
-  google_failed: "Google sign-in couldn't finish. Please try again.",
+    "Google sign-in isn't set up yet. Use “Set up Google connectors” below, or preview the sample workspace.",
+  google_denied:
+    "Google sign-in was cancelled. If you didn't cancel it, check your Gmail is added as a Test user in Google Cloud (step 4 of the guide), then try again.",
+  google_state: "That sign-in link expired. Close this page and click Continue with Google again.",
+  google_redirect:
+    "Google says the redirect address doesn't match. In Google Cloud → Clients, paste the exact address from step 6 of the guide (it ends with /api/auth/google/callback), save, then try again.",
+  google_client:
+    "Google didn't recognise the Client ID or secret. Copy both again from Google Cloud → Clients (create a new Web application client if you need to) and paste them in step 6.",
+  google_grant:
+    "Google's sign-in expired or was already used. Click Continue with Google again. If it keeps happening, check your Gmail is in Test users (step 4) and your redirect address matches (step 6).",
+  google_org_internal:
+    "That Google account isn't in the organisation that owns this app. Use the account you set it up with, or set User type to External in Google Cloud → Audience.",
+  google_admin:
+    "Your Google Workspace admin has blocked this app. Ask your admin, or try a personal Gmail account.",
+  google_failed:
+    "Google sign-in couldn't finish. Click Continue with Google again. If it still fails, re-check steps 4–6 of the Google setup guide.",
 };
 
 export default async function LoginPage({
@@ -106,8 +118,11 @@ export default async function LoginPage({
       <div className="auth-panel">
         <div className="auth-card">
           <p className="eyebrow">Welcome to Kokako</p>
-          <h2>Pick up where you left off.</h2>
-          <p className="auth-card-sub">Sign in with Google to bring your school tools along — or explore the demo first.</p>
+          <h2>Connect your school tools.</h2>
+          <p className="auth-card-sub">
+            Sign in with Google so Kokako can read your Gmail, Calendar, Docs and Classroom (read-only). Then add a free
+            NVIDIA key so it can think — we show you every click.
+          </p>
 
           {errorMessage && (
             <div className="auth-error" role="alert">
@@ -141,34 +156,44 @@ export default async function LoginPage({
                 <ArrowRight size={17} aria-hidden="true" />
               </a>
               <p className="auth-scope-note">
-                Read-only access to Gmail, Calendar, Docs and Classroom. Kokako never sends email, edits files or changes your
-                calendar.
+                Read-only access. Kokako never sends email, edits files or changes your calendar. Next: connect a free
+                NVIDIA key (about 2 minutes).
               </p>
               <div className="auth-divider">
-                <span>or try it first</span>
+                <span>just looking?</span>
               </div>
+              <a href={`/api/auth/demo?next=${encodedNext}`} className="auth-preview-link">
+                Preview the sample workspace (not connected)
+              </a>
             </>
           ) : (
-            <p className="auth-setup-note">
-              Google sign-in isn&apos;t connected on this site yet. Start with the demo below — you can connect Google inside
-              Connectors in about 5 minutes.
-            </p>
+            <>
+              <p className="auth-setup-note">
+                <strong>Google sign-in isn&apos;t set up on this site yet.</strong> Kokako needs your school tools before it
+                can read and help, so connect Google first (about 5 minutes), then sign in with Google.
+              </p>
+              <a href="/api/auth/demo?next=%2Fapp%2Fconnectors" className="btn btn--ink btn--full">
+                Set up Google connectors
+                <ArrowRight size={17} aria-hidden="true" />
+              </a>
+              <p className="auth-demo-note">
+                For the site owner: opens the preview workspace → Connectors, where the 6-step guide saves your Google keys.
+              </p>
+              <div className="auth-divider">
+                <span>or</span>
+              </div>
+              <a href={`/api/auth/demo?next=${encodedNext}`} className="auth-preview-link">
+                Preview the sample workspace (not connected)
+              </a>
+            </>
           )}
-
-          <a href={`/api/auth/demo?next=${encodedNext}`} className="btn btn--ink btn--full">
-            Explore the demo workspace
-            <ArrowRight size={17} aria-hidden="true" />
-          </a>
-          <p className="auth-demo-note">
-            You&apos;ll look around as Alex (Grade 9) with sample data. No card, no setup.
-          </p>
 
           <ul className="auth-trust">
             <li>
-              <CheckCircle2 size={14} aria-hidden="true" /> Works on iPhone, Android &amp; desktop
+              <CheckCircle2 size={14} aria-hidden="true" /> Nothing is shown until Google + your free NVIDIA key are connected
             </li>
             <li>
-              <CheckCircle2 size={14} aria-hidden="true" /> Free plan, no credit card
+              <CheckCircle2 size={14} aria-hidden="true" /> Works on iPhone, Android, Chromebook &amp; desktop
             </li>
           </ul>
         </div>

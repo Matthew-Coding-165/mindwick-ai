@@ -11,7 +11,7 @@ import type { GoogleAccount, Store, User } from "./types";
 
 export const SESSION_COOKIE = "kokako_session";
 export const OAUTH_STATE_COOKIE = "kokako_oauth_state";
-export const DEMO_EMAIL = "alex@demo.kokako.study";
+export const DEMO_EMAIL = "sample@preview.kokako.ai";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
 
 function sessionCookieOptions(maxAge: number) {
@@ -84,17 +84,20 @@ function seedDemoData(store: Store, userId: string): void {
   }
 }
 
-/** Get or create the stable demo account (Alex Rivera, Grade 9). */
+/**
+ * Get or create the stable sample-preview account. It is NOT a real student and is never
+ * presented as connected to school tools: pages show a "Sample preview" banner.
+ */
 export function ensureDemoUser(): User {
   return updateStore((store) => {
     let user = store.users.find((u) => u.email === DEMO_EMAIL);
     if (!user) {
       user = {
         id: newId("u"),
-        name: "Alex Rivera",
+        name: "Sample Student",
         email: DEMO_EMAIL,
         grade: "Grade 9",
-        school: "Northgate High",
+        school: "Sample High",
         mode: modeForGrade("Grade 9"),
         plan: "free",
         aiUsesDate: todayKey(new Date()),
@@ -127,8 +130,8 @@ export interface GoogleProfile {
 }
 
 /**
- * Create a Google-backed user or attach Google to the current user.
- * If attaching to the demo account, keep its tasks and make the account live.
+ * Create a Google-backed user or attach Google to a signed-in real user (keeping their tasks).
+ * Preview/sample accounts are never converted — connecting Google from preview starts fresh.
  */
 export function upsertGoogleUser(
   profile: GoogleProfile,
