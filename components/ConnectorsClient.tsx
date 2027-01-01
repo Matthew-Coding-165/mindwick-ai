@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import BrandLogo, { docBrand } from "./BrandLogo";
 import GoogleSetupModal from "./GoogleSetupModal";
+import AppsConnectPanel from "./AppsConnectPanel";
 import Tabs, { tabId, tabPanelId } from "./Tabs";
 import { useApp } from "./AppProvider";
 import { ApiError, api } from "@/lib/client";
@@ -216,7 +217,8 @@ export default function ConnectorsClient() {
           <p className="eyebrow">Connectors</p>
           <h2 className="page-title">School, connected.</h2>
           <p className="page-sub">
-            Gmail, Calendar, Docs and Classroom — read-only. Connect once and MindWick keeps your plan in sync.
+            Google Workspace, Microsoft 365, Schoology, Canvas, Moodle and more — read-only. Tap an app below to see its
+            APIs and connect keys.
           </p>
         </div>
         <div className="connector-actions">
@@ -257,6 +259,13 @@ export default function ConnectorsClient() {
           <ShieldCheck size={14} aria-hidden="true" /> Read-only · never sold · revoke anytime
         </span>
       </div>
+
+      <AppsConnectPanel
+        googleConfigured={config.googleConfigured}
+        googleConnecting={connecting}
+        onConnectGoogle={connectGoogle}
+        onDisconnectGoogle={() => void disconnectGoogle()}
+      />
 
       {errorMessages.length > 0 && (
         <div className="partial-banner" role="alert">

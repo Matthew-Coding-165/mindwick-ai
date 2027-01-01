@@ -1,5 +1,6 @@
 import { getAiRuntime } from "./ai";
 import { getGoogleCredentials } from "./google";
+import { getMicrosoftCredentials, getSchoologyCredentials } from "./provider-auth";
 import type { ClientConfig, User, UserPublic } from "./types";
 
 export function isStripeConfigured(): boolean {
@@ -55,9 +56,15 @@ export function getAppUrl(req?: Request): string {
 export function getClientConfig(req?: Request, appUrl?: string): ClientConfig {
   const ai = getAiRuntime();
   const google = getGoogleCredentials();
+  const microsoft = getMicrosoftCredentials();
+  const schoology = getSchoologyCredentials();
   return {
     googleConfigured: google.configured,
     googleCredentialSource: google.source === "stored" ? "store" : google.source,
+    microsoftConfigured: microsoft.configured,
+    microsoftCredentialSource: microsoft.source === "stored" ? "store" : microsoft.source,
+    schoologyConfigured: schoology.configured,
+    schoologyCredentialSource: schoology.source === "stored" ? "store" : schoology.source,
     aiConfigured: ai.configured,
     aiKeySource: ai.source === "stored" ? "store" : ai.source,
     aiProviderLabel: ai.label,
@@ -88,5 +95,13 @@ export function toPublicUser(user: User): UserPublic {
     isDemo: user.isDemo,
     googleConnected: Boolean(user.google),
     googleEmail: user.google?.email,
+    microsoftConnected: Boolean(user.microsoft),
+    microsoftEmail: user.microsoft?.email,
+    schoologyConnected: Boolean(user.schoology),
+    schoologyName: user.schoology?.name || user.schoology?.email,
+    canvasConnected: Boolean(user.canvas),
+    canvasLabel: user.canvas?.name || user.canvas?.baseUrl,
+    moodleConnected: Boolean(user.moodle),
+    moodleLabel: user.moodle?.name || user.moodle?.baseUrl,
   };
 }

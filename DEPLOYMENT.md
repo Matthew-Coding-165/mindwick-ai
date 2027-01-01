@@ -31,6 +31,8 @@ MindWick is a full-stack Next.js app: it needs a server for OAuth, AI calls and 
    | `NVIDIA_VISION_MODEL` | Optional; defaults to `nvidia/nemotron-3.5-super-vl-120b-a12b` (photo questions) |
    | `GOOGLE_CLIENT_ID` | Recommended — from Google Cloud OAuth client (below). If left blank, the login page offers **Set up Google connectors** (preview workspace → Connectors guide) before Google sign-in works |
    | `GOOGLE_CLIENT_SECRET` | Recommended — same Google OAuth client |
+   | `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` | Optional — or paste in Connectors → Apps & APIs → Microsoft |
+   | `SCHOOLOGY_CONSUMER_KEY` / `SCHOOLOGY_CONSUMER_SECRET` | Optional — or paste in Connectors → Apps & APIs → Schoology |
    | `STRIPE_SECRET_KEY` | From Stripe (below) |
    | `STRIPE_WEBHOOK_SECRET` | From the Stripe webhook you create below |
    | `RESEND_API_KEY` | Optional (recommended) — sends the 8-hour trial warning email |
@@ -126,6 +128,29 @@ Without any AI key, real accounts stay on the connect gate; only the explicit **
 **Verification reality:** `gmail.readonly` and `drive.readonly` are **restricted** scopes; `calendar.readonly` and the Classroom scopes are **sensitive**. For personal use/testing under 100 users no verification is needed — keep the app in Testing and use Test users (remember the 7-day reconnect). If you click **Publish app** without verification, users see an unverified-app warning and you are capped at 100 new users. Full public verification needs brand + sensitive/restricted review plus a security assessment for restricted scopes; Google's FAQ estimates ~6 weeks for restricted-scope verification (sensitive ~10 business days, brand ~2–3 days). Budget time for this.
 
 MindWick requests **read-only** scopes. It cannot send email, edit docs or change your calendar. Users can disconnect in MindWick or revoke access from their Google Account.
+
+## Step 2b — More school apps (optional: Microsoft, Schoology, Canvas, Moodle)
+
+Open **Connectors → Apps & APIs** and click a provider section to expand its API menu and key fields. Students only tap **Connect** after the owner saves workspace keys.
+
+**Microsoft 365 & Education (about 4 minutes, once):**
+
+1. Azure portal → **Microsoft Entra ID → App registrations → New registration** (or `https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade`). Name it MindWick; choose accounts in any organizational directory and personal Microsoft accounts.
+2. **Redirect URI → Web:** `https://yourdomain.com/api/auth/microsoft/callback` (copy it from the expanded Microsoft section).
+3. **Certificates & secrets → New client secret**, copy the secret **Value**.
+4. **API permissions → Microsoft Graph → Delegated:** `User.Read`, `Mail.Read`, `Calendars.Read`, `Files.Read.All`, `Tasks.Read`, `Team.ReadBasic.All` (a school tenant admin may need to grant consent). The app also requests standard `openid profile email offline_access`.
+5. Paste Application (client) ID + secret Value (+ optional Directory/tenant ID; default `common`) in the Microsoft section and **Save Microsoft keys**. Students then tap **Connect Microsoft**.
+   Env vars: `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID` (optional).
+
+**Schoology (about 3 minutes, once):**
+
+1. In the Schoology developer portal create/use a School-approved API app.
+2. Add callback URL `https://yourdomain.com/api/auth/schoology/callback` (the expanded section has a Copy button).
+3. Paste the app's **Consumer Key** and **Consumer Secret** into the Schoology section → **Save Schoology keys**. Students then tap **Connect Schoology** (OAuth 1.0a). Env vars: `SCHOOLOGY_CONSUMER_KEY`, `SCHOOLOGY_CONSUMER_SECRET`.
+
+**Canvas LMS and Moodle (no owner keys):** each student expands Canvas/Moodle, enters their school site URL (`https://school.instructure.com` / `https://moodle.school.org`) and a personal access token / web service token. MindWick verifies it against Canvas `GET /api/v1/users/self` or Moodle `core_webservice_get_site_info` before saving.
+
+**Address changes:** if the domain/tunnel changes, update the Microsoft redirect URI in Azure and the Schoology callback URL too. Tokens live server-side on the user in `data/store.json`; Disconnect in the section clears them. Today/Suggestions data still comes from the Google connectors — other provider coursework sync is the next step.
 
 ## Step 3 — Stripe (real subscriptions: 1-day free trial + 8-hour warning)
 

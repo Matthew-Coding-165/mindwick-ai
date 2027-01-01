@@ -1,5 +1,5 @@
 {
-  "contract": "MindWick AI (final name; formerly Cue/Kokako) \u2014 connection-first study app + school connectors + unlimited Homework tab + AI Humanizer. Motto: 'Never wonder what's next.' Nothing in the workspace is shown to a real account until BOTH Google school tools (read-only Gmail, Calendar, Docs, Classroom) and an AI brain (free NVIDIA key) are connected; the sign-in page offers an explicit, clearly labelled sample preview (Sample Student + persistent 'Sample preview \u2014 not connected' banner, never converts). Dedicated Homework tab is unlimited (no daily cap, doesn't consume the Ask 5-help meter), with an embedded AI Humanizer and a local writing-voice learner (analyses the student's own pasted samples; no fake typing or Google Doc impersonation). Simplified navigation: desktop sidebar 6 core tabs (Today, Homework, Suggestions, Ask, Humanizer, Planner) / mobile bottom bar 5 (Today, Homework, Ask, Humanizer, Planner); Focus, Library, Connectors, Settings live in the account menu. Plus: $4.99/mo or $34.99/yr after a 1-day free trial with an in-app + email warning 8 hours before the charge; free daily limits 5 Ask helps / 3 humanizer rewrites. Landing: dark indigo Discord-style; six colour themes; installable PWA on iPhone, iPad, Samsung/Android, Chromebook, Mac, Windows, Linux. WCAG 2.2 AA.",
+  "contract": "MindWick AI (final name; formerly Cue/Kokako) \u2014 connection-first study app + school connectors + unlimited Homework tab + AI Humanizer. Motto: 'Never wonder what's next.' Nothing in the workspace is shown to a real account until BOTH Google school tools (read-only Gmail, Calendar, Docs, Classroom) and an AI brain (free NVIDIA key) are connected; the sign-in page offers an explicit, clearly labelled sample preview (Sample Student + persistent 'Sample preview \u2014 not connected' banner, never converts). Connectors includes an expandable Apps & APIs hub (Google Workspace, Microsoft 365 & Education, Schoology, Canvas LMS, Moodle + roadmap) where clicking a provider opens its API menu, scopes, key fields/OAuth/token connect and disconnect. Dedicated Homework tab is unlimited (no daily cap, doesn't consume the Ask 5-help meter), with an embedded AI Humanizer and a local writing-voice learner (analyses the student's own pasted samples; no fake typing or Google Doc impersonation). Simplified navigation: desktop sidebar 6 core tabs (Today, Homework, Suggestions, Ask, Humanizer, Planner) / mobile bottom bar 5 (Today, Homework, Ask, Humanizer, Planner); Focus, Library, Connectors, Settings live in the account menu. Plus: $4.99/mo or $34.99/yr after a 1-day free trial with an in-app + email warning 8 hours before the charge; free daily limits 5 Ask helps / 3 humanizer rewrites. Landing: dark indigo Discord-style; six colour themes; installable PWA on iPhone, iPad, Samsung/Android, Chromebook, Mac, Windows, Linux. WCAG 2.2 AA.",
   "brand": {
     "name": "MindWick AI",
     "motto": "Never wonder what's next.",
@@ -12,7 +12,7 @@
   ],
   "accessibility": {
     "status": "pass",
-    "evidence": "axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice) re-run after the final MindWick changes: 0 violations on landing, install modal, login (normal + OAuth error), two-step connect gate (progress, help, Check again), Google wizard steps 1/3/5/6, AI setup modal (Paste button), Today sample preview, Homework help, Homework writing + voice + embedded Humanizer, Connectors sample preview, standalone Humanizer, Settings and the 8-hour trial warning banner + Settings plan. Earlier passes covered Suggestions + report modal, Ask MindWick, Planner, Focus and Library. Text contrast \u2265 4.5:1, tablists with roving focus, focus-trapped modals, sticky wizard bar, skip link, \u226524px targets, reduced-motion support."
+    "evidence": "axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice) re-run after the final MindWick changes: 0 violations on landing, install modal, login (normal + OAuth error), two-step connect gate (progress, help, Check again), Google wizard steps 1/3/5/6, AI setup modal (Paste button), Today sample preview, Homework help, Homework writing + voice + embedded Humanizer, Connectors sample preview, standalone Humanizer, Settings and the 8-hour trial warning banner + Settings plan. Earlier passes covered Suggestions + report modal, Ask MindWick, Planner, Focus and Library. Text contrast \u2265 4.5:1, tablists with roving focus, focus-trapped modals, sticky wizard bar, skip link, \u226524px targets, reduced-motion support. Final Apps & APIs re-run: 0 violations on Connectors with the Microsoft section expanded (6-row API menu, redirect copy row, API-key fields, Save button)."
   },
   "responsive": {
     "status": "pass",
@@ -229,6 +229,21 @@
       "viewport": "390x844",
       "artifact": "design-evidence/homework-writing-390.png",
       "observation": "Mobile Homework writing: voice card + profile, embedded Humanizer with usage card; 0px overflow."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/apps-microsoft-1440.png",
+      "observation": "Apps & APIs hub with Microsoft 365 & Education expanded: header count '0 of 5 connected', Google row, Microsoft summary with Setup needed, API menu of 6 APIs (Outlook Mail, Outlook Calendar, OneDrive & Office files, Microsoft Teams, Microsoft To Do, School account profile) with Mail.Read/Calendars.Read/Files.Read.All/Team.ReadBasic.All/Tasks.Read/User.Read scopes, privacy line, one-time setup steps, copyable redirect URI, Application ID/secret/tenant fields, Save Microsoft keys button, collapsed Schoology/Canvas/Moodle/More sections."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/apps-connectors-1440.png",
+      "observation": "Apps hub after configuring Microsoft + Schoology keys and connecting Canvas + Moodle (local mock verification): '2 of 5 connected', Microsoft/Schoology sections show Connect buttons, Canvas shows Connected as Ethan Canvas with Disconnect, Moodle Connected as Ethan Moodle, More apps roadmap (Clever, PowerSchool, Infinite Campus, Blackboard) with Coming soon tags and Request an app link."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/connectors-apps-390.png",
+      "observation": "Mobile Apps & APIs: stacked provider accordion; Microsoft expanded shows 6 API rows, setup steps, redirect copy row and Client ID/secret/tenant fields; 0px horizontal overflow."
     }
   ],
   "pages": {

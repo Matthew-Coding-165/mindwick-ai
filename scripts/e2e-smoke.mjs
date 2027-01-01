@@ -742,6 +742,172 @@ try {
   await googleDialog.getByRole("button", { name: "Close dialog" }).click();
   await googleDialog.waitFor({ state: "detached" });
 
+  /* 6A. Apps & APIs accordion: Google, Microsoft, Schoology, Canvas, Moodle, more */
+  check(
+    (await page.locator(".apps-hub").isVisible()) &&
+      (await page.locator(".provider-section").count()) === 6 &&
+      (await page.locator(".provider-summary-text strong").allInnerTexts()).join("|").includes("Microsoft 365 & Education") &&
+      (await page.locator(".provider-summary-text strong").allInnerTexts()).join("|").includes("Schoology"),
+    "Connectors has expandable Apps & APIs sections for Google, Microsoft, Schoology, Canvas, Moodle + More",
+  );
+  const msSection = page.locator("#provider-microsoft");
+  check(!(await msSection.locator(".provider-api-row").first().isVisible()), "Provider API menus start collapsed");
+  await msSection.locator("summary").click();
+  await msSection.locator(".provider-api-row").first().waitFor({ timeout: 5000 });
+  const msText = await msSection.innerText();
+  check(
+    (await msSection.locator(".provider-api-row").count()) === 6 &&
+      msText.includes("Outlook Mail") &&
+      msText.includes("Outlook Calendar") &&
+      msText.includes("OneDrive & Office files") &&
+      msText.includes("Microsoft Teams") &&
+      msText.includes("Microsoft To Do") &&
+      msText.includes("Mail.Read") &&
+      (await msSection.locator("#ms-client-id").isVisible()) &&
+      (await msSection.locator(".provider-copy-row code").innerText()).endsWith("/api/auth/microsoft/callback"),
+    "Clicking Microsoft expands a dropdown menu of its 6 APIs, redirect URI and API-key fields",
+  );
+  await page.screenshot({ path: `${EVIDENCE}/apps-microsoft-1440.png`, fullPage: true });
+  await msSection.locator("#ms-client-id").fill("11111111-2222-3333-4444-555555555555");
+  await msSection.locator("#ms-client-secret").fill("ms-secret-value");
+  await msSection.getByRole("button", { name: /Save Microsoft keys/i }).click();
+  await waitText(page.locator(".toast"), "Microsoft keys saved");
+  await msSection.getByRole("button", { name: /Connect Microsoft/i }).waitFor({ timeout: 8000 });
+  check(true, "Saving Microsoft keys flips the section to Connect Microsoft");
+  const msAuthRes = await context.request.get(`${BASE}/api/auth/microsoft`, { maxRedirects: 0 });
+  const msAuthLoc = msAuthRes.headers().location ?? "";
+  check(
+    msAuthRes.status() === 307 &&
+      msAuthLoc.startsWith("https://login.microsoftonline.com/common/oauth2/v2.0/authorize") &&
+      msAuthLoc.includes("client_id=11111111-2222-3333-4444-555555555555") &&
+      decodeURIComponent(msAuthLoc).includes("/api/auth/microsoft/callback"),
+    "Microsoft OAuth start builds the Entra authorize URL with the right client ID and redirect URI",
+  );
+
+  const schSection = page.locator("#provider-schoology");
+  await schSection.locator("summary").click();
+  await schSection.locator(".provider-api-row").first().waitFor({ timeout: 5000 });
+  const schText = await schSection.innerText();
+  check(
+    (await schSection.locator(".provider-api-row").count()) === 5 &&
+      schText.includes("Courses & sections") &&
+      schText.includes("Assignments") &&
+      schText.includes("Grades & submissions") &&
+      schText.includes("Calendar & events") &&
+      (await schSection.locator(".provider-copy-row code").innerText()).endsWith("/api/auth/schoology/callback"),
+    "Clicking Schoology expands its API menu and callback URL",
+  );
+  const schBefore = await context.request.get(`${BASE}/api/auth/schoology`, { maxRedirects: 0 });
+  check(
+    schBefore.status() === 307 && (schBefore.headers().location ?? "").includes("appError=schoology_not_configured"),
+    "Schoology connect explains the one-time API-key setup first",
+  );
+  await schSection.locator("#sch-consumer-key").fill("sch-test-key");
+  await schSection.locator("#sch-consumer-secret").fill("sch-test-secret");
+  await schSection.getByRole("button", { name: /Save Schoology keys/i }).click();
+  await waitText(page.locator(".toast"), "Schoology keys saved");
+  await schSection.getByRole("button", { name: /Connect Schoology/i }).waitFor({ timeout: 8000 });
+  check(true, "Saving Schoology keys flips the section to Connect Schoology");
+
+  // Local mock Canvas + Moodle servers verify token-based connections end-to-end.
+  const appMockRequests = [];
+  const appMock = http.createServer((req, res) => {
+    const url = new URL(req.url ?? "/", "http://127.0.0.1:3998");
+    appMockRequests.push(url.pathname);
+    if (url.pathname === "/api/v1/users/self") {
+      if (req.headers.authorization === "Bearer canvas-test-token") {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ id: 7, name: "Ethan Canvas", login_id: "ethan@example.com" }));
+      } else {
+        res.writeHead(401, { "content-type": "application/json" });
+        res.end(JSON.stringify({ errors: ["Invalid access token"] }));
+      }
+      return;
+    }
+    if (url.pathname === "/webservice/rest/server.php") {
+      if (url.searchParams.get("wstoken") === "moodle-test-token" && url.searchParams.get("wsfunction") === "core_webservice_get_site_info") {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ sitename: "Greenwood Moodle", fullname: "Ethan Moodle", username: "ethan" }));
+      } else {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ exception: "Invalid token", errorcode: "invalidtoken" }));
+      }
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise((resolve, reject) => {
+    appMock.once("error", reject);
+    appMock.listen(3998, "127.0.0.1", resolve);
+  });
+  try {
+    const canvasSection = page.locator("#provider-canvas");
+    await canvasSection.locator("summary").click();
+    await canvasSection.locator(".provider-api-row").first().waitFor({ timeout: 5000 });
+    check(
+      (await canvasSection.locator(".provider-api-row").count()) === 5 &&
+        (await canvasSection.innerText()).includes("Courses") &&
+        (await canvasSection.innerText()).includes("Assignments"),
+      "Clicking Canvas expands its API menu and token form",
+    );
+    await canvasSection.locator("#canvas-url").fill("http://127.0.0.1:3998");
+    await canvasSection.locator("#canvas-token").fill("canvas-test-token");
+    await canvasSection.getByRole("button", { name: /Connect Canvas/i }).click();
+    await waitText(page.locator(".toast"), "Canvas connected");
+    await canvasSection.locator(".provider-connected-box").waitFor({ timeout: 8000 });
+    check(
+      (await canvasSection.locator(".provider-connected-box").innerText()).includes("Ethan Canvas") &&
+        (await canvasSection.locator(".provider-status").first().innerText()).includes("Connected"),
+      "Canvas connects with a personal token and shows the verified account",
+    );
+
+    const moodleSection = page.locator("#provider-moodle");
+    await moodleSection.locator("summary").click();
+    await moodleSection.locator(".provider-api-row").first().waitFor({ timeout: 5000 });
+    check(
+      (await moodleSection.locator(".provider-api-row").count()) === 5 &&
+        (await moodleSection.innerText()).includes("Moodle web service token"),
+      "Clicking Moodle expands its API menu and token form",
+    );
+    await moodleSection.locator("#moodle-url").fill("http://127.0.0.1:3998");
+    await moodleSection.locator("#moodle-token").fill("moodle-test-token");
+    await moodleSection.getByRole("button", { name: /Connect Moodle/i }).click();
+    await waitText(page.locator(".toast"), "Moodle connected");
+    await moodleSection.locator(".provider-connected-box").waitFor({ timeout: 8000 });
+    check(
+      (await moodleSection.locator(".provider-connected-box").innerText()).includes("Ethan Moodle") &&
+        appMockRequests.includes("/api/v1/users/self") &&
+        appMockRequests.includes("/webservice/rest/server.php"),
+      "Moodle connects with a web service token and verifies through Moodle's REST endpoint",
+    );
+    const meApps = await (await context.request.get(`${BASE}/api/me`)).json();
+    check(
+      meApps.user.canvasConnected === true &&
+        meApps.user.moodleConnected === true &&
+        meApps.config.microsoftConfigured === true &&
+        meApps.config.schoologyConfigured === true,
+      "Connected apps and saved provider keys are exposed through /api/me config",
+    );
+
+    const moreSection = page.locator("#provider-more");
+    await moreSection.locator("summary").click();
+    const moreText = await moreSection.innerText();
+    check(
+      moreText.includes("Clever") &&
+        moreText.includes("PowerSchool") &&
+        moreText.includes("Infinite Campus") &&
+        moreText.includes("Blackboard") &&
+        moreText.includes("Request an app"),
+      "More apps dropdown lists the roadmap and a request link",
+    );
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(120);
+    await page.screenshot({ path: `${EVIDENCE}/apps-connectors-1440.png`, fullPage: true });
+  } finally {
+    await new Promise((resolve) => appMock.close(resolve));
+  }
+
   /* 6B. Suggestions */
   await page.locator(".side-nav").getByRole("link", { name: /Suggestions/ }).click();
   await page.waitForURL("**/app/suggestions");

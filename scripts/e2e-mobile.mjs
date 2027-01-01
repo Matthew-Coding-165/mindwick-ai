@@ -194,7 +194,18 @@ await visit("humanizer", "/app/humanizer", ".humanize-card", async () => {
 });
 check(true, "Humanizer runs on mobile and returns a rewrite");
 await visit("planner", "/app/planner", ".week-scroller");
-await visit("connectors", "/app/connectors", "#conn-gmail");
+await visit("connectors", "/app/connectors", "#conn-gmail", async () => {
+  await page.locator("#provider-microsoft summary").click();
+  await page.locator("#provider-microsoft .provider-api-row").first().waitFor({ timeout: 5000 });
+});
+check(
+  (await page.locator("#provider-microsoft .provider-api-row").count()) === 6 &&
+    (await page.locator("#provider-microsoft").innerText()).includes("Outlook Mail"),
+  "Mobile Microsoft section expands into its 6 API dropdown",
+);
+const appsOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+check(appsOverflow <= 1, `Apps & APIs accordion has no horizontal overflow at 390px (overflow ${appsOverflow}px)`);
+await page.screenshot({ path: `${EVIDENCE}/connectors-apps-390.png`, fullPage: true });
 await page.getByRole("tab", { name: /Calendar/ }).click();
 await page.locator("#conn-calendar").waitFor();
 check(true, "Connector tabs switch to Calendar on mobile");

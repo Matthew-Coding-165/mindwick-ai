@@ -55,6 +55,7 @@ Start with parents of 13+ students. Marketing to under-13s without a parent-mana
 - **Humanizer is limited and honest:** 3 free rewrites/day, 30 on Plus, for your own writing.
 - **Trial is transparent:** 1 day free, then $4.99/mo or $34.99/yr; reminder **8 hours before the charge**; cancel before the trial ends and you are not charged.
 - **Works on iPhone, iPad, Android, Samsung, Chromebook, Mac, Windows and Linux** from the browser; installs as an app without an app store.
+- **Connects the apps schools already use:** Google Workspace (Gmail, Calendar, Docs, Classroom), Microsoft 365 & Education (Outlook Mail, Calendar, OneDrive/Office, Teams, To Do), Schoology, Canvas LMS, Moodle — with expandable Apps & APIs sections showing exactly which read-only APIs connect and what keys are needed.
 
 ### Do NOT say
 

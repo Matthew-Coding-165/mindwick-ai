@@ -57,6 +57,44 @@ export interface GoogleTokens {
   scope?: string;
 }
 
+export interface ConnectedAppTokens {
+  accessToken: string;
+  refreshToken?: string;
+  expiresAt: number;
+  scope?: string;
+}
+
+export interface MicrosoftAccount {
+  email?: string;
+  name?: string;
+  tokens: ConnectedAppTokens;
+  connectedAt: string;
+}
+
+export interface SchoologyAccount {
+  name?: string;
+  email?: string;
+  accessToken: string;
+  accessTokenSecret: string;
+  connectedAt: string;
+}
+
+export interface CanvasAccount {
+  baseUrl: string;
+  name?: string;
+  email?: string;
+  token: string;
+  connectedAt: string;
+}
+
+export interface MoodleAccount {
+  baseUrl: string;
+  name?: string;
+  email?: string;
+  token: string;
+  connectedAt: string;
+}
+
 export interface GoogleAccount {
   email: string;
   name?: string;
@@ -85,6 +123,10 @@ export interface User {
   humanizeUsesDate?: string;
   humanizeUsesCount?: number;
   google?: GoogleAccount;
+  microsoft?: MicrosoftAccount;
+  schoology?: SchoologyAccount;
+  canvas?: CanvasAccount;
+  moodle?: MoodleAccount;
   isDemo: boolean;
   createdAt: string;
 }
@@ -112,6 +154,14 @@ export interface UserPublic {
   isDemo: boolean;
   googleConnected: boolean;
   googleEmail?: string;
+  microsoftConnected: boolean;
+  microsoftEmail?: string;
+  schoologyConnected: boolean;
+  schoologyName?: string;
+  canvasConnected: boolean;
+  canvasLabel?: string;
+  moodleConnected: boolean;
+  moodleLabel?: string;
 }
 
 export interface GmailSuggestion {
@@ -193,14 +243,33 @@ export interface StoredGoogleSettings {
   updatedAt: string;
 }
 
+export interface StoredMicrosoftSettings {
+  clientId: string;
+  clientSecret: string;
+  tenantId?: string;
+  updatedAt: string;
+}
+
+export interface StoredSchoologySettings {
+  consumerKey: string;
+  consumerSecret: string;
+  updatedAt: string;
+}
+
 export interface StoreSettings {
   ai?: StoredAiSettings;
   google?: StoredGoogleSettings;
+  microsoft?: StoredMicrosoftSettings;
+  schoology?: StoredSchoologySettings;
 }
 
 export interface ClientConfig {
   googleConfigured: boolean;
   googleCredentialSource: "store" | "env" | "none";
+  microsoftConfigured: boolean;
+  microsoftCredentialSource: "store" | "env" | "none";
+  schoologyConfigured: boolean;
+  schoologyCredentialSource: "store" | "env" | "none";
   aiConfigured: boolean;
   aiKeySource: "store" | "env" | "none";
   aiProviderLabel: string;

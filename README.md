@@ -32,7 +32,7 @@ See [`BUSINESS_PLAN.md`](./BUSINESS_PLAN.md) for the parent-outreach, launch and
 | **Planner** | One week, seven day columns, undated inbox, done → handed-in states. |
 | **Focus** | 2 / 15 / 25 / 45-minute timer, tiny-step checklist, optional ambient noise, session log, no shame streaks. |
 | **Library** | Two tabs: **Saved helps** and **Class docs**, with search. |
-| **Connectors** | Four tabs — **Gmail · Calendar · Docs · Classroom** — real app logos, sample data until Google is connected, read-only status, 6-step in-app Google setup guide. |
+| **Connectors** | **Apps & APIs hub** with expandable dropdown sections for **Google Workspace**, **Microsoft 365 & Education**, **Schoology**, **Canvas LMS**, **Moodle** and a roadmap (Clever, PowerSchool, Infinite Campus, Blackboard). Each section opens to a menu of the APIs it can connect, scopes, API-key fields / OAuth or token connect, copyable redirect URI, connected account and Disconnect. Four Google tabs — **Gmail · Calendar · Docs · Classroom** — show sample data until Google is live, with the 6-step Google guide. |
 | **Settings** | Five short tabs: **You** (name, grade, school), **Look** (six colour themes), **Plan** (AI + humanizer usage, upgrade), **AI** (NVIDIA NIM setup, mentions Humanizer), **Data** (export / delete). |
 
 ### Connection-first flow (no fake student data)
@@ -154,6 +154,25 @@ NVIDIA_VISION_MODEL=nvidia/nemotron-3.5-super-vl-120b-a12b
    - `https://www.googleapis.com/auth/classroom.coursework.me.readonly`
 6. **Make a sign-in key and paste it here** — **Clients** (`https://console.cloud.google.com/auth/clients`) → **Create client** → **Web application** → name it `MindWick` → under **Authorized redirect URIs** add the exact address shown in the wizard (`https://your-domain/api/auth/google/callback`; localhost is fine for local testing) → Create → copy the **Client ID** (`.apps.googleusercontent.com`) and **Client secret** (`GOCSPX-...`, shown at creation) and paste them into the wizard. MindWick stores them server-side and immediately starts Google OAuth.
 
+## More school apps (Microsoft, Schoology, Canvas, Moodle)
+
+The Connectors page has an **Apps & APIs** hub where every provider is an expandable `<details>` section. Click a section (for example **Microsoft 365 & Education**) and it drops down the APIs it can connect, scopes, setup steps and key fields. Connecting uses real OAuth/token verification before saving:
+
+| Provider | Auth | What to paste (once, in the expanded section) | Redirect / endpoints |
+| --- | --- | --- | --- |
+| **Google Workspace** | OAuth 2.0 | Google Client ID + secret (existing 6-step guide) | `/api/auth/google/callback` |
+| **Microsoft 365 & Education** | OAuth 2.0 (Entra ID / Microsoft Graph) | Azure app registration: Application (client) ID, client secret Value, optional Directory/tenant ID (default `common`) | Web redirect URI `/api/auth/microsoft/callback`; delegated scopes `User.Read`, `Mail.Read`, `Calendars.Read`, `Files.Read.All`, `Tasks.Read`, `Team.ReadBasic.All`, `offline_access` |
+| **Schoology** | OAuth 1.0a | Approved Schoology API app Consumer Key + Secret | Callback `/api/auth/schoology/callback`; authorize via Schoology OAuth |
+| **Canvas LMS** | Personal access token | Student's Canvas web address + token (Account → Settings → New Access Token) | Verified with `GET /api/v1/users/self` |
+| **Moodle** | Web service token | Moodle site address + web service token | Verified with `core_webservice_get_site_info` |
+
+- Server keys can also come from env vars: `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID` (default `common`), `SCHOOLOGY_CONSUMER_KEY`, `SCHOOLOGY_CONSUMER_SECRET`. Canvas/Moodle need no server keys.
+- Google/Microsoft/Schoology are owner-configured **once** for the workspace; students then just tap Connect. Canvas/Moodle are per-student tokens.
+- Tokens are stored server-side in `data/store.json` on the user record (never returned to the browser); Disconnect clears them. `/api/me` exposes only connected flags/account labels and config flags.
+- OAuth errors redirect back to `/app/connectors?appError=...` and show a plain-language fix in the hub.
+- **Sync scope today:** connections are verified and stored and show Connected in the hub; the Google connectors are still the ones feeding Today/Suggestions/Connectors data. Microsoft Graph/Schoology/Canvas/Moodle coursework sync into Today is the next integration step.
+- More apps (Clever, PowerSchool, Infinite Campus, Blackboard) appear in the **More apps** section on the roadmap with a Request an app link.
+
 **Site address changes:** the callback URL is derived from the live request host (`APP_URL` wins when set). If you switch tunnels/domains, paste the new redirect URI into the same Google client and save; otherwise Google returns `redirect_uri_mismatch` (the login page now explains this and the other common OAuth errors: invalid client, expired/reused code, access denied/test-user, org-internal, admin policy).
 
 **Verification reality:** `gmail.readonly` and `drive.readonly` are **restricted** scopes; `calendar.readonly`, Classroom and basic profile scopes are **sensitive**. Under 100 users/personal testing, **no verification is needed**. If you click **Publish app** without verification, Google shows an unverified-app warning and caps you at 100 new users. Full verification needs brand + sensitive/restricted scope review plus a security assessment for restricted scopes — Google's FAQ estimates about 6 weeks for restricted-scope verification (sensitive ~10 business days, brand ~2–3 days). Env vars `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` also work; in-app setup takes priority.
@@ -204,8 +223,9 @@ npm run test:e2e      # desktop: landing SEO + JSON-LD + device detection + Chro
                       # Humanizer (3/day cap, rewrite quality, persistence across tabs + background completion,
                       # upgrade on 4th, Plus raises to 30), Ask MindWick (5/day cap), 1-day trial upgrade +
                       # 8-hour warning banner, Focus timer, Connectors tabs + guide, Suggestions,
-                      # Planner, Library tabs, Settings tabs + keyboard nav + colour themes + NVIDIA validation,
-                      # OAuth error mapping
+                      # Apps & APIs accordion (Microsoft 6 APIs + keys + OAuth URL, Schoology 5 APIs + keys,
+                      # Canvas/Moodle token connect via local mock, More roadmap), Planner, Library tabs,
+                      # Settings tabs + keyboard nav + colour themes + NVIDIA validation, OAuth error mapping
 npm run test:mobile   # 390x844: overflow for landing/login/gate/Google & AI guides + every workspace page,
                       # sticky wizard nav + Paste buttons, wizard step resume, bottom nav, tabs, preview banner,
                       # trial warning banner, Humanizer rewrite on mobile, screenshots
@@ -235,11 +255,14 @@ app/
     homework/              unlimited step-by-step homework endpoint (no daily cap, doesn't touch Ask meter)
     humanize/              limited humanizer endpoint (3/day free, 30/day Plus; optional voice profile note)
     ai/ask/                tutor endpoint (5/day free cap + live/demo)
-    setup/ai/, setup/google/   in-app credential setup (server-side)
+    setup/ai/, setup/google/, setup/microsoft/, setup/schoology/   in-app credential setup (server-side)
+    auth/google/, auth/microsoft/, auth/schoology/   OAuth starts + callbacks
+    apps/[provider]/          Canvas/Moodle token connect + disconnect (verified with each LMS)
+    apps/disconnect/          disconnect Microsoft/Schoology/Canvas/Moodle for the current user
     suggestions/, reported-tests/, tasks/, connectors/, billing/ (incl. trial-reminders/), account/, auth/, dashboard/, library/, focus/, me/, health/
-components/                AppShell (5-item sidebar + account menu), ConnectGate, TrialWarningBanner,
+components/                AppShell (6 core sidebar tabs + account menu), ConnectGate, TrialWarningBanner,
                            DashboardClient, AskClient, HumanizerClient (saved + background-safe), HomeworkClient,
-                           WritingVoiceCard, LandingCtas, Tabs, ThemePicker, AiSetupModal,
+                           WritingVoiceCard, AppsConnectPanel, LandingCtas, Tabs, ThemePicker, AiSetupModal,
                            GoogleSetupModal (resumable 6-step wizard), BrandLogo, Modal, …
 lib/
   seo.ts                   shared title/description/keywords + per-request site URL
@@ -250,6 +273,8 @@ lib/
   reminders.ts             optional Resend 8-hour reminder email
   voice.ts                 local writing-voice analysis + profile storage
   insights.ts              cross-source inference (clusters, test shape, prep tasks)
+  providers.ts              Apps & APIs catalog (5 providers + roadmap, APIs/scopes) — client-safe
+  provider-auth.ts          Microsoft OAuth/Graph, Schoology OAuth 1.0a HMAC-SHA1, credential helpers
   google.ts, config.ts, store.ts, demo.ts, connectors.ts, types.ts, format.ts, steps.ts, auth.ts, http.ts, client.ts
 public/
   logos/                   real app logos (Gmail, Calendar, Docs, Slides, Sheets, Drive, Classroom, NVIDIA)

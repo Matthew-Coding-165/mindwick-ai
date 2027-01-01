@@ -46,7 +46,9 @@ export default function PrivacyPage() {
               Google Calendar, Google Drive (including Google Docs, Sheets and Slides), and Google Classroom. We read the
               subject lines, senders, snippets, event times, document titles, recent Google Doc text excerpts, courses, and
               assignment due dates needed to show what is due. We do not send email, edit documents, delete files, or change
-              your calendar.
+              your calendar. You can also connect Microsoft 365 (Outlook Mail, Calendar, OneDrive/Office files, Teams, To Do),
+              Schoology, Canvas LMS or Moodle from Connectors; their OAuth tokens or access tokens are stored server-side
+              only to provide the connectors you chose, and you can disconnect them in Connectors at any time.
             </li>
             <li>
               <strong>Content you create.</strong> Tasks, due dates, focus sessions, study questions, photos you submit, and
