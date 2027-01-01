@@ -9,7 +9,7 @@ export const THEMES = [
 
 export type ThemeId = (typeof THEMES)[number]["id"];
 
-export const THEME_STORAGE_KEY = "kokako-theme";
+export const THEME_STORAGE_KEY = "mindwick-theme";
 export const THEME_IDS: string[] = THEMES.map((theme) => theme.id);
 
 /** Applied to <html data-theme="…">; "lime" is the default palette in :root. */

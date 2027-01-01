@@ -1,10 +1,10 @@
 {
-  "contract": "Kokako AI (formerly Cue) \u2014 connection-first study app + school connectors + AI humanizer for students. Motto: 'Never wonder what's next.' Nothing in the workspace is shown to a real account until BOTH Google school tools (read-only Gmail, Calendar, Docs, Classroom) and an AI brain (free NVIDIA key) are connected; the sign-in page offers an explicit, clearly labelled sample preview (Sample Student, persistent 'Sample preview \u2014 not connected' banner, never converts). Setup is deliberately tiny-step: 6-step Google wizard (incl. Test users + Data Access scopes + redirect URI) and 3-step NVIDIA wizard. Landing: Discord-inspired dark indigo gradient, big uppercase display type, gradient feature panels, device-aware PWA download + Open in your browser \u2192 /login. App tone: warm editorial notebook meets modern AI; six switchable colour themes (Lime default, Ocean, Grape, Sunset, Berry, Mint). Target viewports: 1440x900 and 390x844. Constraints: installable PWA; read-only connectors; Humanizer limited to 3 free rewrites/day (30 on Plus) and for own writing only; demo modes only in the explicit sample preview or when keys are absent with clearly labelled sample data; WCAG 2.2 AA.",
+  "contract": "MindWick AI (final name; formerly Cue/Kokako) \u2014 connection-first study app + school connectors + unlimited Homework tab + AI Humanizer. Motto: 'Never wonder what's next.' Nothing in the workspace is shown to a real account until BOTH Google school tools (read-only Gmail, Calendar, Docs, Classroom) and an AI brain (free NVIDIA key) are connected; the sign-in page offers an explicit, clearly labelled sample preview (Sample Student + persistent 'Sample preview \u2014 not connected' banner, never converts). Dedicated Homework tab is unlimited (no daily cap, doesn't consume the Ask 5-help meter), with an embedded AI Humanizer and a local writing-voice learner (analyses the student's own pasted samples; no fake typing or Google Doc impersonation). Simplified navigation: desktop sidebar 6 core tabs (Today, Homework, Suggestions, Ask, Humanizer, Planner) / mobile bottom bar 5 (Today, Homework, Ask, Humanizer, Planner); Focus, Library, Connectors, Settings live in the account menu. Plus: $4.99/mo or $34.99/yr after a 1-day free trial with an in-app + email warning 8 hours before the charge; free daily limits 5 Ask helps / 3 humanizer rewrites. Landing: dark indigo Discord-style; six colour themes; installable PWA on iPhone, iPad, Samsung/Android, Chromebook, Mac, Windows, Linux. WCAG 2.2 AA.",
   "brand": {
-    "name": "Kokako AI",
+    "name": "MindWick AI",
     "motto": "Never wonder what's next.",
-    "why": "Cue AI (and Studora, Studeo, StudyMint, Nextora, Swotly, Studia and others) were already used. Kokako is a rare New Zealand forest bird; web + GitHub + npm + .ai WHOIS checks showed no AI/study product and no GitHub repo named kokako or kokako-ai, and kokako.ai was unregistered at check time.",
-    "repo": "https://github.com/Matthew-Coding-165/kokako-ai"
+    "why": "Founder chose MindWick AI \u2014 a small wick/light for the next step. Note: an unrelated Mindwick trading-education site exists at mindwick.de and trademarks/domains are not yet cleared; perform USPTO/EUIPO/IP checks and secure domains/social handles before spending on marketing. Repo renamed mindwick-ai; docs, UI, metadata, cookies, storage keys, env vars and OG image rebranded.",
+    "repo": "https://github.com/Matthew-Coding-165/mindwick-ai"
   },
   "targetViewports": [
     "1440x900",
@@ -12,16 +12,16 @@
   ],
   "accessibility": {
     "status": "pass",
-    "evidence": "axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice) re-run after the connection-first changes: 0 violations on landing, install modal, login (normal + OAuth error), two-step connect gate, all 6 Google wizard steps sampled (1, 3, 5, 6), AI setup modal (3 tiny steps), Today with the sample-preview banner, Connectors and Settings; earlier pass also covered Suggestions + report modal, Ask Kokako, Humanizer (empty + result), Planner, Focus and Library. Gate top bar uses a banner landmark (fixed region violation). Text contrast \u2265 4.5:1 for normal text, tablists with roving focus, focus-trapped modals, skip link, \u2265 24px targets, reduced-motion support."
+    "evidence": "axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice) re-run after the final MindWick changes: 0 violations on landing, install modal, login (normal + OAuth error), two-step connect gate (progress, help, Check again), Google wizard steps 1/3/5/6, AI setup modal (Paste button), Today sample preview, Homework help, Homework writing + voice + embedded Humanizer, Connectors sample preview, standalone Humanizer, Settings and the 8-hour trial warning banner + Settings plan. Earlier passes covered Suggestions + report modal, Ask MindWick, Planner, Focus and Library. Text contrast \u2265 4.5:1, tablists with roving focus, focus-trapped modals, sticky wizard bar, skip link, \u226524px targets, reduced-motion support."
   },
   "responsive": {
     "status": "pass",
-    "evidence": "scripts/e2e-mobile.mjs passed at 390x844 after the connection-first changes: 0px horizontal overflow for landing, login, connect gate, Google wizard steps 1 & 5, AI wizard, sample preview Today with banner, and every workspace page; bottom nav = Today, Suggestions, Ask, Humanizer, Planner; gate stacks two big cards with full-width buttons; Google wizard steps stack to one card with full-width copy rows and Next/Back; preview banner wraps cleanly."
+    "evidence": "scripts/e2e-mobile.mjs passed at 390x844 after all changes: 0px horizontal overflow for landing, login, connect gate, Google wizard steps 1/5/6 (sticky Back/Next bar, Paste buttons), AI wizard, Today with preview banner, Homework help, Homework writing/voice + embedded Humanizer, Suggestions, Humanizer result, Planner, Connectors, Library, Settings Look, Focus and Ask. Mobile bottom nav = Today, Homework, Ask, Humanizer, Planner; desktop sidebar hidden on mobile."
   },
   "contentStates": {
     "loading": {
       "status": "pass",
-      "evidence": "Delayed /api/dashboard 2.5s and recaptured the Now/Up-next skeleton in design-evidence/state-loading-1440.png; Humanizer shows a rewriting loading card while busy."
+      "evidence": "Delayed /api/dashboard 2.5s recaptured Now/Up-next skeleton; Humanizer shows rewriting loading card; Homework shows 'Working through your homework' loading card."
     },
     "empty": {
       "status": "pass",
@@ -37,23 +37,23 @@
     },
     "success": {
       "status": "pass",
-      "evidence": "Humanizer success captured in design-evidence/humanizer-1440.png (rewritten text, before\u2192after word counts, what changed, spotted phrases, usage counts down 3\u21922 of 3); 4th rewrite triggers upgrade (humanizer-upgrade-1440.png); Plus raises allowance to 30 and counts down. Ask answers, handed-in tasks, prep tasks and reported tests verified in scripts/e2e-smoke.mjs."
+      "evidence": "Humanizer success: rewritten text, word counts, changed phrases, usage counts down; draft + last rewrite auto-saved in localStorage and restored after switching tabs; in-flight rewrite continues in a module-level job and appears on return. 4th free rewrite triggers upgrade; Plus raises to 30/day. Homework returns a worked step-by-step answer marked Unlimited, saves to Library, 6 consecutive API calls succeed on Free without changing the Ask meter, and Writing voice produces a local profile summary (words/sentence, contractions, top words). 8-hour trial warning verified at 7 hours left in banner and Settings; demo checkout starts a 1-day trial. Ask answers, handed-in tasks, prep tasks and reported tests verified in scripts/e2e-smoke.mjs."
     },
     "permission": {
       "status": "pass",
-      "evidence": "Unauthenticated GET /app redirects to /login (asserted in E2E); /api/humanize requires a session and enforces the daily limit."
+      "evidence": "Unauthenticated GET /app redirects to /login; /api/humanize requires session and enforces daily limit; /api/homework requires session and has no daily cap (unlimited); /api/setup/* and /api/me require session; OAuth errors map to actionable login messages."
     }
   },
   "renderedEvidence": [
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/landing-hero-1440.png",
-      "observation": "Hero now shows automatic device detection: 'Detected: Mac \u00b7 Chrome. Kokako installs as an app straight from the address bar \u2014 no app store.' above the benefit note (iPhone, iPad, Android, Chromebook, Mac & Windows)."
+      "observation": "Hero now shows automatic device detection: 'Detected: Mac \u00b7 Chrome. MindWick installs as an app straight from the address bar \u2014 no app store.' above the benefit note (iPhone, iPad, Android, Chromebook, Mac & Windows)."
     },
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/landing-hero-1440.png",
-      "observation": "Discord-inspired hero: deep indigo gradient + blobs/stars, kokako. logo, nav links, 'Open Kokako' white pill, 'SCHOOL, / already sorted.' heavy uppercase + Fraunces italic lime, Now card mock with floats (Test spotted, Humanizer before/after, four source logos), 'Download for Mac' (device-aware) + 'Open in your browser' buttons and benefit note."
+      "observation": "Discord-inspired hero: deep indigo gradient + blobs/stars, mindwick. logo, nav links, 'Open MindWick' white pill, 'SCHOOL, / already sorted.' heavy uppercase + Fraunces italic lime, Now card mock with floats (Test spotted, Humanizer before/after, four source logos), 'Download for Mac' (device-aware) + 'Open in your browser' buttons and benefit note."
     },
     {
       "viewport": "1440x900",
@@ -63,12 +63,12 @@
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/landing-install-1440.png",
-      "observation": "Install sheet opened from 'Download for Mac': step-by-step install instructions for this OS, note, and 'Or open Kokako in your browser' fallback linking to /login."
+      "observation": "Install sheet opened from 'Download for Mac': step-by-step install instructions for this OS, note, and 'Or open MindWick in your browser' fallback linking to /login."
     },
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/landing-1440.png",
-      "observation": "Full landing: hero, violet Today panel, teal Suggestions panel, rose Humanizer panel (new), blue Connectors + Ask panel, pricing (Free + Kokako Plus), FAQ, 'Never wonder what's next.' final CTA, footer with GitHub link."
+      "observation": "Full landing: hero, violet Today panel, teal Suggestions panel, rose Humanizer panel (new), blue Connectors + Ask panel, pricing (Free + MindWick Plus), FAQ, 'Never wonder what's next.' final CTA, footer with GitHub link."
     },
     {
       "viewport": "1440x900",
@@ -88,12 +88,12 @@
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/humanizer-upgrade-1440.png",
-      "observation": "Upgrade dialog after the 4th free humanizer rewrite: Kokako Plus benefits incl. '30 AI humanizer rewrites a day', monthly/yearly selector, trial CTA."
+      "observation": "Upgrade dialog after the 4th free humanizer rewrite: MindWick Plus benefits incl. '30 AI humanizer rewrites a day', monthly/yearly selector, trial CTA."
     },
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/ask-answered-1440.png",
-      "observation": "Ask Kokako answer with mode tabs, demo-tutor note, rendered steps and follow-up chips."
+      "observation": "Ask MindWick answer with mode tabs, demo-tutor note, rendered steps and follow-up chips."
     },
     {
       "viewport": "1440x900",
@@ -108,7 +108,7 @@
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/settings-plan-1440.png",
-      "observation": "Settings Plan tab: Kokako Plus state plus humanizer usage meter."
+      "observation": "Settings Plan tab: MindWick Plus state plus humanizer usage meter."
     },
     {
       "viewport": "1440x900",
@@ -118,7 +118,7 @@
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/settings-1440.png",
-      "observation": "Settings AI tab: Ask Kokako + Humanizer powered by the same NVIDIA connection."
+      "observation": "Settings AI tab: Ask MindWick + Humanizer powered by the same NVIDIA connection."
     },
     {
       "viewport": "1440x900",
@@ -163,7 +163,7 @@
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/gate-1440.png",
-      "observation": "Connection gate for a real account with neither connection: 'Connect two things. Then you're in.' Two big numbered cards \u2014 1 School stuff (Gmail/Calendar/Docs/Classroom logos, 'Do this next', Connect school stuff) and 2 AI brain (free NVIDIA key, Connect AI brain) \u2014 plus read-only privacy line, signed-in email and Sign out. No workspace content rendered."
+      "observation": "Connection gate for a real account with neither connection: 'Connect two things. Then you're in.', '0 of 2 connected', two big cards \u2014 1 School stuff ('Set up Google (one time)' + phone/computer guidance) and 2 AI brain \u2014 privacy line, expandable 'Stuck connecting?' help, Check again and Sign out. No workspace content rendered."
     },
     {
       "viewport": "1440x900",
@@ -173,7 +173,7 @@
     {
       "viewport": "1440x900",
       "artifact": "design-evidence/google-guide-step5-1440.png",
-      "observation": "Google wizard step 5 of 6: 'Tick the 5 things Kokako may read' \u2014 Data Access \u2192 Add or remove scopes, five read-only scopes with individual Copy buttons (gmail.readonly, calendar.readonly, drive.readonly, classroom.courses.readonly, classroom.coursework.me.readonly), Update/Save instructions and Open Data Access button."
+      "observation": "Google wizard step 5 of 6: 'Tick the 5 things MindWick may read' \u2014 Data Access \u2192 Add or remove scopes, five read-only scopes with individual Copy buttons (gmail.readonly, calendar.readonly, drive.readonly, classroom.courses.readonly, classroom.coursework.me.readonly), Update/Save instructions and Open Data Access button."
     },
     {
       "viewport": "1440x900",
@@ -199,11 +199,41 @@
       "viewport": "390x844",
       "artifact": "design-evidence/ai-guide-390.png",
       "observation": "Mobile AI setup wizard: NVIDIA card, 3 numbered tiny steps, full-width Open NVIDIA API keys button and fine print; 0px page overflow."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/homework-1440.png",
+      "observation": "Homework tab (unlimited): header 'Homework, handled.' + 'Unlimited homework help' card, Learn-don't-just-copy integrity note, subject chips, question box, Add a photo, Help me learn, worked steps answer with Final answer x = 6, Unlimited + Demo tutor tags, Saved to your Library, side cards 'Never capped.' and 'Write it like you.'"
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/homework-writing-1440.png",
+      "observation": "Homework \u2192 Humanizer & voice: Writing voice card with own-sample textarea, Learn my voice / Clear voice, local profile summary (words, avg words/sentence, contractions %, favourite words, sentence range), then embedded AI Humanizer with 'Your voice' notice."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/trial-warning-1440.png",
+      "observation": "8-hour trial warning: coral banner across the workspace 'Free trial ends in about 7 hours. Your card will be charged $34.99/year at \u2026 unless you cancel first' + Manage or cancel; Settings Plan card shows the same trial end, charge and 'We'll warn you 8 hours before the charge.'"
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/google-guide-step6-390.png",
+      "observation": "Mobile Google wizard step 6: sticky Back footer, copyable redirect URI, Open Clients button, Client ID/secret inputs with one-tap Paste buttons; 0px overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/homework-390.png",
+      "observation": "Mobile Homework help: unlimited card, tabs, integrity note, subject chips, question, Help me learn, worked answer card, bottom nav Today/Homework/Ask/Humanizer/Planner; 0px overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/homework-writing-390.png",
+      "observation": "Mobile Homework writing: voice card + profile, embedded Humanizer with usage card; 0px overflow."
     }
   ],
   "pages": {
-    "url": "https://matthew-coding-165.github.io/kokako-ai/",
+    "url": "https://matthew-coding-165.github.io/mindwick-ai/",
     "artifact": "docs/index.html",
-    "observation": "Static GitHub Pages overview: same indigo hero, auto device detection (including Chromebook), Download/Install modal, feature cards, install table for all 6 platforms, FAQ/CTA linking to the live app's /login (connection-first: connect tools or use the explicit sample preview) and GitHub repo; privacy link verified."
+    "observation": "Static GitHub Pages overview (mindwick-ai): indigo hero with MindWick. wordmark, auto device detection including Chromebook, Download/Install modal, feature cards incl. unlimited Homework + Humanizer & voice, trial copy, links to live /login and GitHub repo; privacy link verified."
   }
 }

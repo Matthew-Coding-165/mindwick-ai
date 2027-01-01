@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { getClientConfig, toPublicUser } from "@/lib/config";
+import { getAppUrl, getClientConfig, toPublicUser } from "@/lib/config";
 import { modeForGrade } from "@/lib/format";
 import { badRequest, readJson, requireUser } from "@/lib/http";
+import { maybeSendTrialReminder } from "@/lib/reminders";
 import { updateStore } from "@/lib/store";
 
 export const runtime = "nodejs";
@@ -22,6 +23,8 @@ const GRADES = [
 export async function GET(req: Request) {
   const auth = await requireUser();
   if ("response" in auth) return auth.response;
+  // If the 1-day trial is inside its final 8 hours, email the reminder once (when email is configured).
+  await maybeSendTrialReminder(auth.user, getAppUrl(req));
   return NextResponse.json({ user: toPublicUser(auth.user), config: getClientConfig(req) });
 }
 

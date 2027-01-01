@@ -1,4 +1,4 @@
-# Kokako — production image
+# MindWick — production image
 # Works on Render, Railway, Fly.io, a VPS, or any container host with a persistent disk.
 
 FROM node:22-alpine AS deps
@@ -19,7 +19,7 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
-    KOKAKO_DATA_DIR=/app/data
+    MINDWICK_DATA_DIR=/app/data
 
 RUN addgroup -S nodejs -g 1001 && adduser -S nextjs -u 1001
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { toPublicUser, getAppUrl, isStripeConfigured } from "@/lib/config";
+import { PLUS_PRICES, TRIAL_DAYS, TRIAL_MS } from "@/lib/billing";
 import { addDays } from "@/lib/format";
 import { readJson, requireUser } from "@/lib/http";
 import { updateStore } from "@/lib/store";
@@ -7,28 +8,26 @@ import { updateStore } from "@/lib/store";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PRICES = {
-  monthly: { amount: 499, label: "Kokako Plus — monthly", interval: "month" as const, days: 30 },
-  yearly: { amount: 3499, label: "Kokako Plus — annual", interval: "year" as const, days: 365 },
-};
-
 export async function POST(req: Request) {
   const auth = await requireUser();
   if ("response" in auth) return auth.response;
   const user = auth.user;
   const body = await readJson<{ interval?: unknown }>(req);
   const interval = body?.interval === "yearly" ? "yearly" : "monthly";
-  const price = PRICES[interval];
+  const price = PLUS_PRICES[interval];
 
   if (!isStripeConfigured()) {
     const now = new Date();
     const updated = updateStore((store) => {
       const u = store.users.find((x) => x.id === user.id);
       if (!u) return null;
+      const trialEnd = new Date(now.getTime() + TRIAL_MS);
       u.plan = "plus";
       u.planInterval = interval;
       u.planStartedAt = now.toISOString();
-      u.planRenewsAt = addDays(now, price.days).toISOString();
+      u.planTrialEndsAt = trialEnd.toISOString();
+      u.planRenewsAt = addDays(trialEnd, price.days).toISOString();
+      delete u.trialReminderSentAt;
       return { ...u };
     });
     if (!updated) return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -45,12 +44,16 @@ export async function POST(req: Request) {
   params.set("metadata[userId]", user.id);
   params.set("metadata[plan]", "plus");
   params.set("metadata[interval]", interval);
+  params.set("metadata[trialDays]", String(TRIAL_DAYS));
   params.set("line_items[0][quantity]", "1");
   params.set("line_items[0][price_data][currency]", "usd");
   params.set("line_items[0][price_data][unit_amount]", String(price.amount));
   params.set("line_items[0][price_data][recurring][interval]", price.interval);
   params.set("line_items[0][price_data][product_data][name]", price.label);
-  params.set("subscription_data[trial_period_days]", "7");
+  // 1-day free trial, then charge automatically. The app warns 8 hours before the charge.
+  params.set("subscription_data[trial_period_days]", String(TRIAL_DAYS));
+  params.set("subscription_data[trial_settings][end_behavior][missing_payment_method]", "cancel");
+  params.set("payment_method_collection", "always");
   params.set("allow_promotion_codes", "true");
 
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
@@ -64,7 +67,7 @@ export async function POST(req: Request) {
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    console.error("[kokako] Stripe checkout failed", res.status, text.slice(0, 300));
+    console.error("[mindwick] Stripe checkout failed", res.status, text.slice(0, 300));
     return NextResponse.json(
       { error: "Couldn't start checkout. Check your Stripe configuration." },
       { status: 502 },

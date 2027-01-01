@@ -88,36 +88,36 @@ function actionLabel(device: Device | null): string {
 }
 
 function detectionHint(d: Device): string {
-  if (d.os === "ios") return "Tap Share → Add to Home Screen in Safari to install Kokako as an app.";
+  if (d.os === "ios") return "Tap Share → Add to Home Screen in Safari to install MindWick as an app.";
   if (d.os === "android") {
     return d.chromium
-      ? "Chrome installs Kokako as an app from the menu — or tap Download for the steps."
-      : "Open Kokako in Chrome on Android to install it as an app.";
+      ? "Chrome installs MindWick as an app from the menu — or tap Download for the steps."
+      : "Open MindWick in Chrome on Android to install it as an app.";
   }
   if (d.os === "chromeos") {
     return d.chromium
-      ? "Chrome installs Kokako from the address bar — it lands in your launcher and shelf like any app."
-      : "Open Kokako in Chrome on your Chromebook to install it as an app.";
+      ? "Chrome installs MindWick from the address bar — it lands in your launcher and shelf like any app."
+      : "Open MindWick in Chrome on your Chromebook to install it as an app.";
   }
   if (d.browser === "firefox") {
-    return "Firefox can't install web apps — open Kokako in Chrome or Edge to install it, or keep using it in your browser.";
+    return "Firefox can't install web apps — open MindWick in Chrome or Edge to install it, or keep using it in your browser.";
   }
   if (d.browser === "safari") {
     return d.os === "mac"
-      ? "Use File → Add to Dock to install Kokako as a Mac app."
-      : "Kokako installs best from Chrome or Edge on this device.";
+      ? "Use File → Add to Dock to install MindWick as a Mac app."
+      : "MindWick installs best from Chrome or Edge on this device.";
   }
-  if (d.chromium) return "Kokako installs as an app straight from the address bar — no app store.";
-  return "Kokako installs as an app from Chrome or Edge — or keep using it right in your browser.";
+  if (d.chromium) return "MindWick installs as an app straight from the address bar — no app store.";
+  return "MindWick installs as an app from Chrome or Edge — or keep using it right in your browser.";
 }
 
 function installSteps(d: Device | null): string[] {
-  if (!d) return ["Open this page in Chrome, Edge or Safari to install Kokako as an app."];
+  if (!d) return ["Open this page in Chrome, Edge or Safari to install MindWick as an app."];
   if (d.os === "ios") {
     return [
       "Open this page in Safari (not inside another app).",
       "Tap the Share button — the square with an arrow pointing up.",
-      "Scroll down, tap “Add to Home Screen”, then tap “Add”. Kokako gets its own icon and opens full-screen.",
+      "Scroll down, tap “Add to Home Screen”, then tap “Add”. MindWick gets its own icon and opens full-screen.",
     ];
   }
   if (d.os === "android") {
@@ -125,20 +125,20 @@ function installSteps(d: Device | null): string[] {
       return [
         "Open this page in Chrome on Android.",
         "Tap the ⋮ menu (top-right) → “Install app” or “Add to Home screen”.",
-        "Tap “Install”. Kokako appears on your home screen like any other app.",
+        "Tap “Install”. MindWick appears on your home screen like any other app.",
       ];
     }
     return [
       "Tap the ⋮ menu in Chrome (top-right).",
       "Tap “Install app” (or “Add to Home screen”), then confirm.",
-      "Kokako then opens full-screen from your home screen and app drawer.",
+      "MindWick then opens full-screen from your home screen and app drawer.",
     ];
   }
   if (d.os === "chromeos") {
     return [
       "Open this page in Chrome on your Chromebook.",
       "Click the install icon in the address bar — or open ⋮ → “Cast, save and share” → “Install page as app”.",
-      "Click “Install”. Kokako opens in its own window and appears in your launcher and shelf like any other app.",
+      "Click “Install”. MindWick opens in its own window and appears in your launcher and shelf like any other app.",
     ];
   }
   if (d.browser === "firefox") {
@@ -153,27 +153,27 @@ function installSteps(d: Device | null): string[] {
       return [
         "In Safari: choose File → “Add to Dock”.",
         "Or open this page in Chrome/Edge and click the install icon in the address bar.",
-        "Kokako then opens like any other app — and stays signed in.",
+        "MindWick then opens like any other app — and stays signed in.",
       ];
     }
     return [
       "In Chrome or Edge: click the install icon in the address bar — or the three-dot menu → “Cast, save and share” → “Install page as app”.",
       "In Safari (Sonoma or later): choose File → “Add to Dock”.",
-      "Kokako then opens in its own window like any other app — and stays signed in.",
+      "MindWick then opens in its own window like any other app — and stays signed in.",
     ];
   }
   if (d.os === "windows") {
     return [
       "In Chrome or Edge: click the install icon in the address bar.",
       "Or open the three-dot menu → “Apps” (or “Cast, save and share”) → “Install this site as an app”.",
-      "Kokako then opens in its own window and pins to your taskbar.",
+      "MindWick then opens in its own window and pins to your taskbar.",
     ];
   }
   if (d.os === "linux") {
     return [
       "In Chrome or Chromium: click the install icon in the address bar.",
       "Or open the three-dot menu → “Cast, save and share” → “Install page as app”.",
-      "Kokako then opens in its own window like a native app.",
+      "MindWick then opens in its own window like a native app.",
     ];
   }
   return [
@@ -268,11 +268,11 @@ export default function LandingCtas({
       <Modal
         open={installOpen}
         onClose={() => setInstallOpen(false)}
-        title={`Get Kokako on your ${device?.label ?? "device"}`}
+        title={`Get MindWick on your ${device?.label ?? "device"}`}
       >
         <div className="dk-install">
           <p className="dk-install-lede">
-            Kokako installs straight from your browser as an app — no app store, no waiting, and it stays signed in.
+            MindWick installs straight from your browser as an app — no app store, no waiting, and it stays signed in.
             {device?.mobile
               ? " It lands on your home screen and opens full-screen."
               : " It opens in its own window like any other app."}{" "}
@@ -307,7 +307,7 @@ export default function LandingCtas({
             )}
           </div>
           <a href="/login" className="btn btn--coral btn--full">
-            Or open Kokako in your browser <ArrowRight size={16} aria-hidden="true" />
+            Or open MindWick in your browser <ArrowRight size={16} aria-hidden="true" />
           </a>
         </div>
       </Modal>

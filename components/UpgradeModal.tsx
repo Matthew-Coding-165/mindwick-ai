@@ -50,7 +50,7 @@ export default function UpgradeModal() {
         return;
       }
       await refreshUser();
-      toast("Kokako Plus is active. Unlimited AI help unlocked.", "success");
+      toast("MindWick Plus is active. Unlimited AI help unlocked.", "success");
       closeUpgrade();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't start your trial. Please try again.");
@@ -59,7 +59,7 @@ export default function UpgradeModal() {
   }
 
   return (
-    <Modal open={upgradeOpen} onClose={closeUpgrade} title={isPlus ? "You're on Kokako Plus" : "Unlock Kokako Plus"} size="md">
+    <Modal open={upgradeOpen} onClose={closeUpgrade} title={isPlus ? "You're on MindWick Plus" : "Unlock MindWick Plus"} size="md">
       {isPlus ? (
         <div className="upgrade-done">
           <div className="upgrade-done-icon" aria-hidden="true">
@@ -77,7 +77,7 @@ export default function UpgradeModal() {
         <>
           <div className="upgrade-hero">
             <div className="upgrade-badge">
-              <Sparkles size={15} aria-hidden="true" /> Kokako Plus
+              <Sparkles size={15} aria-hidden="true" /> MindWick Plus
             </div>
             <p className="upgrade-lede">
               {upgradeReason ||
@@ -126,15 +126,15 @@ export default function UpgradeModal() {
           ) : null}
 
           <button type="button" className="btn btn--coral btn--full" onClick={startTrial} disabled={busy}>
-            {busy ? "Opening checkout…" : "Start 7-day free trial"}
+            {busy ? "Opening checkout…" : "Start 1-day free trial"}
             {!busy && <ArrowRight size={18} aria-hidden="true" />}
           </button>
 
           <p className="upgrade-fineprint">
             <ShieldCheck size={14} aria-hidden="true" />
             {config.stripeConfigured
-              ? "Secure checkout by Stripe. 7 days free, then billed automatically. Cancel anytime."
-              : "Demo mode: activates instantly without a card. Add Stripe keys to accept live payments."}
+              ? "Secure checkout by Stripe. 1 day free, then billed automatically. We'll remind you 8 hours before the charge. Cancel anytime."
+              : "Demo mode: starts a 1-day free trial instantly without a card. We'll warn you 8 hours before the charge."}
           </p>
         </>
       )}

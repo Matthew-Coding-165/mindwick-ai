@@ -52,16 +52,16 @@ export async function POST(req: Request) {
       signal: AbortSignal.timeout(60_000),
     });
   } catch (error) {
-    console.error("[kokako] NVIDIA key test failed", error);
+    console.error("[mindwick] NVIDIA key test failed", error);
     return NextResponse.json(
-      { error: "Kokako couldn't reach NVIDIA just now. Check your internet connection and try again." },
+      { error: "MindWick couldn't reach NVIDIA just now. Check your internet connection and try again." },
       { status: 502 },
     );
   }
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    console.error("[kokako] NVIDIA key test rejected", res.status, text.slice(0, 300));
+    console.error("[mindwick] NVIDIA key test rejected", res.status, text.slice(0, 300));
     let message: string;
     if (res.status === 401 || res.status === 403) {
       message =
@@ -90,9 +90,9 @@ export async function POST(req: Request) {
     const raw = data.choices?.[0]?.message?.content;
     content = Array.isArray(raw) ? raw.map((part) => part.text ?? "").join("") : (raw ?? "");
   } catch (error) {
-    console.error("[kokako] NVIDIA key test returned invalid JSON", error);
+    console.error("[mindwick] NVIDIA key test returned invalid JSON", error);
     return NextResponse.json(
-      { error: "NVIDIA replied in a way Kokako didn't understand. Try again in a moment." },
+      { error: "NVIDIA replied in a way MindWick didn't understand. Try again in a moment." },
       { status: 502 },
     );
   }

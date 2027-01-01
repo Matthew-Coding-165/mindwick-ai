@@ -31,10 +31,10 @@ export async function POST(req: Request) {
   const topic = typeof body.topic === "string" ? body.topic.trim().slice(0, 80) : "";
   const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 600) : "";
 
-  if (!school) return badRequest("Add your school so Kokako can tailor the test shape.");
+  if (!school) return badRequest("Add your school so MindWick can tailor the test shape.");
   if (!GRADES.includes(grade)) return badRequest("Choose a grade from Grade 4 to Grade 12.");
   if (!(SUBJECTS as readonly string[]).includes(subject)) return badRequest("Choose a subject.");
-  if (!topic) return badRequest("Tell Kokako what the test is on — for example, animals.");
+  if (!topic) return badRequest("Tell MindWick what the test is on — for example, animals.");
 
   let testDate: string | null = null;
   if (typeof body.testDate === "string" && body.testDate.trim()) {

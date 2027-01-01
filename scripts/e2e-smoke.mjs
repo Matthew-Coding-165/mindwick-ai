@@ -1,5 +1,5 @@
 /**
- * Kokako end-to-end smoke test (desktop).
+ * MindWick end-to-end smoke test (desktop).
  * Requires: production server running at http://localhost:3000 and a clean demo store.
  * Run: node scripts/e2e-smoke.mjs
  */
@@ -65,8 +65,8 @@ try {
   const landingTitle = await page.title();
   const landingDescription = await page.locator('meta[name="description"]').getAttribute("content");
   check(
-    /Kokako AI/.test(landingTitle) && /Kokako AI/.test(landingDescription ?? ""),
-    `Landing is search-ready: title + description name Kokako AI (${landingTitle})`,
+    /MindWick AI/.test(landingTitle) && /MindWick AI/.test(landingDescription ?? ""),
+    `Landing is search-ready: title + description name MindWick AI (${landingTitle})`,
   );
   const structuredData = await page.evaluate(() => {
     const el = document.querySelector('script[type="application/ld+json"]');
@@ -120,9 +120,9 @@ try {
   const installDialog = page.getByRole("dialog");
   await installDialog.waitFor({ timeout: 6000 });
   check(
-    /Get Kokako on /.test(await installDialog.locator("h2").innerText()) &&
-      (await installDialog.innerText()).includes("Or open Kokako in your browser") &&
-      (await installDialog.getByRole("link", { name: /Or open Kokako in your browser/i }).getAttribute("href")) === "/login",
+    /Get MindWick on /.test(await installDialog.locator("h2").innerText()) &&
+      (await installDialog.innerText()).includes("Or open MindWick in your browser") &&
+      (await installDialog.getByRole("link", { name: /Or open MindWick in your browser/i }).getAttribute("href")) === "/login",
     "Download button opens device-specific install steps plus a sign-in browser fallback",
   );
   await page.screenshot({ path: `${EVIDENCE}/landing-install-1440.png` });
@@ -147,7 +147,7 @@ try {
   await cbDialog.waitFor({ timeout: 6000 });
   const cbDialogText = await cbDialog.innerText();
   check(
-    cbDialogText.includes("Get Kokako on your Chromebook") && /launcher and shelf/i.test(cbDialogText),
+    cbDialogText.includes("Get MindWick on your Chromebook") && /launcher and shelf/i.test(cbDialogText),
     "Chromebook install sheet explains installing from the address bar into the Launcher and shelf",
   );
   await cbPage.screenshot({ path: `${EVIDENCE}/landing-chromebook-install.png` });
@@ -191,8 +191,11 @@ try {
   seeded.sessions.s_gate_2 = "u_gate_2";
   writeStoreFile(seeded);
 
-  const gateCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await gateCtx.addCookies([{ name: "kokako_session", value: "s_gate_1", url: BASE }]);
+  const gateCtx = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  await gateCtx.addCookies([{ name: "mindwick_session", value: "s_gate_1", url: BASE }]);
   const gatePage = await gateCtx.newPage();
   await gatePage.goto(`${BASE}/app`, { waitUntil: "networkidle" });
   await gatePage.locator(".gate-card").waitFor({ timeout: 10000 });
@@ -204,18 +207,21 @@ try {
   check(
     (await gatePage.locator(".now-card").count()) === 0 &&
       (await gatePage.locator(".gate-steps > section").count()) === 2 &&
-      (await gatePage.locator(".gate-next-tag").innerText()).trim() === "Do this next",
-    "Nothing from the workspace is shown before connecting; the gate points at the next step",
+      (await gatePage.locator(".gate-next-tag").innerText()).trim() === "Do this next" &&
+      gateText.includes("0 of 2 connected.") &&
+      gateText.includes("Stuck connecting?"),
+    "Nothing from the workspace is shown before connecting; the gate shows progress, next step and help",
   );
   await gatePage.screenshot({ path: `${EVIDENCE}/gate-1440.png` });
 
-  await gatePage.getByRole("button", { name: /Connect school stuff/i }).click();
+  await gatePage.getByRole("button", { name: /Set up Google/i }).click();
   const googleGuide = gatePage.getByRole("dialog");
   await googleGuide.waitFor();
   check(
     (await googleGuide.innerText()).includes("Step 1 of 6") &&
-      (await googleGuide.innerText()).includes("Make a free Google project"),
-    "Google setup opens a one-thing-at-a-time 6-step wizard",
+      (await googleGuide.innerText()).includes("Make a free Google project") &&
+      /phone or iPad/i.test(await googleGuide.innerText()),
+    "Google setup opens a one-thing-at-a-time 6-step wizard with phone/iPad guidance",
   );
   await googleGuide.getByRole("button", { name: "Next", exact: true }).click();
   check(
@@ -223,38 +229,60 @@ try {
       (await googleGuide.locator(".setup-api-link").count()) === 4,
     "Google wizard step 2 links the 4 APIs to enable",
   );
-  await googleGuide.getByRole("button", { name: "Next", exact: true }).click();
-  check((await googleGuide.innerText()).includes("Tell Google who Kokako is"), "Google wizard step 3 covers the consent screen");
-  await googleGuide.getByRole("button", { name: "Next", exact: true }).click();
-  const testUserStep = await googleGuide.innerText();
+
+  // A phone reloading mid-setup should resume at the same step (progress is in sessionStorage).
+  await gatePage.reload({ waitUntil: "networkidle" });
+  await gatePage.locator(".gate-card").waitFor({ timeout: 10000 });
+  await gatePage.getByRole("button", { name: /Set up Google/i }).click();
+  const resumedGuide = gatePage.getByRole("dialog");
+  await resumedGuide.waitFor();
+  await resumedGuide.getByText("Step 2 of 6").waitFor({ timeout: 5000 });
+  check(
+    (await resumedGuide.innerText()).includes("Turn on 4 school tools"),
+    "Google wizard resumes at the saved step after a phone-style page reload",
+  );
+  const googleGuideRef = resumedGuide;
+  await googleGuideRef.getByRole("button", { name: "Next", exact: true }).click();
+  check((await googleGuideRef.innerText()).includes("Tell Google who MindWick is"), "Google wizard step 3 covers the consent screen");
+  await googleGuideRef.getByRole("button", { name: "Next", exact: true }).click();
+  const testUserStep = await googleGuideRef.innerText();
   check(
     testUserStep.includes("Add your email as a test user") && /once a week/i.test(testUserStep),
     "Google wizard step 4 adds the user as a test user and explains the 7-day reconnect",
   );
-  await googleGuide.getByRole("button", { name: "Next", exact: true }).click();
-  const scopeStep = await googleGuide.innerText();
+  await googleGuideRef.getByRole("button", { name: "Next", exact: true }).click();
+  const scopeStep = await googleGuideRef.innerText();
   check(
-    scopeStep.includes("Tick the 5 things Kokako may read") &&
-      (await googleGuide.locator(".setup-scope-row").count()) === 5 &&
+    scopeStep.includes("Tick the 5 things MindWick may read") &&
+      (await googleGuideRef.locator(".setup-scope-row").count()) === 5 &&
       scopeStep.includes("gmail.readonly") &&
       scopeStep.includes("classroom.coursework.me.readonly") &&
       scopeStep.includes("Manually add scopes"),
     "Google wizard step 5 includes the Data Access read-only scopes that were previously missing",
   );
   await gatePage.screenshot({ path: `${EVIDENCE}/google-guide-step5-1440.png` });
-  await googleGuide.getByRole("button", { name: "Next", exact: true }).click();
+  await googleGuideRef.getByRole("button", { name: "Next", exact: true }).click();
   check(
-    (await googleGuide.innerText()).includes("Make a sign-in key") &&
-      (await googleGuide.locator(".setup-copy-row code").innerText()).endsWith("/api/auth/google/callback") &&
-      (await googleGuide.locator("#google-client-id").count()) === 1 &&
-      (await googleGuide.locator("#google-client-secret").count()) === 1,
+    (await googleGuideRef.innerText()).includes("Make a sign-in key") &&
+      (await googleGuideRef.locator(".setup-copy-row code").innerText()).endsWith("/api/auth/google/callback") &&
+      (await googleGuideRef.locator("#google-client-id").count()) === 1 &&
+      (await googleGuideRef.locator("#google-client-secret").count()) === 1,
     "Google wizard step 6 copies the exact redirect URI and collects Client ID + secret",
   );
+  await gatePage.evaluate(() => navigator.clipboard.writeText("12345-paste.apps.googleusercontent.com"));
+  await googleGuideRef.getByRole("button", { name: "Paste Client ID" }).click();
+  await gatePage.waitForFunction(
+    () => document.querySelector("#google-client-id")?.value === "12345-paste.apps.googleusercontent.com",
+    null,
+    { timeout: 5000 },
+  );
+  check(true, "Google wizard Paste button fills Client ID from the clipboard");
   await gatePage.screenshot({ path: `${EVIDENCE}/google-guide-step6-1440.png` });
-  await googleGuide.getByRole("button", { name: /Back/ }).click();
-  check((await googleGuide.innerText()).includes("Step 5 of 6"), "Google wizard Back returns to the previous step");
-  await googleGuide.getByRole("button", { name: "Close dialog" }).click();
-  await googleGuide.waitFor({ state: "detached" });
+  await googleGuideRef.getByRole("button", { name: /Back/ }).click();
+  check((await googleGuideRef.innerText()).includes("Step 5 of 6"), "Google wizard Back returns to the previous step");
+  await googleGuideRef.getByRole("button", { name: "Close dialog" }).click();
+  await googleGuideRef.waitFor({ state: "detached" });
+  await gatePage.evaluate(() => sessionStorage.removeItem("mindwick_google_setup_v1"));
 
   await gatePage.getByRole("button", { name: /Connect AI brain/i }).click();
   const aiGuide = gatePage.getByRole("dialog");
@@ -272,21 +300,30 @@ try {
     /trial/i.test(aiGuideText) && /saves prompts/i.test(aiGuideText) && /40 questions a minute/i.test(aiGuideText),
     "AI setup states NVIDIA's trial limits and prompt logging in plain words",
   );
+  await gatePage.evaluate(() => navigator.clipboard.writeText("nvapi-paste-test"));
+  await aiGuide.getByRole("button", { name: "Paste", exact: true }).click();
+  await gatePage.waitForFunction(
+    () => document.querySelector("#nvidia-api-key")?.value === "nvapi-paste-test",
+    null,
+    { timeout: 5000 },
+  );
+  check(true, "AI setup Paste button fills the key field from the clipboard");
   await gatePage.screenshot({ path: `${EVIDENCE}/ai-guide-step1-1440.png` });
   await aiGuide.getByRole("button", { name: "Close dialog" }).click();
   await aiGuide.waitFor({ state: "detached" });
   await gateCtx.close();
 
   const gateCtx2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await gateCtx2.addCookies([{ name: "kokako_session", value: "s_gate_2", url: BASE }]);
+  await gateCtx2.addCookies([{ name: "mindwick_session", value: "s_gate_2", url: BASE }]);
   const gatePage2 = await gateCtx2.newPage();
   await gatePage2.goto(`${BASE}/app`, { waitUntil: "networkidle" });
   await gatePage2.locator(".gate-steps > section.is-done").first().waitFor({ timeout: 10000 });
   check(
     (await gatePage2.locator(".gate-steps > section.is-done").count()) === 1 &&
       (await gatePage2.locator(".gate-next-tag").innerText()).trim() === "Do this next" &&
-      (await gatePage2.locator(".gate-card").innerText()).includes("Connected as gate2@example.com"),
-    "With Google connected, the gate confirms it and points straight at the AI step",
+      (await gatePage2.locator(".gate-card").innerText()).includes("Connected as gate2@example.com") &&
+      (await gatePage2.locator(".gate-card").innerText()).includes("1 of 2 connected."),
+    "With Google connected, the gate confirms it, shows 1 of 2 and points at the AI step",
   );
   await gatePage2.screenshot({ path: `${EVIDENCE}/gate-google-done-1440.png` });
   await gatePage2.getByRole("button", { name: /Connect AI brain/i }).click();
@@ -317,8 +354,9 @@ try {
   await page.locator(".now-first-text").waitFor();
   check(
     (await page.locator(".page-greeting").innerText()).includes("Sample preview.") &&
-      (await page.locator(".side-user-text").innerText()).includes("Sample Student"),
-    "Sample preview is a clearly labelled Sample Student, not a fake real student",
+      (await page.locator(".side-user-text").innerText()).includes("Sample Student") &&
+      (await page.locator(".side-nav .side-link").count()) === 6,
+    "Sample preview is labelled Sample Student and the sidebar is simplified to 6 core tabs",
   );
 
   const firstStep = (await page.locator(".now-first-text").innerText()).trim();
@@ -344,6 +382,71 @@ try {
   );
   await page.screenshot({ path: `${EVIDENCE}/today-school-1440.png`, fullPage: true });
   await page.getByRole("tab", { name: "Now" }).click();
+  await page.locator(".now-card").waitFor();
+
+  /* 1C. Dedicated Homework tab — unlimited, with Humanizer + writing voice */
+  await page.locator(".side-nav").getByRole("link", { name: "Homework" }).click();
+  await page.waitForURL("**/app/homework");
+  await page.locator(".homework-card").waitFor({ timeout: 10000 });
+  check(
+    (await page.locator(".page-head").innerText()).includes("Homework, handled.") &&
+      (await page.locator(".page-head").innerText()).includes("Unlimited homework help"),
+    "Dedicated Homework tab is in the nav and clearly labelled unlimited",
+  );
+  await page.locator(".sample-chip").filter({ hasText: "Solve 2x + 5 = 17" }).click();
+  await page.getByRole("button", { name: /Help me learn/i }).click();
+  await page.locator(".answer-card .prose-mindwick").waitFor({ timeout: 15000 });
+  const homeworkAnswer = await page.locator(".answer-card").innerText();
+  check(
+    homeworkAnswer.includes("Final answer") &&
+      /x\s*=\s*6/.test(homeworkAnswer) &&
+      homeworkAnswer.includes("Unlimited") &&
+      homeworkAnswer.includes("Saved to your Library"),
+    "Homework tab returns a worked step-by-step answer marked Unlimited and saves it to the Library",
+  );
+
+  const aiBeforeHomework = await (await context.request.get(`${BASE}/api/me`)).json();
+  let homeworkStatuses = [];
+  for (let i = 0; i < 6; i += 1) {
+    const hwRes = await context.request.post(`${BASE}/api/homework`, {
+      data: { subject: "Math", question: "Solve 2x + 5 = 17" },
+    });
+    homeworkStatuses.push(hwRes.status());
+  }
+  const aiAfterHomework = await (await context.request.get(`${BASE}/api/me`)).json();
+  check(
+    homeworkStatuses.every((status) => status === 200) &&
+      aiAfterHomework.user.aiUsesCount === aiBeforeHomework.user.aiUsesCount,
+    "Homework help is unlimited (6 calls in a row succeed on Free) and does not consume the Ask meter",
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(120);
+  await page.screenshot({ path: `${EVIDENCE}/homework-1440.png`, fullPage: true });
+
+  await page.getByRole("tab", { name: /Humanizer & voice/ }).click();
+  await page.locator(".voice-card").waitFor();
+  await page.locator("#voice-sample").fill(
+    "I really like biology because it explains how living things work. I don't always understand the diagrams at first, but I keep asking questions until they make sense. My favourite part is learning about cells and how they talk to each other.",
+  );
+  await page.getByRole("button", { name: /Learn my voice/i }).click();
+  await page.locator(".voice-profile").waitFor({ timeout: 5000 });
+  const voiceProfileText = await page.locator(".voice-profile").innerText();
+  check(
+    voiceProfileText.includes("How you write") &&
+      /words\/sentence/i.test(voiceProfileText) &&
+      /contractions/i.test(voiceProfileText) &&
+      (await page.locator(".humanize-card").isVisible()),
+    "Homework Writing tab analyses the student's own sample and embeds the AI Humanizer",
+  );
+  check(
+    await page.evaluate(() => Object.keys(localStorage).some((key) => key.startsWith("mindwick_voice_v1:"))),
+    "Writing voice profile is saved locally per user",
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(120);
+  await page.screenshot({ path: `${EVIDENCE}/homework-writing-1440.png`, fullPage: true });
+  await page.locator(".side-nav").getByRole("link", { name: "Today" }).click();
+  await page.waitForURL("**/app");
   await page.locator(".now-card").waitFor();
 
   /* 2. Quick capture */
@@ -375,6 +478,10 @@ try {
     (await page.locator(".usage-card-top").innerText()).includes("3 of 3 rewrites left today"),
     "Humanizer starts with 3 free rewrites today",
   );
+  check(
+    await page.locator(".humanize-voice-active").isVisible(),
+    "Standalone Humanizer shows that the saved writing voice will be used",
+  );
   await page.getByRole("button", { name: /Try an example/i }).click();
   const humanizeSample = await page.locator("#humanize-input").inputValue();
   check(/delve into|fast-paced world/.test(humanizeSample), "Humanizer example loads a stiff AI-sounding draft");
@@ -395,10 +502,46 @@ try {
     { timeout: 8000 },
   );
   check(true, "Humanizer usage counts down after a rewrite");
+  check(
+    (await page.locator(".humanize-meta").innerText()).includes("Auto-saved on this device"),
+    "Humanizer tells the user the draft is auto-saved on this device",
+  );
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${EVIDENCE}/humanizer-1440.png`, fullPage: true });
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  // Leaving the Humanizer tab and coming back must not reset the draft or the rewrite.
+  await page.locator(".side-nav").getByRole("link", { name: "Planner" }).click();
+  await page.waitForURL("**/app/planner");
+  await page.locator(".side-nav").getByRole("link", { name: "Humanizer" }).click();
+  await page.waitForURL("**/app/humanizer");
+  await page.locator(".humanize-output").waitFor({ timeout: 8000 });
+  check(
+    (await page.locator("#humanize-input").inputValue()) === humanizeSample &&
+      (await page.locator(".humanize-output").innerText()) === humanized,
+    "Humanizer draft and rewrite persist after leaving and returning to the tab",
+  );
+
+  // A rewrite started before switching tabs should finish in the background and show on return.
+  await page.route("**/api/humanize", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+  await page.getByRole("button", { name: /Humanize my writing/i }).click();
+  await page.locator(".side-nav").getByRole("link", { name: "Today" }).click();
+  await page.waitForURL("**/app");
+  await page.waitForTimeout(500);
+  await page.locator(".side-nav").getByRole("link", { name: "Humanizer" }).click();
+  await page.waitForURL("**/app/humanizer");
+  await page.locator(".humanize-output").waitFor({ timeout: 10000 });
+  await page.waitForFunction(
+    () => document.querySelector(".usage-card-top")?.textContent?.includes("1 of 3 rewrites left today"),
+    null,
+    { timeout: 8000 },
+  );
+  await page.unroute("**/api/humanize");
+  check(true, "A rewrite keeps running in the background after leaving the tab and appears when returning");
+
+  for (let attempt = 0; attempt < 1; attempt += 1) {
     const okResponse = page.waitForResponse(
       (res) => res.url().includes("/api/humanize") && res.status() === 200,
       { timeout: 10000 },
@@ -431,13 +574,13 @@ try {
   await page.keyboard.press("Escape");
   await page.waitForTimeout(200);
 
-  /* 4. Ask Kokako + free cap + demo upgrade */
-  await page.locator(".side-nav").getByRole("link", { name: /Ask Kokako/ }).click();
+  /* 4. Ask MindWick + free cap + demo upgrade */
+  await page.locator(".side-nav").getByRole("link", { name: /Ask MindWick/ }).click();
   await page.waitForURL("**/app/ask");
   await page.locator(".ask-card").waitFor();
-  await page.getByRole("button", { name: "Solve 2x + 5 = 17" }).click();
+  await page.locator(".sample-chip").filter({ hasText: "Solve 2x + 5 = 17" }).click();
   await page.getByRole("button", { name: /Help me learn/i }).click();
-  await page.locator(".answer-card .prose-kokako").waitFor({ timeout: 10000 });
+  await page.locator(".answer-card .prose-mindwick").waitFor({ timeout: 10000 });
   const answer = await page.locator(".answer-card").innerText();
   check(
     answer.includes("Final answer") && /x\s*=\s*6/.test(answer),
@@ -454,7 +597,7 @@ try {
 
   await page.getByRole("button", { name: "Quiz me", exact: true }).click();
   await page.waitForFunction(
-    () => document.querySelector(".answer-card .prose-kokako")?.textContent?.includes("Quick quiz — Linear equations"),
+    () => document.querySelector(".answer-card .prose-mindwick")?.textContent?.includes("Quick quiz — Linear equations"),
     { timeout: 10000 },
   );
   check(true, "Follow-up 'Quiz me' generates a quiz and uses the next help");
@@ -468,7 +611,7 @@ try {
     await page.getByRole("button", { name: /Help me learn/i }).click();
     await okResponse;
     await page.waitForFunction(
-      () => document.querySelector(".answer-card .prose-kokako")?.textContent?.includes("Photosynthesis"),
+      () => document.querySelector(".answer-card .prose-mindwick")?.textContent?.includes("Photosynthesis"),
       null,
       { timeout: 10000 },
     );
@@ -483,17 +626,17 @@ try {
   await limitedResponse;
   const upgrade = page.getByRole("dialog");
   await upgrade.waitFor({ timeout: 8000 });
-  check((await upgrade.innerText()).includes("Unlock Kokako Plus"), "6th AI help of the day triggers the upgrade dialog");
+  check((await upgrade.innerText()).includes("Unlock MindWick Plus"), "6th AI help of the day triggers the upgrade dialog");
   await page.screenshot({ path: `${EVIDENCE}/upgrade-modal-1440.png` });
 
-  await upgrade.getByRole("button", { name: /Start 7-day free trial/i }).click();
+  await upgrade.getByRole("button", { name: /Start 1-day free trial/i }).click();
   await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10000 });
-  await waitText(page.locator(".toast"), "Kokako Plus is active");
+  await waitText(page.locator(".toast"), "MindWick Plus is active");
   await page.waitForFunction(
     () => document.querySelector(".usage-card")?.textContent?.includes("Unlimited AI help"),
     { timeout: 8000 },
   );
-  check(true, "Demo checkout activates Kokako Plus and removes the cap");
+  check(true, "Demo checkout activates MindWick Plus and removes the cap");
 
   const upgradedAsk = page.waitForResponse(
     (res) => res.url().includes("/api/ai/ask") && res.status() === 200,
@@ -502,19 +645,19 @@ try {
   await page.getByRole("button", { name: /Help me learn/i }).click();
   await upgradedAsk;
   await page.waitForFunction(
-    () => document.querySelector(".answer-card .prose-kokako")?.textContent?.includes("Photosynthesis"),
+    () => document.querySelector(".answer-card .prose-mindwick")?.textContent?.includes("Photosynthesis"),
     null,
     { timeout: 10000 },
   );
   check(true, "AI help succeeds after upgrading");
 
-  // Kokako Plus raises the Humanizer allowance to 30 a day.
+  // MindWick Plus raises the Humanizer allowance to 30 a day.
   await page.locator(".side-nav").getByRole("link", { name: "Humanizer" }).click();
   await page.waitForURL("**/app/humanizer");
   await page.locator(".humanize-card").waitFor();
   check(
     (await page.locator(".usage-card-top").innerText()).includes("27 of 30 rewrites left today"),
-    "Kokako Plus raises the humanizer allowance to 30 a day",
+    "MindWick Plus raises the humanizer allowance to 30 a day",
   );
   await page.getByRole("button", { name: /Try an example/i }).click();
   const plusHumanize = page.waitForResponse(
@@ -605,7 +748,7 @@ try {
   await page.locator(".suggestion-card").first().waitFor({ timeout: 15000 });
   const animalCard = page.locator(".suggestion-card").filter({ hasText: "Science test on animals" }).first();
   check(
-    (await animalCard.locator("h3").innerText()).includes("Kokako assumes you have an upcoming Science test on animals"),
+    (await animalCard.locator("h3").innerText()).includes("MindWick assumes you have an upcoming Science test on animals"),
     "Suggestions infers the upcoming Science test on animals",
   );
   check((await animalCard.locator(".evidence-row").count()) >= 5, "Suggestion cites 5+ clues across Gmail, Calendar, Docs and Classroom");
@@ -629,7 +772,7 @@ try {
   );
   check(await animalCard.getByRole("button", { name: /Prep tasks added/i }).isVisible(), "Prep task button confirms success");
 
-  await page.getByRole("button", { name: /Kokako missed a test/i }).click();
+  await page.getByRole("button", { name: /MindWick missed a test/i }).click();
   const reportDialog = page.getByRole("dialog");
   await reportDialog.waitFor();
   await reportDialog.getByLabel("School").fill("Northgate High");
@@ -699,7 +842,11 @@ try {
   await page.getByRole("tab", { name: "You" }).click();
   await page.getByRole("tab", { name: "Plan" }).click();
   await page.locator(".plan-card-settings").waitFor();
-  check((await page.locator(".plan-card-settings").innerText()).includes("Kokako Plus"), "Settings reflects the active Plus plan");
+  check(
+    (await page.locator(".plan-card-settings").innerText()).includes("MindWick Plus") &&
+      (await page.locator(".plan-card-settings .trial-plan-note").innerText()).includes("1-day free trial is active"),
+    "Settings reflects the active Plus plan and its 1-day free trial",
+  );
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${EVIDENCE}/settings-plan-1440.png`, fullPage: true });
   await page.getByRole("tab", { name: "You" }).click();
@@ -780,6 +927,31 @@ try {
     googleSave.status === 200 && googleSave.body.config?.googleConfigured === true,
     "Google credentials can be saved from inside the app without editing files",
   );
+
+  // 8-hour trial warning: move the demo trial to 7 hours from now and reload Settings → Plan.
+  const trialStore = readStoreFile();
+  const demoUser = trialStore.users.find((u) => u.email === "sample@preview.mindwick.ai");
+  check(
+    Boolean(demoUser && demoUser.plan === "plus" && demoUser.planTrialEndsAt),
+    "Demo upgrade starts a 1-day trial with a trial-end timestamp",
+  );
+  demoUser.planTrialEndsAt = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString();
+  writeStoreFile(trialStore);
+  await page.goto(`${BASE}/app/settings?tab=plan`, { waitUntil: "networkidle" });
+  await page.locator(".trial-banner").waitFor({ timeout: 8000 });
+  const trialBanner = await page.locator(".trial-banner").innerText();
+  check(
+    /Free trial ends in about 7 hours/i.test(trialBanner) &&
+      /\$4\.99\/month|\$34\.99\/year/.test(trialBanner) &&
+      /Manage or cancel/i.test(trialBanner),
+    "8-hour warning banner shows hours left, the charge amount and a cancel link",
+  );
+  const trialPlanText = await page.locator(".plan-card-settings").innerText();
+  check(
+    /Trial ends in about 7 hours/i.test(trialPlanText) && /8 hours before the charge/i.test(trialPlanText),
+    "Settings → Plan shows the trial end, charge and 8-hour reminder",
+  );
+  await page.screenshot({ path: `${EVIDENCE}/trial-warning-1440.png`, fullPage: true });
 
   // Optional: verify the exact NVIDIA request payload against a local mock when the server was
   // started with NVIDIA_BASE_URL=http://127.0.0.1:3999/v1 (run with MOCK_NVIDIA=1).

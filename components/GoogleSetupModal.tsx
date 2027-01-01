@@ -32,6 +32,7 @@ const SCOPES: Array<{ key: string; label: string; url: string }> = [
 ];
 
 const STEP_COUNT = 6;
+const SESSION_KEY = "mindwick_google_setup_v1";
 
 export default function GoogleSetupModal({
   open,
@@ -49,10 +50,29 @@ export default function GoogleSetupModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
+  const [restored, setRestored] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(0);
 
   const redirectUri = `${config.appUrl.replace(/\/+$/, "")}/api/auth/google/callback`;
+
+  // Restore the step (and Client ID) if the phone reloaded the page while you were in Google Cloud.
+  useEffect(() => {
+    if (!open) return;
+    try {
+      const raw = window.sessionStorage.getItem(SESSION_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as { step?: unknown; clientId?: unknown };
+        if (typeof saved.step === "number" && Number.isFinite(saved.step)) {
+          setStep(Math.max(0, Math.min(STEP_COUNT - 1, Math.round(saved.step))));
+        }
+        if (typeof saved.clientId === "string") setClientId(saved.clientId);
+      }
+    } catch {
+      // Private mode / bad JSON — start from step 1.
+    }
+    setRestored(true);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -60,13 +80,35 @@ export default function GoogleSetupModal({
     previousStep.current = step;
   }, [step, open]);
 
+  useEffect(() => {
+    if (!open || !restored) return;
+    try {
+      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ step, clientId }));
+    } catch {
+      // Storage unavailable — wizard still works for this visit.
+    }
+  }, [open, restored, step, clientId]);
+
   function close() {
     if (busy) return;
     setError("");
     setCopied(null);
-    setStep(0);
-    previousStep.current = 0;
     onClose();
+  }
+
+  async function pasteField(field: "id" | "secret") {
+    setError("");
+    try {
+      const pasted = (await navigator.clipboard.readText()).trim();
+      if (!pasted) {
+        toast("Clipboard is empty. Copy the value from Google Cloud first, then tap Paste.", "default");
+        return;
+      }
+      if (field === "id") setClientId(pasted);
+      else setClientSecret(pasted);
+    } catch {
+      toast("Couldn't read the clipboard — long-press the box and tap Paste.", "default");
+    }
   }
 
   async function copyText(value: string, key: string, message: string) {
@@ -112,6 +154,11 @@ export default function GoogleSetupModal({
         body: JSON.stringify({ clientId: id, clientSecret: secret }),
       });
       await refreshUser();
+      try {
+        window.sessionStorage.removeItem(SESSION_KEY);
+      } catch {
+        // ignore
+      }
       toast("Google setup saved. Taking you to Google to approve read-only access…", "success");
       window.location.href = `/api/auth/google?next=${encodeURIComponent(next)}`;
     } catch (err) {
@@ -127,6 +174,27 @@ export default function GoogleSetupModal({
           <div className="setup-progress-top">
             <span className="setup-progress-label">Step {step + 1} of {STEP_COUNT}</span>
             <span className="setup-progress-time">about 5 minutes · only once</span>
+            {step > 0 && (
+              <button
+                type="button"
+                className="setup-startover"
+                onClick={() => {
+                  setStep(0);
+                  setClientId("");
+                  setClientSecret("");
+                  setError("");
+                  setCopied(null);
+                  try {
+                    window.sessionStorage.removeItem(SESSION_KEY);
+                  } catch {
+                    // ignore
+                  }
+                }}
+                disabled={busy}
+              >
+                Start over
+              </button>
+            )}
           </div>
           <div className="setup-progress-track" aria-hidden="true">
             <span style={{ width: `${((step + 1) / STEP_COUNT) * 100}%` }} />
@@ -141,9 +209,9 @@ export default function GoogleSetupModal({
             <h3 id="google-step-title" ref={headingRef} tabIndex={-1} className="setup-step-title">
               {step === 0 && "Make a free Google project"}
               {step === 1 && "Turn on 4 school tools"}
-              {step === 2 && "Tell Google who Kokako is"}
+              {step === 2 && "Tell Google who MindWick is"}
               {step === 3 && "Add your email as a test user"}
-              {step === 4 && "Tick the 5 things Kokako may read"}
+              {step === 4 && "Tick the 5 things MindWick may read"}
               {step === 5 && "Make a sign-in key — then paste it here"}
             </h3>
 
@@ -154,7 +222,7 @@ export default function GoogleSetupModal({
                   credit card</strong>.
                 </p>
                 <p>
-                  Click the button, type <strong>Kokako</strong> as the project name, and click <strong>Create</strong>.
+                  Click the button, type <strong>MindWick</strong> as the project name, and click <strong>Create</strong>.
                 </p>
                 <a
                   href="https://console.cloud.google.com/projectcreate"
@@ -164,14 +232,19 @@ export default function GoogleSetupModal({
                 >
                   Open Google Cloud project page <ExternalLink size={15} aria-hidden="true" />
                 </a>
-                <p className="setup-tip">Keep that tab open — you&apos;ll use it again in the next steps.</p>
+                <p className="setup-tip">
+                  Keep that tab open — you&apos;ll use it again in the next steps. On a phone or iPad, tap a link to open
+                  it, finish that bit, then come back here — we keep your place. No computer? It still works on a phone or
+                  tablet. With a computer nearby, this one-time setup is easier there; after that, phones just tap
+                  Continue with Google.
+                </p>
               </>
             )}
 
             {step === 1 && (
               <>
                 <p>
-                  Open each one below. Check the top of the page says <strong>Kokako</strong>, then click the blue{" "}
+                  Open each one below. Check the top of the page says <strong>MindWick</strong>, then click the blue{" "}
                   <strong>Enable</strong> button. If it already says <strong>Manage</strong> or <strong>Disable</strong>,
                   it&apos;s already on — just close that tab.
                 </p>
@@ -201,7 +274,7 @@ export default function GoogleSetupModal({
                 </p>
                 <ul className="setup-plain-list">
                   <li>
-                    <strong>App name:</strong> Kokako
+                    <strong>App name:</strong> MindWick
                   </li>
                   <li>
                     <strong>Support email:</strong> your email
@@ -288,7 +361,7 @@ export default function GoogleSetupModal({
                 </a>
                 <p className="setup-tip">
                   Leave the basic email / profile scopes Google already lists ticked. Without this step Google won&apos;t
-                  let Kokako read your school stuff.
+                  let MindWick read your school stuff.
                 </p>
               </>
             )}
@@ -297,7 +370,7 @@ export default function GoogleSetupModal({
               <>
                 <p>
                   Open <strong>Clients</strong> → <strong>Create client</strong> → <strong>Web application</strong>. Name
-                  it Kokako.
+                  it MindWick.
                 </p>
                 <p>
                   Under <strong>Authorized redirect URIs</strong>, click <strong>Add URI</strong> and paste this exact
@@ -330,31 +403,61 @@ export default function GoogleSetupModal({
                 <form className="setup-google-form" onSubmit={saveAndConnect}>
                   <div className="field">
                     <label htmlFor="google-client-id">Client ID</label>
-                    <input
-                      id="google-client-id"
-                      className="input"
-                      type="text"
-                      placeholder="1234567890-abc.apps.googleusercontent.com"
-                      value={clientId}
-                      onChange={(e) => setClientId(e.target.value)}
-                      autoComplete="off"
-                      spellCheck={false}
-                      disabled={busy}
-                    />
+                    <div className="input-with-paste">
+                      <input
+                        id="google-client-id"
+                        className="input"
+                        type="text"
+                        placeholder="1234567890-abc.apps.googleusercontent.com"
+                        value={clientId}
+                        onChange={(e) => setClientId(e.target.value)}
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        inputMode="text"
+                        enterKeyHint="next"
+                        spellCheck={false}
+                        disabled={busy}
+                      />
+                      <button
+                        type="button"
+                        className="setup-paste-inline"
+                        onClick={() => void pasteField("id")}
+                        disabled={busy}
+                        aria-label="Paste Client ID"
+                      >
+                        Paste
+                      </button>
+                    </div>
                   </div>
                   <div className="field">
                     <label htmlFor="google-client-secret">Client secret</label>
-                    <input
-                      id="google-client-secret"
-                      className="input"
-                      type="password"
-                      placeholder="GOCSPX-..."
-                      value={clientSecret}
-                      onChange={(e) => setClientSecret(e.target.value)}
-                      autoComplete="off"
-                      spellCheck={false}
-                      disabled={busy}
-                    />
+                    <div className="input-with-paste">
+                      <input
+                        id="google-client-secret"
+                        className="input"
+                        type="password"
+                        placeholder="GOCSPX-..."
+                        value={clientSecret}
+                        onChange={(e) => setClientSecret(e.target.value)}
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        inputMode="text"
+                        enterKeyHint="done"
+                        spellCheck={false}
+                        disabled={busy}
+                      />
+                      <button
+                        type="button"
+                        className="setup-paste-inline"
+                        onClick={() => void pasteField("secret")}
+                        disabled={busy}
+                        aria-label="Paste Client secret"
+                      >
+                        Paste
+                      </button>
+                    </div>
                   </div>
                   {error && (
                     <p className="form-error" role="alert">
@@ -367,7 +470,7 @@ export default function GoogleSetupModal({
                   </button>
                 </form>
                 <p className="setup-tip">
-                  If the Kokako web address changes later (a new tunnel or domain), come back to this step and update the
+                  If the MindWick web address changes later (a new tunnel or domain), come back to this step and update the
                   redirect address in Google.
                 </p>
               </>
@@ -398,8 +501,8 @@ export default function GoogleSetupModal({
         <p className="setup-privacy">
           <ShieldCheck size={14} aria-hidden="true" />
           <span>
-            Kokako asks Google for <strong>read-only</strong> access. It can read schoolwork, but it cannot send email,
-            edit files or change your calendar. Your sign-in key stays on this Kokako server and is never shown to
+            MindWick asks Google for <strong>read-only</strong> access. It can read schoolwork, but it cannot send email,
+            edit files or change your calendar. Your sign-in key stays on this MindWick server and is never shown to
             students or visitors.
           </span>
         </p>

@@ -18,6 +18,7 @@ import ThemePicker from "./ThemePicker";
 import AiSetupModal from "./AiSetupModal";
 import { useApp } from "./AppProvider";
 import { ApiError, api } from "@/lib/client";
+import { formatBillingTime, plusAmountLabel, trialWarningFor } from "@/lib/billing";
 import { cx, formatDue, modeForGrade, modeLabel, todayKey } from "@/lib/format";
 import { humanizeLimitFor } from "@/lib/limits";
 import type { UserPublic } from "@/lib/types";
@@ -60,7 +61,12 @@ export default function SettingsClient() {
   const [billingBusy, setBillingBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [aiSetupOpen, setAiSetupOpen] = useState(false);
+  const [now, setNow] = useState<number | null>(null);
   const checkoutHandled = useRef(false);
+
+  useEffect(() => {
+    setNow(Date.now());
+  }, []);
 
   useEffect(() => {
     setName(user.name);
@@ -75,7 +81,7 @@ export default function SettingsClient() {
     checkoutHandled.current = true;
     setTab("plan");
     if (status === "success") {
-      void refreshUser().then(() => toast("You're on Kokako Plus. Unlimited AI help is live.", "success"));
+      void refreshUser().then(() => toast("You're on MindWick Plus. Unlimited AI help is live.", "success"));
     } else if (status === "cancel") {
       toast("Checkout cancelled. No charge was made.", "default");
     } else {
@@ -140,7 +146,7 @@ export default function SettingsClient() {
 
   async function deleteAccount() {
     const confirmed = window.confirm(
-      "Delete your Kokako account and all of its tasks, focus logs, study helps and connector data? This can't be undone.",
+      "Delete your MindWick account and all of its tasks, focus logs, study helps and connector data? This can't be undone.",
     );
     if (!confirmed) return;
     setDeleting(true);
@@ -168,7 +174,7 @@ export default function SettingsClient() {
       <section className="page-head settings-head">
         <div>
           <p className="eyebrow">Settings</p>
-          <h2 className="page-title">Make Kokako yours.</h2>
+          <h2 className="page-title">Make MindWick yours.</h2>
         </div>
       </section>
 
@@ -310,10 +316,10 @@ export default function SettingsClient() {
             <div className="settings-card-head">
               <div>
                 <p className="eyebrow">Plan</p>
-                <h3 id="settings-plan">Your Kokako plan</h3>
+                <h3 id="settings-plan">Your MindWick plan</h3>
               </div>
               <span className={cx("plan-pill", isPlus ? "plan-pill--plus" : "plan-pill--free")}>
-                {isPlus ? "Kokako Plus" : "Free"}
+                {isPlus ? "MindWick Plus" : "Free"}
               </span>
             </div>
 
@@ -323,9 +329,26 @@ export default function SettingsClient() {
                   <strong className="num">{user.planInterval === "yearly" ? "$34.99" : "$4.99"}</strong>
                   <span>{user.planInterval === "yearly" ? "per year" : "per month"}</span>
                 </div>
+                {now !== null && user.planTrialEndsAt && Date.parse(user.planTrialEndsAt) > now ? (
+                  <div className="trial-plan-note" role="status">
+                    <strong>
+                      {trialWarningFor(user, now)
+                        ? `Trial ends in about ${trialWarningFor(user, now)?.hoursLeft} ${trialWarningFor(user, now)?.hoursLeft === 1 ? "hour" : "hours"}.`
+                        : "1-day free trial is active."}
+                    </strong>{" "}
+                    Your card will be charged {plusAmountLabel(user.planInterval)} at{" "}
+                    {formatBillingTime(user.planTrialEndsAt)} unless you cancel first. We&apos;ll warn you 8 hours before the
+                    charge.
+                  </div>
+                ) : null}
                 <p className="plan-copy">
                   Unlimited AI help, photo questions, every study mode and {humanizeLimit} humanizer rewrites a day.
-                  {user.planRenewsAt ? (
+                  {user.planTrialEndsAt && now !== null && Date.parse(user.planTrialEndsAt) <= now && user.planRenewsAt ? (
+                    <>
+                      {" "}
+                      Renews <strong>{formatDue(user.planRenewsAt)}</strong>.
+                    </>
+                  ) : user.planRenewsAt && now !== null && !user.planTrialEndsAt ? (
                     <>
                       {" "}
                       Renews <strong>{formatDue(user.planRenewsAt)}</strong>.
@@ -408,12 +431,12 @@ export default function SettingsClient() {
                   <p className="usage-note">Free plan: {humanizeLimit} rewrites a day. Plus gets {humanizeLimitFor("plus")}.</p>
                 </div>
                 <button type="button" className="btn btn--coral" onClick={() => openUpgrade()}>
-                  <Sparkles size={16} aria-hidden="true" /> Start 7-day free trial
+                  <Sparkles size={16} aria-hidden="true" /> Start 1-day free trial
                 </button>
                 <p className="upgrade-fineprint">
                   {config.stripeConfigured
-                    ? "$4.99/mo or $34.99/yr after the trial. Cancel anytime."
-                    : "Demo mode: upgrade activates instantly. Add Stripe keys for real billing."}
+                    ? "1 day free, then $4.99/mo or $34.99/yr. We warn you 8 hours before the charge. Cancel anytime."
+                    : "Demo mode: starts a 1-day free trial instantly. We warn you 8 hours before the charge."}
                 </p>
               </>
             )}
@@ -428,7 +451,7 @@ export default function SettingsClient() {
             <div className="settings-card-head">
               <div>
                 <p className="eyebrow">AI helper</p>
-                <h3 id="settings-ai">Ask Kokako&apos;s brain</h3>
+                <h3 id="settings-ai">Ask MindWick&apos;s brain</h3>
               </div>
               <span className={cx("tag", config.aiConfigured ? "tag--green" : "tag--demo")}>
                 {config.aiConfigured ? "Connected" : "Demo tutor"}
@@ -449,7 +472,7 @@ export default function SettingsClient() {
                 </p>
                 <div className="ai-status-rows">
                   <div>
-                    <span>Ask Kokako (text &amp; photos)</span>
+                    <span>Ask MindWick (text &amp; photos)</span>
                     <strong>Ready</strong>
                   </div>
                   <div>
@@ -482,7 +505,7 @@ export default function SettingsClient() {
             )}
 
             <p className="settings-privacy-line">
-              Plans, not answers: Kokako won&apos;t sit an exam for you, and your data is never sold.{" "}
+              Plans, not answers: MindWick won&apos;t sit an exam for you, and your data is never sold.{" "}
               <Link href="/privacy" className="quiet-link">
                 Privacy
               </Link>
@@ -514,7 +537,7 @@ export default function SettingsClient() {
               </button>
             </div>
             <p className="settings-privacy-line">
-              <CheckCircle2 size={14} aria-hidden="true" /> Questions? <strong>support@kokako.ai</strong>
+              <CheckCircle2 size={14} aria-hidden="true" /> Questions? <strong>support@mindwick.ai</strong>
             </p>
           </section>
         </div>

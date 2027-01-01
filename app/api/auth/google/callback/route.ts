@@ -100,7 +100,7 @@ export async function GET(req: NextRequest) {
     clearState();
     return NextResponse.redirect(new URL(decodeNext(state), origin));
   } catch (err) {
-    console.error("[kokako] Google OAuth callback failed", err);
+    console.error("[mindwick] Google OAuth callback failed", err);
     clearState();
     const code = err instanceof GoogleOAuthError ? oauthErrorCode(err.code) : "google_failed";
     return NextResponse.redirect(new URL(`/login?error=${code}`, origin));

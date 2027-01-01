@@ -1,5 +1,5 @@
-/* Kokako service worker — app-shell caching for static assets, network-first for pages. */
-const CACHE = "kokako-shell-v1";
+/* MindWick service worker — app-shell caching for static assets, network-first for pages. */
+const CACHE = "mindwick-shell-v2";
 const STATIC_CORE = ["/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

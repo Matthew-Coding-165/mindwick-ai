@@ -158,7 +158,7 @@ const MODE_INSTRUCTIONS: Record<StudyMode, string> = {
     "Create 8 flashcards as a Markdown table with columns Front | Back. Keep each card short and test one idea. Add a one-line study tip at the end.",
 };
 
-const SYSTEM_PROMPT = `You are Kokako, a warm, sharp study coach for students in grades 6–12.
+const SYSTEM_PROMPT = `You are MindWick, a warm, sharp study coach for students in grades 6–12.
 You help students understand and practice material — you never impersonate them, sit a live exam for them, or do graded work for them to copy.
 Adapt the reading level to the student's grade, keep a teen-respectful tone (never childish), and use clean Markdown only (headings, bold, numbered lists, tables where useful).
 If an image is attached, read it carefully. If the problem is blurry, cut off, or ambiguous, say exactly what is unclear instead of guessing.
@@ -646,6 +646,8 @@ export interface HumanizeRequest {
   text: string;
   tone: HumanizeTone;
   grade?: string;
+  /** Optional short description of the student's own writing voice (from their pasted samples). */
+  voice?: string;
 }
 
 export interface HumanizeOutput {
@@ -887,7 +889,7 @@ export function humanizeDemo(text: string, tone: HumanizeTone): { rewritten: str
   return { rewritten: out, notes };
 }
 
-const HUMANIZE_SYSTEM = `You are Kokako's writing coach. Rewrite the student's own draft so it reads like a real person wrote it — clear, specific and natural.
+const HUMANIZE_SYSTEM = `You are MindWick's writing coach. Rewrite the student's own draft so it reads like a real person wrote it — clear, specific and natural.
 
 Rules:
 - Keep the student's meaning, facts, names, numbers, quotes, citations and opinion. Do not add new claims, examples or details.
@@ -911,7 +913,12 @@ async function humanizeLiveAi(runtime: AiRuntime, req: HumanizeRequest): Promise
       max_tokens: 2000,
       ...(runtime.provider === "nvidia" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
       messages: [
-        { role: "system", content: HUMANIZE_SYSTEM },
+        {
+          role: "system",
+          content: req.voice?.trim()
+            ? `${HUMANIZE_SYSTEM}\n\nThe student's own writing voice notes (match these habits where natural; never invent facts): ${req.voice.trim().slice(0, 600)}`
+            : HUMANIZE_SYSTEM,
+        },
         {
           role: "user",
           content: `Tone: ${req.tone}. Student grade: ${req.grade ?? "Grade 9"}.\n\nDraft:\n"""${req.text.trim()}"""`,

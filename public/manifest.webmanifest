@@ -1,7 +1,7 @@
 {
-  "name": "Kokako \u2014 Never wonder what's next.",
-  "short_name": "Kokako",
-  "description": "Kokako AI connects Gmail, Calendar, Docs and Classroom, spots upcoming tests, turns what's due into one tiny next step, gives step-by-step study help that teaches, and includes a limited AI humanizer that makes your own writing sound natural.",
+  "name": "MindWick AI \u2014 Never wonder what's next.",
+  "short_name": "MindWick",
+  "description": "MindWick AI connects Gmail, Calendar, Docs and Classroom, spots upcoming tests, turns what's due into one tiny next step, gives step-by-step study help that teaches, and includes a limited AI humanizer that makes your own writing sound natural.",
   "id": "/",
   "start_url": "/app",
   "scope": "/",
@@ -64,7 +64,7 @@
       ]
     },
     {
-      "name": "Ask Kokako",
+      "name": "Ask MindWick",
       "short_name": "Ask",
       "url": "/app/ask",
       "icons": [

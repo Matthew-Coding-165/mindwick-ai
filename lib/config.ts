@@ -79,6 +79,7 @@ export function toPublicUser(user: User): UserPublic {
     planInterval: user.planInterval,
     planStartedAt: user.planStartedAt,
     planRenewsAt: user.planRenewsAt,
+    planTrialEndsAt: user.planTrialEndsAt,
     stripeCustomerId: user.stripeCustomerId,
     aiUsesDate: user.aiUsesDate,
     aiUsesCount: user.aiUsesCount,

@@ -12,7 +12,7 @@ export class ApiError extends Error {
 /** Ask the app shell to open the global Quick Capture modal with optional prefilled fields. */
 export function requestCapture(detail: Record<string, unknown> = {}): void {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent("kokako:open-capture", { detail }));
+  window.dispatchEvent(new CustomEvent("mindwick:open-capture", { detail }));
 }
 
 export async function api<T>(url: string, options: RequestInit = {}): Promise<T> {

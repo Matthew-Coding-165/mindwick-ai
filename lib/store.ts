@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Store } from "./types";
 
-const DATA_DIR = process.env.KOKAKO_DATA_DIR || path.join(process.cwd(), "data");
+const DATA_DIR = process.env.MINDWICK_DATA_DIR || path.join(process.cwd(), "data");
 const STORE_PATH = path.join(DATA_DIR, "store.json");
 
 function emptyStore(): Store {
@@ -34,7 +34,7 @@ export function readStore(): Store {
       settings: parsed.settings ?? {},
     };
   } catch (error) {
-    console.error("[kokako] Could not read data store; starting fresh.", error);
+    console.error("[mindwick] Could not read data store; starting fresh.", error);
     return emptyStore();
   }
 }

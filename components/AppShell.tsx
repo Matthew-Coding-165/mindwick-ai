@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   ArrowUpRight,
   BookOpen,
+  BookOpenCheck,
   CalendarDays,
   Feather,
   Home,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import Logo from "./Logo";
 import UpgradeModal from "./UpgradeModal";
+import TrialWarningBanner from "./TrialWarningBanner";
 import QuickCapture, { type CaptureDefaults } from "./QuickCapture";
 import { useApp } from "./AppProvider";
 import { api, requestCapture } from "@/lib/client";
@@ -27,8 +29,9 @@ import { cx, modeLabel } from "@/lib/format";
 
 const NAV = [
   { href: "/app", label: "Today", icon: Home, title: "Today" },
+  { href: "/app/homework", label: "Homework", icon: BookOpenCheck, title: "Homework" },
   { href: "/app/suggestions", label: "Suggestions", icon: Lightbulb, title: "Suggestions" },
-  { href: "/app/ask", label: "Ask Kokako", icon: Sparkles, title: "Ask Kokako" },
+  { href: "/app/ask", label: "Ask MindWick", icon: Sparkles, title: "Ask MindWick" },
   { href: "/app/humanizer", label: "Humanizer", icon: Feather, title: "AI Humanizer" },
   { href: "/app/planner", label: "Planner", icon: CalendarDays, title: "Planner" },
   { href: "/app/focus", label: "Focus", icon: Timer, title: "Focus" },
@@ -37,9 +40,8 @@ const NAV = [
   { href: "/app/settings", label: "Settings", icon: Settings, title: "Settings" },
 ];
 
-const PRIMARY = NAV.slice(0, 7);
-const SECONDARY = NAV.slice(7);
-const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[4]];
+const PRIMARY = NAV.slice(0, 6);
+const MOBILE_NAV = [NAV[0], NAV[1], NAV[3], NAV[4], NAV[5]];
 
 function initialsOf(name: string): string {
   return name
@@ -65,8 +67,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
       setCaptureDefaults(detail);
       setCaptureOpen(true);
     };
-    window.addEventListener("kokako:open-capture", onCapture);
-    return () => window.removeEventListener("kokako:open-capture", onCapture);
+    window.addEventListener("mindwick:open-capture", onCapture);
+    return () => window.removeEventListener("mindwick:open-capture", onCapture);
   }, []);
 
   useEffect(() => {
@@ -107,12 +109,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
       else void loadCount();
     };
     const onChange = () => void loadCount();
-    window.addEventListener("kokako:suggestions-changed", onCount);
-    window.addEventListener("kokako:tasks-changed", onChange);
+    window.addEventListener("mindwick:suggestions-changed", onCount);
+    window.addEventListener("mindwick:tasks-changed", onChange);
     return () => {
       alive = false;
-      window.removeEventListener("kokako:suggestions-changed", onCount);
-      window.removeEventListener("kokako:tasks-changed", onChange);
+      window.removeEventListener("mindwick:suggestions-changed", onCount);
+      window.removeEventListener("mindwick:tasks-changed", onChange);
     };
   }, []);
 
@@ -138,7 +140,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      <aside className="sidebar" aria-label="Kokako navigation">
+      <aside className="sidebar" aria-label="MindWick navigation">
         <div className="sidebar-brand">
           <Logo href="/app" light />
           <span className="side-motto">Never wonder what&apos;s next.</span>
@@ -167,46 +169,22 @@ export default function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
 
-        <div className="side-rule" />
-
-        <nav className="side-nav side-nav--secondary" aria-label="Workspace">
-          {SECONDARY.map((item) => {
-            const Icon = item.icon;
-            const active = activeItem.href === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cx("side-link", active && "is-active")}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon size={18} strokeWidth={2} aria-hidden="true" />
-                <span>{item.label}</span>
-                {item.href === "/app/connectors" && (
-                  <span className={cx("side-dot", user.googleConnected ? "is-live" : "is-demo")} aria-hidden="true" />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
         <div className="sidebar-foot">
           {!isPlus ? (
-            <div className="side-upgrade side-upgrade--compact">
-              <div className="side-upgrade-copy">
-                <span className="eyebrow eyebrow--lime">Kokako Plus</span>
-                <p>Unlimited AI</p>
-              </div>
-              <button type="button" className="btn btn--lime btn--sm" onClick={() => openUpgrade()}>
-                Upgrade <ArrowUpRight size={15} aria-hidden="true" />
-              </button>
-            </div>
+            <button type="button" className="side-plus-row" onClick={() => openUpgrade()}>
+              <span>
+                <Sparkles size={15} aria-hidden="true" /> MindWick Plus
+              </span>
+              <span className="side-plus-cta">
+                Upgrade <ArrowUpRight size={14} aria-hidden="true" />
+              </span>
+            </button>
           ) : (
-            <div className="side-upgrade side-upgrade--active side-upgrade--compact">
-              <div className="side-upgrade-copy">
-                <span className="eyebrow eyebrow--lime">Plus active</span>
-                <p>Unlimited AI is on</p>
-              </div>
+            <div className="side-plus-row side-plus-row--active">
+              <span>
+                <Sparkles size={15} aria-hidden="true" /> MindWick Plus
+              </span>
+              <span className="side-plus-cta">Active</span>
             </div>
           )}
 
@@ -295,8 +273,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   <X size={16} aria-hidden="true" />
                 </button>
               </div>
-              <Link href="/app/humanizer" className="topbar-menu-link" role="menuitem">
-                <Feather size={16} aria-hidden="true" /> Humanizer
+              <Link href="/app/suggestions" className="topbar-menu-link" role="menuitem">
+                <Lightbulb size={16} aria-hidden="true" /> Suggestions
               </Link>
               <Link href="/app/connectors" className="topbar-menu-link" role="menuitem">
                 <Plug size={16} aria-hidden="true" /> Connectors
@@ -330,11 +308,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
           )}
         </header>
 
+        <TrialWarningBanner />
+
         {user.isDemo && (
           <div className="preview-banner" role="status">
             <span className="tag tag--demo">Sample preview</span>
             <p>
-              You&apos;re viewing sample data — <strong>not connected</strong> to your school tools. Connect Google and Kokako
+              You&apos;re viewing sample data — <strong>not connected</strong> to your school tools. Connect Google and MindWick
               will read your real Gmail, Calendar, Docs and Classroom.
             </p>
             <Link href="/app/connectors" className="preview-banner-btn">
@@ -374,7 +354,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         onClose={() => setCaptureOpen(false)}
         defaults={captureDefaults}
         onCreated={() => {
-          window.dispatchEvent(new CustomEvent("kokako:tasks-changed"));
+          window.dispatchEvent(new CustomEvent("mindwick:tasks-changed"));
         }}
       />
       <UpgradeModal />

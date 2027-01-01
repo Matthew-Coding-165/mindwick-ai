@@ -1,5 +1,5 @@
 /**
- * Kokako mobile smoke + screenshot pass (390×844, talk-back sizes).
+ * MindWick mobile smoke + screenshot pass (390×844, talk-back sizes).
  * Requires: production server at http://localhost:3000 and a clean demo store.
  * Run: node scripts/e2e-mobile.mjs
  */
@@ -73,7 +73,7 @@ const gateCtx = await browser.newContext({
   isMobile: true,
   hasTouch: true,
 });
-await gateCtx.addCookies([{ name: "kokako_session", value: "s_gate_mobile", url: BASE }]);
+await gateCtx.addCookies([{ name: "mindwick_session", value: "s_gate_mobile", url: BASE }]);
 const gatePage = await gateCtx.newPage();
 gatePage.on("pageerror", (e) => errors.push(`gate pageerror: ${e.message}`));
 await gatePage.goto(`${BASE}/app`, { waitUntil: "networkidle" });
@@ -82,7 +82,11 @@ const gateOverflow = await gatePage.evaluate(() => document.documentElement.scro
 check(gateOverflow <= 1, `Connect gate has no horizontal overflow at 390px (overflow ${gateOverflow}px)`);
 await gatePage.screenshot({ path: `${EVIDENCE}/gate-390.png`, fullPage: true });
 
-await gatePage.getByRole("button", { name: /Connect school stuff/i }).click();
+check(
+  (await gatePage.locator(".gate-progress").innerText()).includes("0 of 2 connected."),
+  "Mobile gate shows progress (0 of 2 connected)",
+);
+await gatePage.getByRole("button", { name: /Set up Google/i }).click();
 const mobileGoogle = gatePage.getByRole("dialog");
 await mobileGoogle.waitFor();
 check((await mobileGoogle.innerText()).includes("Step 1 of 6"), "Google wizard opens on mobile");
@@ -96,13 +100,26 @@ check((await mobileGoogle.innerText()).includes("Step 5 of 6"), "Google wizard a
 const scopeOverflow = await gatePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check(scopeOverflow <= 1, `Google wizard scopes step has no horizontal overflow at 390px (overflow ${scopeOverflow}px)`);
 await gatePage.screenshot({ path: `${EVIDENCE}/google-guide-step5-390.png` });
+await mobileGoogle.getByRole("button", { name: "Next", exact: true }).click();
+check(
+  (await mobileGoogle.innerText()).includes("Step 6 of 6") &&
+    (await mobileGoogle.getByRole("button", { name: /Paste/i }).count()) === 2,
+  "Google wizard step 6 offers Paste buttons on mobile for Client ID and secret",
+);
+const step6Overflow = await gatePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+check(step6Overflow <= 1, `Google wizard step 6 has no horizontal overflow at 390px (overflow ${step6Overflow}px)`);
+await gatePage.screenshot({ path: `${EVIDENCE}/google-guide-step6-390.png` });
 await mobileGoogle.getByRole("button", { name: "Close dialog" }).click();
 await mobileGoogle.waitFor({ state: "detached" });
 
 await gatePage.getByRole("button", { name: /Connect AI brain/i }).click();
 const mobileAi = gatePage.getByRole("dialog");
 await mobileAi.waitFor();
-check((await mobileAi.innerText()).includes("Connect AI in 3 tiny steps"), "AI wizard opens on mobile");
+check(
+  (await mobileAi.innerText()).includes("Connect AI in 3 tiny steps") &&
+    (await mobileAi.getByRole("button", { name: "Paste", exact: true }).count()) === 1,
+  "AI wizard opens on mobile with a one-tap Paste button",
+);
 const aiOverflow = await gatePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check(aiOverflow <= 1, `AI wizard has no horizontal overflow at 390px (overflow ${aiOverflow}px)`);
 await gatePage.screenshot({ path: `${EVIDENCE}/ai-guide-390.png` });
@@ -142,15 +159,30 @@ async function visit(name, path, waitFor, action) {
   await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
   if (waitFor) await page.locator(waitFor).first().waitFor({ timeout: 15000 });
   if (action) await action();
-  await page.waitForTimeout(300);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(350);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(overflow <= 1, `${name} has no page-level horizontal overflow at 390px (overflow ${overflow}px)`);
   await page.screenshot({ path: `${EVIDENCE}/${name}-390.png`, fullPage: true });
 }
 
 await visit("today", "/app", ".now-card");
-check((await page.locator(".bottom-nav").innerText()).includes("Suggestions"), "Bottom navigation includes the Suggestions tab");
+check((await page.locator(".bottom-nav").innerText()).includes("Homework"), "Bottom navigation includes the Homework tab");
 check((await page.locator(".bottom-nav").innerText()).includes("Humanizer"), "Bottom navigation includes the Humanizer tab");
+await visit("homework", "/app/homework", ".homework-card", async () => {
+  await page.locator(".sample-chip").filter({ hasText: "Solve 2x + 5 = 17" }).click();
+  await page.getByRole("button", { name: /Help me learn/i }).click();
+  await page.locator(".answer-card .prose-mindwick").waitFor({ timeout: 15000 });
+});
+check((await page.locator(".page-head").innerText()).includes("Unlimited homework help"), "Mobile Homework shows unlimited help and returns an answer");
+await visit("homework-writing", "/app/homework?tab=writing", ".voice-card", async () => {
+  await page.locator("#voice-sample").fill(
+    "I really like biology because it explains how living things work. I don't always understand the diagrams at first, but I keep asking questions until they make sense.",
+  );
+  await page.getByRole("button", { name: /Learn my voice/i }).click();
+  await page.locator(".voice-profile").waitFor({ timeout: 5000 });
+});
+check(await page.locator(".voice-profile").isVisible(), "Mobile Writing tab learns a voice profile and shows the embedded Humanizer");
 await visit("suggestions", "/app/suggestions", ".suggestion-card");
 await page.locator(".suggestion-card").first().waitFor();
 await page.waitForTimeout(400);
@@ -179,9 +211,9 @@ check(lookOverflow <= 1, `settings Look tab has no horizontal overflow at 390px 
 await page.screenshot({ path: `${EVIDENCE}/settings-look-390.png`, fullPage: true });
 await visit("focus", "/app/focus", ".focus-card");
 await visit("ask", "/app/ask", ".ask-card", async () => {
-  await page.getByRole("button", { name: "Solve 2x + 5 = 17" }).click();
+  await page.locator(".sample-chip").filter({ hasText: "Solve 2x + 5 = 17" }).click();
   await page.getByRole("button", { name: /Help me learn/i }).click();
-  await page.locator(".answer-card .prose-kokako").waitFor({ timeout: 10000 });
+  await page.locator(".answer-card .prose-mindwick").waitFor({ timeout: 10000 });
 });
 
 // Mobile bottom-nav navigation works.

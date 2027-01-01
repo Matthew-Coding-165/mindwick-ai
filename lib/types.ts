@@ -75,6 +75,10 @@ export interface User {
   planInterval?: BillingInterval;
   planStartedAt?: string;
   planRenewsAt?: string;
+  /** When the 1-day free trial ends and the first charge happens, if the user is still trialing. */
+  planTrialEndsAt?: string;
+  /** Server-only: when the 8-hour reminder email was sent. */
+  trialReminderSentAt?: string;
   stripeCustomerId?: string;
   aiUsesDate: string;
   aiUsesCount: number;
@@ -96,6 +100,10 @@ export interface UserPublic {
   planInterval?: BillingInterval;
   planStartedAt?: string;
   planRenewsAt?: string;
+  /** When the 1-day free trial ends and the first charge happens, if the user is still trialing. */
+  planTrialEndsAt?: string;
+  /** Server-only: when the 8-hour reminder email was sent. */
+  trialReminderSentAt?: string;
   stripeCustomerId?: string;
   aiUsesDate: string;
   aiUsesCount: number;

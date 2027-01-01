@@ -27,6 +27,7 @@ export async function POST(req: Request) {
   if (text.length > MAX_CHARS) return badRequest("Keep it under 4,000 characters. Split longer drafts into smaller pieces.");
   const tone: HumanizeTone =
     typeof body.tone === "string" && TONES.includes(body.tone as HumanizeTone) ? (body.tone as HumanizeTone) : "natural";
+  const voice = typeof body.voice === "string" ? body.voice.trim().slice(0, 600) : "";
 
   const isPlus = user.plan === "plus";
   const limit = isPlus ? plusHumanizeLimit : freeHumanizeLimit;
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
       {
         error: isPlus
           ? `You've used today's ${plusHumanizeLimit} humanizer rewrites. It resets tomorrow.`
-          : `You've used today's ${freeHumanizeLimit} free humanizer rewrites. Upgrade to Kokako Plus for ${plusHumanizeLimit} a day.`,
+          : `You've used today's ${freeHumanizeLimit} free humanizer rewrites. Upgrade to MindWick Plus for ${plusHumanizeLimit} a day.`,
         code: "LIMIT_REACHED",
       },
       { status: 402 },
@@ -46,9 +47,9 @@ export async function POST(req: Request) {
 
   let result;
   try {
-    result = await humanizeText({ text, tone, grade: user.grade });
+    result = await humanizeText({ text, tone, grade: user.grade, voice: voice || undefined });
   } catch (error) {
-    console.error("[kokako] Humanizer request failed", error);
+    console.error("[mindwick] Humanizer request failed", error);
     return NextResponse.json(
       { error: "The humanizer couldn't rewrite that just now. Please try again.", code: "AI_ERROR" },
       { status: 502 },

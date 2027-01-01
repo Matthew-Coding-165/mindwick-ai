@@ -64,7 +64,7 @@ export default async function LoginPage({
             Stop juggling <em>five</em> apps before you can start one assignment.
           </h1>
           <p className="auth-pitch-sub">
-            Kokako connects your school tools, finds what&apos;s due, and turns it into one small next step — with study help
+            MindWick connects your school tools, finds what&apos;s due, and turns it into one small next step — with study help
             that teaches instead of just answering.
           </p>
 
@@ -83,7 +83,7 @@ export default async function LoginPage({
                 <Sparkles size={17} aria-hidden="true" />
               </span>
               <div>
-                <strong>Ask Kokako anything</strong>
+                <strong>Ask MindWick anything</strong>
                 <p>Steps, quizzes and flashcards from text or a photo.</p>
               </div>
             </li>
@@ -117,10 +117,10 @@ export default async function LoginPage({
 
       <div className="auth-panel">
         <div className="auth-card">
-          <p className="eyebrow">Welcome to Kokako</p>
+          <p className="eyebrow">Welcome to MindWick</p>
           <h2>Connect your school tools.</h2>
           <p className="auth-card-sub">
-            Sign in with Google so Kokako can read your Gmail, Calendar, Docs and Classroom (read-only). Then add a free
+            Sign in with Google so MindWick can read your Gmail, Calendar, Docs and Classroom (read-only). Then add a free
             NVIDIA key so it can think — we show you every click.
           </p>
 
@@ -156,7 +156,7 @@ export default async function LoginPage({
                 <ArrowRight size={17} aria-hidden="true" />
               </a>
               <p className="auth-scope-note">
-                Read-only access. Kokako never sends email, edits files or changes your calendar. Next: connect a free
+                Read-only access. MindWick never sends email, edits files or changes your calendar. Next: connect a free
                 NVIDIA key (about 2 minutes).
               </p>
               <div className="auth-divider">
@@ -169,15 +169,18 @@ export default async function LoginPage({
           ) : (
             <>
               <p className="auth-setup-note">
-                <strong>Google sign-in isn&apos;t set up on this site yet.</strong> Kokako needs your school tools before it
-                can read and help, so connect Google first (about 5 minutes), then sign in with Google.
+                <strong>Google sign-in isn&apos;t set up on this site yet.</strong> MindWick needs your school tools before it
+                can read and help, so connect Google first (about 5 minutes, only once), then sign in with Google. Tip: on a
+                phone or iPad this works — or do the one-time setup on a computer, then come back here and tap Continue with
+                Google.
               </p>
               <a href="/api/auth/demo?next=%2Fapp%2Fconnectors" className="btn btn--ink btn--full">
                 Set up Google connectors
                 <ArrowRight size={17} aria-hidden="true" />
               </a>
               <p className="auth-demo-note">
-                For the site owner: opens the preview workspace → Connectors, where the 6-step guide saves your Google keys.
+                For the site owner: opens the preview workspace → Connectors, where the 6-step guide saves your Google keys
+                once for every device.
               </p>
               <div className="auth-divider">
                 <span>or</span>
@@ -199,7 +202,7 @@ export default async function LoginPage({
         </div>
 
         <p className="auth-legal">
-          By continuing, you agree to use Kokako for learning — not to cheat or share another student&apos;s work.
+          By continuing, you agree to use MindWick for learning — not to cheat or share another student&apos;s work.
         </p>
       </div>
     </main>

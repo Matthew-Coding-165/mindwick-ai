@@ -27,6 +27,20 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
     onClose();
   }
 
+  async function pasteKey() {
+    setError("");
+    try {
+      const pasted = (await navigator.clipboard.readText()).trim().replace(/^Bearer\s+/i, "");
+      if (!pasted) {
+        toast("Clipboard is empty. Copy your NVIDIA key first, then tap Paste.", "default");
+        return;
+      }
+      setApiKey(pasted);
+    } catch {
+      toast("Couldn't read the clipboard — long-press the box and tap Paste.", "default");
+    }
+  }
+
   async function saveKey(event: React.FormEvent) {
     event.preventDefault();
     setError("");
@@ -48,7 +62,7 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
       await refreshUser();
       setDone(true);
       setApiKey("");
-      toast("AI connected. Ask Kokako anything — on the house for your first 5 helps a day.", "success");
+      toast("AI connected. Ask MindWick anything — on the house for your first 5 helps a day.", "success");
       window.setTimeout(() => {
         setDone(false);
         setShowKey(false);
@@ -67,7 +81,7 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logos/nvidia.svg" alt="NVIDIA" className="setup-brand-wide" />
         <p>
-          NVIDIA is Kokako&apos;s AI brain — it answers questions, spots what to study and helps with writing. It&apos;s{" "}
+          NVIDIA is MindWick&apos;s AI brain — it answers questions, spots what to study and helps with writing. It&apos;s{" "}
           <strong>free</strong>, takes about 2 minutes, and needs <strong>no card</strong>.
         </p>
       </div>
@@ -78,7 +92,7 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
             <Check size={22} aria-hidden="true" />
           </span>
           <h3>AI is connected.</h3>
-          <p>Ask Kokako now gives real, live answers. Your 5 free helps a day are ready to use.</p>
+          <p>Ask MindWick now gives real, live answers. Your 5 free helps a day are ready to use.</p>
         </div>
       ) : (
         <form className="setup-form" onSubmit={saveKey}>
@@ -125,9 +139,16 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
                       value={apiKey}
                       onChange={(e) => setApiKey(e.target.value)}
                       autoComplete="off"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      inputMode="text"
+                      enterKeyHint="done"
                       spellCheck={false}
                       disabled={busy}
                     />
+                    <button type="button" className="setup-paste-inline" onClick={() => void pasteKey()} disabled={busy}>
+                      Paste
+                    </button>
                   </div>
                   <button
                     type="button"
@@ -157,7 +178,7 @@ export default function AiSetupModal({ open, onClose }: { open: boolean; onClose
             <ShieldCheck size={14} aria-hidden="true" />
             <span>
               <strong>Good to know:</strong> the free NVIDIA tier is a trial (about 40 questions a minute) — fine for trying
-              Kokako, not for a big public launch. NVIDIA saves prompts to improve its models, so don&apos;t paste private
+              MindWick, not for a big public launch. NVIDIA saves prompts to improve its models, so don&apos;t paste private
               info. Your key stays on this server and you can remove it in Settings.
             </span>
           </p>

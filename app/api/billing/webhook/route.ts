@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { TRIAL_MS } from "@/lib/billing";
 import { updateStore } from "@/lib/store";
 
 export const runtime = "nodejs";
@@ -25,6 +26,7 @@ type StripeObject = {
   customer?: string | null;
   status?: string;
   current_period_end?: number;
+  trial_end?: number | null;
   metadata?: Record<string, string> | null;
   client_reference_id?: string | null;
   payment_status?: string;
@@ -71,7 +73,10 @@ export async function POST(req: Request) {
       user.plan = "plus";
       user.planInterval = interval;
       user.planStartedAt = new Date(now).toISOString();
-      user.planRenewsAt = new Date(now + (interval === "yearly" ? 365 : 30) * 86_400_000).toISOString();
+      // New subscriptions start with a 1-day free trial; the subscription webhook refines the exact end.
+      user.planTrialEndsAt = new Date(now + TRIAL_MS).toISOString();
+      user.planRenewsAt = new Date(now + TRIAL_MS + (interval === "yearly" ? 365 : 30) * 86_400_000).toISOString();
+      delete user.trialReminderSentAt;
       if (object.customer) user.stripeCustomerId = object.customer;
       return;
     }
@@ -83,12 +88,19 @@ export async function POST(req: Request) {
       user.plan = active ? "plus" : "free";
       if (active) {
         user.planInterval = interval;
+        const trialEndMs = typeof object.trial_end === "number" ? object.trial_end * 1000 : null;
+        const nextTrialEnd = trialEndMs && trialEndMs > now ? new Date(trialEndMs).toISOString() : undefined;
+        if (nextTrialEnd && nextTrialEnd !== user.planTrialEndsAt) delete user.trialReminderSentAt;
+        if (nextTrialEnd) user.planTrialEndsAt = nextTrialEnd;
+        else delete user.planTrialEndsAt;
         user.planRenewsAt = object.current_period_end
           ? new Date(object.current_period_end * 1000).toISOString()
           : user.planRenewsAt;
       } else {
         delete user.planInterval;
         delete user.planRenewsAt;
+        delete user.planTrialEndsAt;
+        delete user.trialReminderSentAt;
       }
       return;
     }
@@ -98,6 +110,8 @@ export async function POST(req: Request) {
       delete user.planInterval;
       delete user.planStartedAt;
       delete user.planRenewsAt;
+      delete user.planTrialEndsAt;
+      delete user.trialReminderSentAt;
     }
   });
 

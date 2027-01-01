@@ -30,6 +30,7 @@ export default function ConnectGate() {
   const googleDone = user.googleConnected;
   const aiDone = config.aiConfigured;
   const bothDone = googleDone && aiDone;
+  const connectedCount = Number(googleDone) + Number(aiDone);
   const nextStep = !googleDone ? "google" : !aiDone ? "ai" : null;
 
   // When the last step completes (for example the in-app AI key setup) reload so the
@@ -64,10 +65,14 @@ export default function ConnectGate() {
       </header>
       <main className="gate-card">
         <p className="eyebrow gate-eyebrow">Two quick steps</p>
-        <h1>{bothDone ? "All connected. Opening Kokako…" : "Connect two things. Then you’re in."}</h1>
+        <h1>{bothDone ? "All connected. Opening MindWick…" : "Connect two things. Then you’re in."}</h1>
         <p className="gate-lede">
-          Kokako won&apos;t show any schoolwork until both are on. It&apos;s free, and each button opens a guide that shows
-          you exactly where to click.
+          MindWick won&apos;t show any schoolwork until both are on. It&apos;s free, and each button opens a guide that shows
+          you exactly where to click — on a phone, tablet or computer.
+        </p>
+        <p className="gate-progress" role="status">
+          <strong>{connectedCount} of 2 connected.</strong>{" "}
+          {bothDone ? "Opening your workspace…" : "Finish both big buttons below to get in."}
         </p>
 
         <div className="gate-steps">
@@ -95,7 +100,7 @@ export default function ConnectGate() {
                 </span>
               ))}
             </div>
-            <p>Gmail, Calendar, Docs and Classroom — read-only, so Kokako knows what&apos;s due.</p>
+            <p>Gmail, Calendar, Docs and Classroom — read-only, so MindWick knows what&apos;s due.</p>
             {googleDone ? (
               <p className="gate-ok">
                 <Check size={15} strokeWidth={3} aria-hidden="true" /> Connected as {user.googleEmail ?? "your Google account"}.
@@ -103,12 +108,13 @@ export default function ConnectGate() {
             ) : (
               <>
                 <button type="button" className="btn btn--lime gate-btn" onClick={connectGoogle} disabled={busy}>
-                  {busy ? "Opening Google…" : "Connect school stuff"}
+                  {busy ? "Opening Google…" : config.googleConfigured ? "Connect Google" : "Set up Google (one time)"}
                   <ArrowRight size={17} aria-hidden="true" />
                 </button>
                 {!config.googleConfigured && (
                   <p className="gate-hint">
-                    Opens a 6-step guide with copy buttons — about 5 minutes, only once.
+                    Opens a 6-step guide with Copy &amp; Paste buttons — about 5 minutes, only once. Best on a computer
+                    (do it on any device once); after that, phones and tablets just tap Continue with Google.
                   </p>
                 )}
               </>
@@ -149,17 +155,42 @@ export default function ConnectGate() {
         </div>
 
         {!bothDone && (
-          <p className="gate-privacy">
-            <ShieldCheck size={15} aria-hidden="true" /> Nothing is shown until both are connected. Read-only access ·
-            revoke anytime · never sold.
-          </p>
+          <>
+            <p className="gate-privacy">
+              <ShieldCheck size={15} aria-hidden="true" /> Nothing is shown until both are connected. Read-only access ·
+              revoke anytime · never sold.
+            </p>
+            <details className="gate-help">
+              <summary>Stuck connecting?</summary>
+              <ul>
+                <li>
+                  <strong>Google blocked you?</strong> Add your own Gmail as a Test user (step 4) and make sure the redirect
+                  address in step 6 matches exactly.
+                </li>
+                <li>
+                  <strong>NVIDIA key not accepted?</strong> Copy the whole key starting with <code>nvapi-</code>, tap{" "}
+                  <strong>Paste</strong>, and check it hasn&apos;t expired.
+                </li>
+                <li>
+                  <strong>Finished in another tab?</strong> Tap <strong>Check again</strong> or reload this page.
+                </li>
+              </ul>
+            </details>
+          </>
         )}
 
         <div className="gate-foot">
           <span>Signed in as {user.email}</span>
-          <button type="button" className="gate-signout" onClick={() => void signOut()} disabled={busy}>
-            <LogOut size={14} aria-hidden="true" /> Sign out
-          </button>
+          <div className="gate-foot-actions">
+            {!bothDone && (
+              <button type="button" className="gate-refresh" onClick={() => window.location.reload()} disabled={busy}>
+                Check again
+              </button>
+            )}
+            <button type="button" className="gate-signout" onClick={() => void signOut()} disabled={busy}>
+              <LogOut size={14} aria-hidden="true" /> Sign out
+            </button>
+          </div>
         </div>
       </main>
 

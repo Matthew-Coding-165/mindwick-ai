@@ -47,32 +47,32 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const REPO_URL = "https://github.com/Matthew-Coding-165/kokako-ai";
+const REPO_URL = "https://github.com/Matthew-Coding-165/mindwick-ai";
 
 const FAQ = [
   {
-    q: "What is Kokako AI?",
-    a: "Kokako AI connects your Gmail, Calendar, Docs and Classroom (read-only), spots tests from clues across all of them, turns what's due into one small next step, adds step-by-step AI study help, and includes an AI humanizer for your own writing.",
+    q: "What is MindWick AI?",
+    a: "MindWick AI connects your Gmail, Calendar, Docs and Classroom (read-only), spots tests from clues across all of them, turns what's due into one small next step, adds step-by-step AI study help, and includes an AI humanizer for your own writing.",
   },
   {
     q: "Do I need to connect anything first?",
-    a: "Yes. Kokako only shows your workspace after you connect your school tools (read-only Gmail, Calendar, Docs and Classroom) and a free NVIDIA AI key. The app walks you through every click — about 7 minutes, once. Want a peek first? Choose “Preview the sample workspace (not connected)” on the sign-in page.",
+    a: "Yes. MindWick only shows your workspace after you connect your school tools (read-only Gmail, Calendar, Docs and Classroom) and a free NVIDIA AI key. The app walks you through every click — about 7 minutes, once. Want a peek first? Choose “Preview the sample workspace (not connected)” on the sign-in page.",
   },
   {
     q: "Is it really free?",
-    a: "Yes. The planner, focus timer, library, connectors and Suggestions are free, with 5 AI helps and 3 humanizer rewrites a day. Kokako Plus ($4.99/mo or $34.99/yr, 7 days free) removes the AI cap and gives 30 humanizer rewrites a day.",
+    a: "Yes. The planner, focus timer, library, connectors and Suggestions are free, with 5 AI helps and 3 humanizer rewrites a day. MindWick Plus ($4.99/mo or $34.99/yr) starts with a 1-day free trial and removes the AI cap, giving 30 humanizer rewrites a day. We remind you 8 hours before the first charge, and you can cancel before then at no cost.",
   },
   {
     q: "What does the AI humanizer do?",
-    a: "Paste your own draft and Kokako rewrites it in a natural, casual or concise voice — keeping your facts and meaning while cutting stiff, AI-sounding phrases. It's limited to 3 rewrites a day on Free and 30 on Plus, and it's meant for your own writing, not for faking someone else's work.",
+    a: "Paste your own draft and MindWick rewrites it in a natural, casual or concise voice — keeping your facts and meaning while cutting stiff, AI-sounding phrases. It's limited to 3 rewrites a day on Free and 30 on Plus, and it's meant for your own writing, not for faking someone else's work.",
   },
   {
-    q: "Does Kokako do my homework for me?",
-    a: "No. Ask Kokako shows the steps, a common trap and a quick check, plus quiz and flashcard follow-ups. It won't impersonate you or sit a live exam.",
+    q: "Does MindWick do my homework for me?",
+    a: "No. Ask MindWick shows the steps, a common trap and a quick check, plus quiz and flashcard follow-ups. It won't impersonate you or sit a live exam.",
   },
   {
     q: "Does it work on my phone and computer?",
-    a: "Yes. Kokako installs from your browser as an app (PWA) on iPhone, iPad, Android, Chromebook, Mac and Windows — no app store needed — or you can just open it in your browser.",
+    a: "Yes. MindWick installs from your browser as an app (PWA) on iPhone, iPad, Android, Chromebook, Mac and Windows — no app store needed — or you can just open it in your browser.",
   },
   {
     q: "What happens to my data?",
@@ -88,33 +88,33 @@ function buildJsonLd(base: string) {
         "@type": "WebSite",
         "@id": `${base}/#website`,
         url: `${base}/`,
-        name: "Kokako",
-        alternateName: ["Kokako AI", "Kokako study app"],
-        description: "Kokako AI — Never wonder what's next. The study app with test suggestions, step-by-step AI help and an AI humanizer.",
+        name: "MindWick",
+        alternateName: ["MindWick AI", "MindWick study app"],
+        description: "MindWick AI — Never wonder what's next. The study app with test suggestions, step-by-step AI help and an AI humanizer.",
         publisher: { "@id": `${base}/#organization` },
       },
       {
         "@type": "Organization",
         "@id": `${base}/#organization`,
-        name: "Kokako",
+        name: "MindWick",
         url: `${base}/`,
         logo: `${base}/icons/icon-512.png`,
         sameAs: [REPO_URL],
       },
       {
         "@type": "SoftwareApplication",
-        name: "Kokako",
-        alternateName: ["Kokako AI", "Kokako study app"],
+        name: "MindWick",
+        alternateName: ["MindWick AI", "MindWick study app"],
         applicationCategory: "EducationalApplication",
         operatingSystem: "Web, iOS, Android",
         url: `${base}/`,
         description:
-          "Kokako AI connects Gmail, Calendar, Docs and Classroom, spots upcoming tests, turns work into one tiny next step, gives step-by-step AI study help, and includes a limited AI humanizer that makes your own writing sound natural.",
+          "MindWick AI connects Gmail, Calendar, Docs and Classroom, spots upcoming tests, turns work into one tiny next step, gives step-by-step AI study help, and includes a limited AI humanizer that makes your own writing sound natural.",
         sameAs: [REPO_URL],
         offers: [
           { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
-          { "@type": "Offer", name: "Kokako Plus monthly", price: "4.99", priceCurrency: "USD" },
-          { "@type": "Offer", name: "Kokako Plus yearly", price: "34.99", priceCurrency: "USD" },
+          { "@type": "Offer", name: "MindWick Plus monthly", price: "4.99", priceCurrency: "USD" },
+          { "@type": "Offer", name: "MindWick Plus yearly", price: "34.99", priceCurrency: "USD" },
         ],
         featureList: [
           "Upcoming test suggestions across Gmail, Calendar, Docs and Classroom",
@@ -160,7 +160,7 @@ export default async function LandingPage() {
               Log in
             </Link>
             <Link href="/login" className="dk-btn dk-btn--white dk-btn--sm">
-              Open Kokako
+              Open MindWick
             </Link>
           </div>
         </div>
@@ -183,7 +183,7 @@ export default async function LandingPage() {
           <div className="dk-container dk-hero-inner">
             <div className="dk-hero-copy">
               <p className="dk-kicker">
-                <span aria-hidden="true" /> Kokako AI · Never wonder what&apos;s next.
+                <span aria-hidden="true" /> MindWick AI · Never wonder what&apos;s next.
               </p>
               <h1>
                 School,
@@ -307,7 +307,7 @@ export default async function LandingPage() {
                 <em>Then the next.</em>
               </h2>
               <p>
-                Open Kokako to one two-minute move — not a wall of red overdue items. Everything else waits its turn in Up
+                Open MindWick to one two-minute move — not a wall of red overdue items. Everything else waits its turn in Up
                 next, and nothing makes you feel behind.
               </p>
               <ul className="dk-ticks">
@@ -336,18 +336,18 @@ export default async function LandingPage() {
                 <em>they sneak up.</em>
               </h2>
               <p>
-                Kokako reads your emails, calendar, docs and Classroom together. When several clues point to the same
+                MindWick reads your emails, calendar, docs and Classroom together. When several clues point to the same
                 test, it says so, shows the evidence, and builds a three-step prep plan.
               </p>
               <ul className="dk-ticks">
                 <li>
-                  <Check size={16} aria-hidden="true" /> &ldquo;Kokako assumes you have an upcoming Science test on animals&rdquo;
+                  <Check size={16} aria-hidden="true" /> &ldquo;MindWick assumes you have an upcoming Science test on animals&rdquo;
                 </li>
                 <li>
                   <Check size={16} aria-hidden="true" /> 6 clues across Gmail, Calendar, Docs &amp; Classroom
                 </li>
                 <li>
-                  <Check size={16} aria-hidden="true" /> Missed one? Tell Kokako the subject and date
+                  <Check size={16} aria-hidden="true" /> Missed one? Tell MindWick the subject and date
                 </li>
               </ul>
             </div>
@@ -370,7 +370,7 @@ export default async function LandingPage() {
                   <span className="dk-pill dk-pill--lime">6 clues</span>
                 </div>
                 <h3>
-                  Kokako assumes you have an upcoming <span>Science test on animals</span>
+                  MindWick assumes you have an upcoming <span>Science test on animals</span>
                 </h3>
                 <div className="dk-evidence">
                   <span>Calendar</span>
@@ -452,14 +452,14 @@ export default async function LandingPage() {
         <section className="dk-panel dk-panel--blue" id="connectors">
           <div className="dk-container dk-panel-grid dk-panel-grid--flip">
             <div className="dk-panel-copy">
-              <span className="dk-panel-chip">Connectors + Ask Kokako</span>
+              <span className="dk-panel-chip">Connectors + Ask MindWick</span>
               <h2>
                 All your school.
                 <br />
                 <em>One calm place.</em>
               </h2>
               <p>
-                Read-only Gmail, Calendar, Docs and Classroom turn what&apos;s due into one-tap tasks. Stuck? Ask Kokako gives
+                Read-only Gmail, Calendar, Docs and Classroom turn what&apos;s due into one-tap tasks. Stuck? Ask MindWick gives
                 you the steps, the trap to avoid and a quick check — not just an answer.
               </p>
               <ul className="dk-ticks">
@@ -545,12 +545,12 @@ export default async function LandingPage() {
 
               <article className="dk-price-card dk-price-card--plus">
                 <span className="dk-price-ribbon">Most popular</span>
-                <span className="dk-price-name">Kokako Plus</span>
+                <span className="dk-price-name">MindWick Plus</span>
                 <div className="dk-price-amount">
                   <strong>$34.99</strong>
                   <span>/year · or $4.99/mo</span>
                 </div>
-                <p className="dk-price-sub">Unlimited study help and more room to write. 7 days free.</p>
+                <p className="dk-price-sub">Unlimited study help and more room to write. 1 day free — we remind you 8 hours before the charge.</p>
                 <ul>
                   <li>
                     <Check size={16} aria-hidden="true" /> <strong>Unlimited AI helps</strong> — no daily cap
@@ -569,9 +569,9 @@ export default async function LandingPage() {
                   </li>
                 </ul>
                 <Link href="/login?next=%2Fapp%2Fsettings%3Ftab%3Dplan" className="dk-btn dk-btn--browser dk-btn--full">
-                  Start 7-day free trial <ArrowRight size={16} aria-hidden="true" />
+                  Start 1-day free trial <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <p className="dk-price-fine">Cancel anytime. Save 42% with yearly billing.</p>
+                <p className="dk-price-fine">Cancel anytime before the trial ends and you won&apos;t be charged. Save 42% with yearly billing.</p>
               </article>
             </div>
             <p className="dk-price-foot">
@@ -596,7 +596,7 @@ export default async function LandingPage() {
                 both.
               </p>
               <Link href="/login" className="dk-btn dk-btn--outline">
-                Open Kokako <ArrowRight size={16} aria-hidden="true" />
+                Open MindWick <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
             <div className="dk-faq-list">
@@ -613,7 +613,7 @@ export default async function LandingPage() {
         {/* FINAL CTA */}
         <section className="dk-final">
           <div className="dk-container dk-final-inner">
-            <span className="dk-panel-chip">Kokako AI</span>
+            <span className="dk-panel-chip">MindWick AI</span>
             <h2>
               Never wonder
               <br />
@@ -650,7 +650,7 @@ export default async function LandingPage() {
               <strong>Get started</strong>
               <Link href="/login">Log in</Link>
               <Link href="/login">Sample preview (not connected)</Link>
-              <Link href="/login?next=%2Fapp%2Fsettings%3Ftab%3Dplan">Kokako Plus</Link>
+              <Link href="/login?next=%2Fapp%2Fsettings%3Ftab%3Dplan">MindWick Plus</Link>
               <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
                 GitHub
               </a>
@@ -659,12 +659,12 @@ export default async function LandingPage() {
               <strong>Legal</strong>
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
-              <a href="mailto:support@kokako.ai">support@kokako.ai</a>
+              <a href="mailto:support@mindwick.ai">support@mindwick.ai</a>
             </div>
           </div>
         </div>
         <div className="dk-container dk-footer-bottom">
-          <span>© 2026 Kokako AI. Never wonder what&apos;s next.</span>
+          <span>© 2026 MindWick AI. Never wonder what&apos;s next.</span>
           <span>Read-only connectors · No ads for minors · Made for students</span>
         </div>
       </footer>

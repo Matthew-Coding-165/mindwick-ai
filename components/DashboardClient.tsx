@@ -104,8 +104,8 @@ export default function DashboardClient() {
   useEffect(() => {
     void load(true);
     const onTasksChanged = () => void load(false);
-    window.addEventListener("kokako:tasks-changed", onTasksChanged);
-    return () => window.removeEventListener("kokako:tasks-changed", onTasksChanged);
+    window.addEventListener("mindwick:tasks-changed", onTasksChanged);
+    return () => window.removeEventListener("mindwick:tasks-changed", onTasksChanged);
   }, [load]);
 
   const now = useMemo(() => new Date(), [data]);
@@ -317,7 +317,7 @@ export default function DashboardClient() {
                 <span className="lime-tag">All clear</span>
                 <h3 className="now-title">Nothing on deck.</h3>
                 <p className="now-empty-copy">
-                  Snap a photo, paste a line, or connect your school tools. Kokako turns it into one small first step.
+                  Snap a photo, paste a line, or connect your school tools. MindWick turns it into one small first step.
                 </p>
                 <div className="now-actions">
                   <button type="button" className="btn btn--lime" onClick={() => requestCapture()}>
@@ -450,7 +450,7 @@ export default function DashboardClient() {
                 </span>
                 <div>
                   <strong>No action emails right now.</strong>
-                  <p>When a teacher sends a deadline, Kokako spots it and offers to add it to your plan.</p>
+                  <p>When a teacher sends a deadline, MindWick spots it and offers to add it to your plan.</p>
                 </div>
               </div>
             )}
@@ -537,7 +537,7 @@ export default function DashboardClient() {
                           `Help me study "${doc.title}".${doc.excerpt ? ` Here are my notes: ${doc.excerpt.slice(0, 700)}` : ` Focus on the key ideas and quiz me.`}`,
                         )}`}
                         className="btn btn--tiny btn--ghost"
-                        aria-label={`Study ${doc.title} with Ask Kokako`}
+                        aria-label={`Study ${doc.title} with Ask MindWick`}
                       >
                         <BookOpen size={13} aria-hidden="true" /> Study
                       </Link>

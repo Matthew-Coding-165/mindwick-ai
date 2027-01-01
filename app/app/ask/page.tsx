@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import AskClient from "@/components/AskClient";
 
-export const metadata: Metadata = { title: "Ask Kokako" };
+export const metadata: Metadata = { title: "Ask MindWick" };
 
 export default function AskPage() {
   return (

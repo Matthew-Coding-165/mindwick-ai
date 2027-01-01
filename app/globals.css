@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Kokako — global tokens, base styles, landing page, auth
+   MindWick — global tokens, base styles, landing page, auth
    ========================================================================== */
 
 :root {
@@ -3181,5 +3181,15 @@ code {
   .dk-panel-art {
     order: 2;
     width: 100%;
+  }
+}
+
+
+/* Prevent iOS Safari from zooming when focusing a small input. */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
   }
 }

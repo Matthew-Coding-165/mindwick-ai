@@ -1,15 +1,15 @@
 import { headers } from "next/headers";
 
-export const SITE_NAME = "Kokako";
-export const SITE_TITLE = "Kokako AI — Never wonder what's next.";
-export const SITE_TITLE_FULL = "Kokako AI — Never wonder what's next. | Study planner, AI tutor & humanizer";
+export const SITE_NAME = "MindWick";
+export const SITE_TITLE = "MindWick AI — Never wonder what's next.";
+export const SITE_TITLE_FULL = "MindWick AI — Never wonder what's next. | Study planner, AI tutor & humanizer";
 export const SITE_DESCRIPTION =
-  "Kokako AI is the study app that connects your Gmail, Calendar, Docs and Classroom, spots upcoming tests before they sneak up, turns work into one tiny next step, helps you learn with step-by-step AI help, and includes an AI humanizer that makes your own writing sound natural.";
+  "MindWick AI is the study app that connects your Gmail, Calendar, Docs and Classroom, spots upcoming tests before they sneak up, turns work into one tiny next step, helps you learn with step-by-step AI help, and includes an AI humanizer that makes your own writing sound natural.";
 export const SITE_KEYWORDS = [
-  "Kokako AI",
-  "Kokako",
-  "Kokako study app",
-  "Kokako humanizer",
+  "MindWick AI",
+  "MindWick",
+  "MindWick study app",
+  "MindWick humanizer",
   "AI humanizer",
   "humanize AI text",
   "make writing sound human",
@@ -28,7 +28,7 @@ export const OG_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "Kokako AI — School, already sorted. Never wonder what's next.",
+  alt: "MindWick AI — School, already sorted. Never wonder what's next.",
 };
 
 /** Sync fallback: explicit env origin (APP_URL, or Render's URL) else localhost. */

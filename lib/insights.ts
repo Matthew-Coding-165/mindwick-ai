@@ -8,7 +8,7 @@ import type {
 } from "./types";
 
 /**
- * Kokako's cross-source inference engine.
+ * MindWick's cross-source inference engine.
  *
  * It scans Gmail, Calendar, Docs/Drive and Classroom, pulls out topic keywords,
  * groups matching clues, and turns clusters that look assessment-related into
@@ -410,7 +410,7 @@ function buildClusterSuggestion(cluster: Cluster, items: ScanItem[], now: Date):
   if (sourceCounts.docs) parts.push(countLabel("docs"));
   if (sourceCounts.calendar) parts.push(countLabel("calendar"));
   if (sourceCounts.classroom) parts.push(countLabel("classroom"));
-  const summary = `Kokako found ${parts.join(", ")} that all point to the same ${topic} ${assessment}. This test isn't in your planner yet — Kokako inferred it from your connected school tools.`;
+  const summary = `MindWick found ${parts.join(", ")} that all point to the same ${topic} ${assessment}. This test isn't in your planner yet — MindWick inferred it from your connected school tools.`;
 
   const evidence = cluster.items
     .slice()
@@ -428,7 +428,7 @@ function buildClusterSuggestion(cluster: Cluster, items: ScanItem[], now: Date):
     id: `cluster-${cluster.keyword}`,
     kind: "upcoming_test",
     basis: "connected",
-    title: `Kokako assumes you have an upcoming ${subject} ${assessment} on ${topic}`,
+    title: `MindWick assumes you have an upcoming ${subject} ${assessment} on ${topic}`,
     subject,
     topic,
     testDate,
@@ -442,7 +442,7 @@ function buildClusterSuggestion(cluster: Cluster, items: ScanItem[], now: Date):
 
 function labelForReport(report: ReportedTest): string {
   const bits = [report.grade, report.school].filter(Boolean);
-  return `You told Kokako${bits.length ? ` · ${bits.join(" · ")}` : ""}`;
+  return `You told MindWick${bits.length ? ` · ${bits.join(" · ")}` : ""}`;
 }
 
 function mergeReports(base: Suggestion[], reports: ReportedTest[], now: Date): Suggestion[] {
@@ -468,7 +468,7 @@ function mergeReports(base: Suggestion[], reports: ReportedTest[], now: Date): S
         const lower = cleanTopic.toLowerCase();
         matches.topic = lower;
         const assessmentWord = /\bquiz\b/i.test(matches.title) ? "quiz" : "test";
-        matches.title = `Kokako assumes you have an upcoming ${matches.subject} ${assessmentWord} on ${lower}`;
+        matches.title = `MindWick assumes you have an upcoming ${matches.subject} ${assessmentWord} on ${lower}`;
       }
       matches.summary = `${matches.summary} You confirmed it for ${report.grade} at ${report.school}.`;
       matches.evidence = [
@@ -501,7 +501,7 @@ function mergeReports(base: Suggestion[], reports: ReportedTest[], now: Date): S
       topic: cleanReportTopic(topic),
       testDate: date,
       confidence: report.testDate && report.notes?.trim() ? "high" : "medium",
-      summary: `You told Kokako about a ${subject} ${assessment} on ${cleanReportTopic(topic)} for ${report.grade} at ${report.school}. Kokako built a likely test shape and a 3-step prep plan from that context — confirm the details with your teacher.`,
+      summary: `You told MindWick about a ${subject} ${assessment} on ${cleanReportTopic(topic)} for ${report.grade} at ${report.school}. MindWick built a likely test shape and a 3-step prep plan from that context — confirm the details with your teacher.`,
       testShape: likelyTestShape(subject, cleanReportTopic(topic)),
       evidence: [
         {

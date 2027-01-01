@@ -1,5 +1,5 @@
 {
-  "name": "kokako-ai",
+  "name": "mindwick-ai",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -27,5 +27,5 @@
     "playwright-core": "^1.66.1",
     "typescript": "^7.1.2"
   },
-  "description": "Kokako AI \u2014 Never wonder what's next. Study app with test suggestions, step-by-step AI help, planner, focus, read-only Google connectors and a limited AI humanizer."
+  "description": "MindWick AI \u2014 Never wonder what's next. Study app with test suggestions, step-by-step AI help, planner, focus, read-only Google connectors and a limited AI humanizer."
 }

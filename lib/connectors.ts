@@ -425,7 +425,7 @@ export async function getConnectorData(user: User): Promise<ConnectorData> {
     cacheConnectorData(user.id, live);
     return live;
   } catch (error) {
-    console.error("[kokako] Initial live connector sync failed", error);
+    console.error("[mindwick] Initial live connector sync failed", error);
     const fallback: ConnectorData = {
       ...EMPTY_LIVE,
       source: "live",
