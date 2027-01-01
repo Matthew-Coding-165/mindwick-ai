@@ -1,0 +1,80 @@
+{
+  "scope": "Study organizers for PreK-12 students, US-first, standard focused scan, 2026-12-31",
+  "criteria": [
+    {
+      "key": "pain_urgency",
+      "label": "Pain and urgency",
+      "weight": 0.18
+    },
+    {
+      "key": "demand_evidence",
+      "label": "Demand evidence",
+      "weight": 0.16
+    },
+    {
+      "key": "white_space",
+      "label": "White space and supply failure",
+      "weight": 0.16
+    },
+    {
+      "key": "buyer_budget",
+      "label": "Buyer and budget",
+      "weight": 0.14
+    },
+    {
+      "key": "reachability",
+      "label": "Reachability and distribution",
+      "weight": 0.1
+    },
+    {
+      "key": "feasibility_compliance",
+      "label": "Feasibility and compliance",
+      "weight": 0.1
+    },
+    {
+      "key": "defensibility",
+      "label": "Defensibility and right to win",
+      "weight": 0.08
+    },
+    {
+      "key": "timing",
+      "label": "Timing",
+      "weight": 0.08
+    }
+  ],
+  "results": [
+    {
+      "rank": 1,
+      "id": "G1",
+      "name": "The 30-second start: age-adaptive capture-to-next-step study organizer (launch grades 6-9)",
+      "age_band": "Grades 6-9 launch wedge (ages 11-15); PreK-5 and 9-12 expansion modes",
+      "confidence": "medium",
+      "weighted_total": 72.5,
+      "risk_penalty": 6.0,
+      "final_score": 66.5,
+      "verdict": "Promising — validate",
+      "ratings": {
+        "pain_urgency": 9.0,
+        "demand_evidence": 7.5,
+        "white_space": 8.0,
+        "buyer_budget": 7.0,
+        "reachability": 6.5,
+        "feasibility_compliance": 6.0,
+        "defensibility": 4.0,
+        "timing": 7.5
+      },
+      "weighted_points": {
+        "pain_urgency": 16.2,
+        "demand_evidence": 12.0,
+        "white_space": 12.8,
+        "buyer_budget": 9.8,
+        "reachability": 6.5,
+        "feasibility_compliance": 6.0,
+        "defensibility": 3.2,
+        "timing": 6.0
+      },
+      "risk_notes": "Minor data and consent rules (COPPA/FERPA), parent-teen privacy, AI extraction/OCR errors, accessibility execution, and later school-sales complexity. Mitigable with parent-managed under-13 accounts, data minimization, no AI answer generation, WCAG 2.2 AA, and parent validation.",
+      "notes": ""
+    }
+  ]
+}

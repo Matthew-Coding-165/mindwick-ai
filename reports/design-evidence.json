@@ -1,0 +1,100 @@
+{
+  "contract": "Cue — study app + school-work connectors for students (grades 6–12, plus younger/older modes). Job: turn scattered schoolwork into one calm next step and provide step-by-step study help that teaches rather than only answers. Primary action: capture a task / ask a question / start a 2-minute first step. Tone: warm editorial notebook meets modern AI; ink/cream paper, coral connector thread, lime highlights, Fraunces + Figtree. Target viewports: desktop 1440x900 and mobile 390x844. Constraints: works as an installable PWA on iOS, Android and desktop; no ads for minors; read-only connectors; demo modes for AI, Google and Stripe when keys are absent.",
+  "targetViewports": ["1440x900", "390x844"],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Checked in source and rendered pages: skip-to-main link; landmark regions (aside/nav/main/header/footer); dialog role=modal with aria-labelledby, focus trap, Escape close and focus return; form controls with associated labels; aria-pressed on filter chips and task toggles; aria-current on navigation; icon buttons with aria-labels; visible :focus-visible ring; reduced-motion media query; minimum 44px primary buttons and 38px icon hit areas; text contrast spot-checked on ink/cream, ink/lime and ink/coral; video/photo alt preview; no keyboard traps found. Full screen-reader + axe audit still recommended before launch."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "scripts/e2e-mobile.mjs passed at 390x844 for landing, login and all 8 workspace pages with 0px page-level horizontal overflow; sidebar swaps to bottom navigation; Now card actions (Start focus at y=665–709, I'm stuck at 719–763) sit above the 772px bottom-nav top on first paint after collapsing later steps; Planner uses horizontal snap columns; desktop layouts verified at 1440x900 with sidebar + 12-column Today grid."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "Delayed /api/dashboard for 1.4s and captured skeleton state in design-evidence/state-loading-1440.png; Ask Cue also shows an answer-card loading state with thinking dots (observed in E2E before .prose-cue rendered)."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "Mocked empty dashboard payload and captured 'Nothing on deck' Now card, empty plan, empty calendar and zero-count cards in design-evidence/state-empty-1440.png; Library search empty state exercised in scripts/e2e-smoke.mjs."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "Mocked a 500 from /api/dashboard and captured the retry state card in design-evidence/state-error-1440.png; manual retry re-fetches via Try again."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Mocked connectors.errors.gmail and captured the partial-data banner with 'Open connectors' link in design-evidence/state-partial-1440.png; connector cards show 'Partial' status."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Captured answered Ask Cue state in design-evidence/ask-answered-1440.png, upgrade success toast/Plus state and task handed-in state in scripts/e2e-smoke.mjs (All desktop E2E checks passed)."
+    },
+    "permission": {
+      "status": "pass",
+      "evidence": "Unauthenticated GET /app redirects to /login (asserted in scripts/e2e-smoke.mjs); design-evidence/login-1440.png shows Google sign-in + demo entry and the read-only scope explanation."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/landing-1440.png",
+      "observation": "Editorial landing page: hero headline with lime highlighter, Now-card composition with floating Gmail/Calendar/Docs/Ask chips and coral connector thread, three tinted feature cards, ink connectors section with pipeline visual, Ask Cue demo, values, pricing, FAQ, dark CTA, footer with Privacy/Terms."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/today-1440.png",
+      "observation": "Today workspace at 1440: dark sidebar with active lime indicator, greeting + three mini stats, dark Now card with single first step and 'Then 4 tiny steps', connected-sources card, plan list, calendar events, inbox-derived items, docs."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/ask-answered-1440.png",
+      "observation": "Ask Cue after asking 'Solve 2x + 5 = 17': composer, mode tabs, demo-tutor badge, rendered Markdown answer card with steps, final answer, and follow-up chips; Recent helps sidebar updated."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/upgrade-modal-1440.png",
+      "observation": "Upgrade dialog opened on the 4th free AI help: Cue Plus benefits, monthly/yearly selector, trial CTA, demo-mode fine print."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/connectors-1440.png",
+      "observation": "Connectors page: dark hero with orbit diagram, four connected source cards (Gmail, Calendar, Docs, Classroom), roadmap row, privacy panel; Gmail items with add-task actions."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/state-error-1440.png",
+      "observation": "Error state card with retry action when dashboard API returns 500."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/state-empty-1440.png",
+      "observation": "Empty Today state with all-clear Now card and capture/open-connectors actions."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/today-390-viewport.png",
+      "observation": "Mobile first paint: compact top bar with logo/capture/avatar, greeting, three stats, dark Now card with collapsed later steps, visible Start focus + I'm stuck buttons above raised-Ask bottom navigation."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/landing-390.png",
+      "observation": "Mobile landing (DPR1 full-page, below Chromium texture limit): stacked hero copy, Now card, chips, single-column feature cards, connectors pipeline, Ask demo, values, pricing and FAQ; 0px horizontal overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/login-390.png",
+      "observation": "Mobile login: stacked brand panel with headline, three proof points and connector chips; auth card with Google and demo buttons."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/ask-390.png",
+      "observation": "Mobile Ask Cue after sample question: stacked composer, horizontally scrollable mode tabs, full-width submit, rendered answer card, recent helps and integrity card; no horizontal page overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/connectors-390.png",
+      "observation": "Mobile Connectors: dark hero with wrapped buttons and orbit row, stacked source cards and privacy list; no horizontal page overflow."
+    }
+  ]
+}

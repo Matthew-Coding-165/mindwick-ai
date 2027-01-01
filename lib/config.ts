@@ -1,0 +1,67 @@
+import type { ClientConfig, User, UserPublic } from "./types";
+
+export function isGoogleConfigured(): boolean {
+  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+}
+
+export function isStripeConfigured(): boolean {
+  return Boolean(process.env.STRIPE_SECRET_KEY);
+}
+
+export function isAiConfigured(): boolean {
+  return Boolean(process.env.AI_API_KEY || process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY);
+}
+
+export function getAppUrl(req?: Request): string {
+  const fromEnv = process.env.APP_URL?.trim().replace(/\/+$/, "");
+  if (fromEnv) return fromEnv;
+  if (req) {
+    // Behind tunnels/proxies (Cloudflare, Render, Fly), req.url can contain
+    // the internal localhost origin. Rebuild the public origin from forwarded headers.
+    const first = (value: string | null) => value?.split(",")[0]?.trim() || "";
+    const host = first(req.headers.get("x-forwarded-host")) || first(req.headers.get("host"));
+    let fallbackProto = "https";
+    try {
+      fallbackProto = new URL(req.url).protocol.replace(":", "") || "https";
+    } catch {
+      // keep fallback
+    }
+    const proto = first(req.headers.get("x-forwarded-proto")) || fallbackProto;
+    if (host) return `${proto}://${host}`;
+    try {
+      return new URL(req.url).origin;
+    } catch {
+      // ignore malformed request URL
+    }
+  }
+  return "http://localhost:3000";
+}
+
+export function getClientConfig(): ClientConfig {
+  return {
+    googleConfigured: isGoogleConfigured(),
+    aiConfigured: isAiConfigured(),
+    stripeConfigured: isStripeConfigured(),
+    appUrl: getAppUrl(),
+  };
+}
+
+export function toPublicUser(user: User): UserPublic {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    grade: user.grade,
+    mode: user.mode,
+    plan: user.plan,
+    planInterval: user.planInterval,
+    planStartedAt: user.planStartedAt,
+    planRenewsAt: user.planRenewsAt,
+    stripeCustomerId: user.stripeCustomerId,
+    aiUsesDate: user.aiUsesDate,
+    aiUsesCount: user.aiUsesCount,
+    isDemo: user.isDemo,
+    googleConnected: Boolean(user.google),
+    googleEmail: user.google?.email,
+  };
+}

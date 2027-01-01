@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+data
+reports
+evals
+.env
+.env.local
+.env*.local
+*.log
+.DS_Store
+README.md
+DEPLOYMENT.md
+.opencode

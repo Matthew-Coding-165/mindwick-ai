@@ -1,0 +1,185 @@
+export type Plan = "free" | "plus";
+export type BillingInterval = "monthly" | "yearly";
+export type AgeMode = "together" | "copilot" | "solo";
+export type TaskStatus = "todo" | "done" | "handed_in";
+export type TaskSource = "manual" | "gmail" | "calendar" | "docs" | "classroom";
+export type StudyMode = "explain" | "steps" | "quiz" | "flashcards";
+export type AiSource = "live" | "demo";
+
+export interface Step {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface Task {
+  id: string;
+  userId: string;
+  title: string;
+  subject: string;
+  dueAt: string | null;
+  minutes: number;
+  steps: Step[];
+  status: TaskStatus;
+  source: TaskSource;
+  sourceLabel?: string;
+  needsHandIn: boolean;
+  notes?: string;
+  createdAt: string;
+  statusChangedAt?: string;
+}
+
+export interface FocusSession {
+  id: string;
+  userId: string;
+  taskId: string | null;
+  minutes: number;
+  completedAt: string;
+}
+
+export interface StudySession {
+  id: string;
+  userId: string;
+  mode: StudyMode;
+  subject: string;
+  question: string;
+  answer: string;
+  source: AiSource;
+  createdAt: string;
+  hasImage?: boolean;
+}
+
+export interface GoogleTokens {
+  accessToken: string;
+  refreshToken?: string;
+  expiresAt: number;
+  scope?: string;
+}
+
+export interface GoogleAccount {
+  email: string;
+  name?: string;
+  picture?: string;
+  tokens: GoogleTokens;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  grade: string;
+  mode: AgeMode;
+  plan: Plan;
+  planInterval?: BillingInterval;
+  planStartedAt?: string;
+  planRenewsAt?: string;
+  stripeCustomerId?: string;
+  aiUsesDate: string;
+  aiUsesCount: number;
+  google?: GoogleAccount;
+  isDemo: boolean;
+  createdAt: string;
+}
+
+export interface UserPublic {
+  id: string;
+  name: string;
+  email: string;
+  grade: string;
+  mode: AgeMode;
+  plan: Plan;
+  planInterval?: BillingInterval;
+  planStartedAt?: string;
+  planRenewsAt?: string;
+  stripeCustomerId?: string;
+  aiUsesDate: string;
+  aiUsesCount: number;
+  isDemo: boolean;
+  googleConnected: boolean;
+  googleEmail?: string;
+}
+
+export interface GmailSuggestion {
+  title: string;
+  subject: string;
+  minutes: number;
+  needsHandIn?: boolean;
+}
+
+export interface GmailItem {
+  id: string;
+  from: string;
+  fromEmail?: string;
+  subject: string;
+  snippet: string;
+  receivedAt: string;
+  actionable: boolean;
+  suggestedTask?: GmailSuggestion;
+}
+
+export interface CalendarItem {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  location?: string;
+  kind: "class" | "exam" | "practice" | "event";
+}
+
+export interface DocItem {
+  id: string;
+  title: string;
+  kind: "Doc" | "Sheet" | "Slides" | "PDF";
+  editedAt: string;
+  owner?: string;
+  summary: string;
+  excerpt?: string;
+  url?: string;
+}
+
+export interface ClassroomAssignment {
+  id: string;
+  title: string;
+  dueAt: string | null;
+  status?: "todo" | "done";
+}
+
+export interface ClassroomCourse {
+  id: string;
+  name: string;
+  teacher?: string;
+  assignments: ClassroomAssignment[];
+}
+
+export type ConnectorKey = "gmail" | "calendar" | "docs" | "classroom";
+
+export interface ConnectorData {
+  source: "demo" | "live";
+  syncedAt: string;
+  gmail: { unread: number; items: GmailItem[] };
+  calendar: { items: CalendarItem[] };
+  docs: { items: DocItem[] };
+  classroom: { courses: ClassroomCourse[] };
+  errors?: Partial<Record<ConnectorKey, string>>;
+}
+
+export interface ClientConfig {
+  googleConfigured: boolean;
+  aiConfigured: boolean;
+  stripeConfigured: boolean;
+  appUrl: string;
+}
+
+export interface Store {
+  users: User[];
+  sessions: Record<string, string>;
+  tasks: Task[];
+  focusSessions: FocusSession[];
+  studySessions: StudySession[];
+  connectorCache: Record<string, ConnectorData>;
+}
+
+export interface PublicUserInput {
+  user: User;
+  config: ClientConfig;
+}

@@ -1,0 +1,304 @@
+"use client";
+
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  ArrowUpRight,
+  BookOpen,
+  CalendarDays,
+  Home,
+  LogOut,
+  Menu,
+  Plug,
+  Plus,
+  Settings,
+  Sparkles,
+  Timer,
+  X,
+} from "lucide-react";
+import Logo from "./Logo";
+import UpgradeModal from "./UpgradeModal";
+import QuickCapture, { type CaptureDefaults } from "./QuickCapture";
+import { useApp } from "./AppProvider";
+import { api, requestCapture } from "@/lib/client";
+import { cx, modeLabel } from "@/lib/format";
+
+const NAV = [
+  { href: "/app", label: "Today", icon: Home, title: "Today" },
+  { href: "/app/ask", label: "Ask Cue", icon: Sparkles, title: "Ask Cue" },
+  { href: "/app/planner", label: "Planner", icon: CalendarDays, title: "Planner" },
+  { href: "/app/focus", label: "Focus", icon: Timer, title: "Focus" },
+  { href: "/app/library", label: "Library", icon: BookOpen, title: "Library" },
+  { href: "/app/connectors", label: "Connectors", icon: Plug, title: "Connectors" },
+  { href: "/app/settings", label: "Settings", icon: Settings, title: "Settings" },
+];
+
+const PRIMARY = NAV.slice(0, 5);
+const SECONDARY = NAV.slice(5);
+const MOBILE_NAV = [
+  NAV[0],
+  NAV[2],
+  NAV[1],
+  NAV[3],
+  NAV[4],
+];
+
+function initialsOf(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+export default function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const { user, isPlus, openUpgrade } = useApp();
+  const [captureOpen, setCaptureOpen] = useState(false);
+  const [captureDefaults, setCaptureDefaults] = useState<CaptureDefaults | undefined>(undefined);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  useEffect(() => {
+    const onCapture = (event: Event) => {
+      const detail = (event as CustomEvent<CaptureDefaults>).detail ?? {};
+      setCaptureDefaults(detail);
+      setCaptureOpen(true);
+    };
+    window.addEventListener("cue:open-capture", onCapture);
+    return () => window.removeEventListener("cue:open-capture", onCapture);
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  const activeItem = useMemo(() => {
+    if (pathname === "/app") return NAV[0];
+    const found = NAV.slice(1).find((n) => pathname.startsWith(n.href));
+    return found ?? NAV[0];
+  }, [pathname]);
+
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await api("/api/auth/logout", { method: "POST" });
+    } catch {
+      // Even if the request fails, send the browser to a clean page.
+    }
+    window.location.href = "/";
+  }
+
+  return (
+    <div className="app-frame">
+      <a className="skip-link" href="#app-main">
+        Skip to main content
+      </a>
+
+      <aside className="sidebar" aria-label="Cue navigation">
+        <div className="sidebar-brand">
+          <Logo href="/app" light />
+        </div>
+
+        <nav className="side-nav" aria-label="Primary">
+          {PRIMARY.map((item) => {
+            const Icon = item.icon;
+            const active = activeItem.href === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cx("side-link", active && "is-active")}
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{item.label}</span>
+                {item.href === "/app/ask" && !isPlus && <span className="side-badge">AI</span>}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="side-rule" />
+
+        <nav className="side-nav side-nav--secondary" aria-label="Workspace">
+          {SECONDARY.map((item) => {
+            const Icon = item.icon;
+            const active = activeItem.href === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cx("side-link", active && "is-active")}
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{item.label}</span>
+                {item.href === "/app/connectors" && (
+                  <span className={cx("side-dot", user.googleConnected ? "is-live" : "is-demo")} aria-hidden="true" />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-foot">
+          {!isPlus ? (
+            <div className="side-upgrade">
+              <span className="eyebrow eyebrow--lime">Cue Plus</span>
+              <p>Unlimited AI help, photo questions and no daily cap.</p>
+              <button type="button" className="btn btn--lime btn--sm" onClick={() => openUpgrade()}>
+                Upgrade <ArrowUpRight size={15} aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <div className="side-upgrade side-upgrade--active">
+              <span className="eyebrow eyebrow--lime">Plus active</span>
+              <p>Unlimited AI help and photo questions are on.</p>
+            </div>
+          )}
+
+          <div className="side-user">
+            <span className="avatar avatar--dark" aria-hidden="true">
+              {initialsOf(user.name)}
+            </span>
+            <div className="side-user-text">
+              <strong>{user.name}</strong>
+              <span>
+                {user.grade} · {modeLabel(user.mode)}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="icon-btn icon-btn--dark"
+              aria-label="Sign out"
+              onClick={signOut}
+              disabled={signingOut}
+            >
+              <LogOut size={17} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div className="app-body">
+        <header className="topbar">
+          <div className="topbar-left">
+            <span className="topbar-mobile-logo">
+              <Logo href="/app" compact />
+            </span>
+            <h1 className="topbar-title">{activeItem.title}</h1>
+          </div>
+          <div className="topbar-right">
+            <span className="sync-pill" title={user.googleConnected ? "Google connectors are live" : "Demo connectors are active"}>
+              <span className={cx("status-dot", user.googleConnected ? "status-dot--live" : "status-dot--demo")} aria-hidden="true" />
+              {user.googleConnected ? "Google live" : "Demo workspace"}
+            </span>
+            <button
+              type="button"
+              className="btn btn--ink btn--sm topbar-capture"
+              onClick={() => requestCapture()}
+              aria-label="Capture a new task"
+            >
+              <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
+              <span>Capture</span>
+            </button>
+            <button
+              type="button"
+              className="avatar avatar--button topbar-avatar"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Open account menu"
+              aria-expanded={menuOpen}
+            >
+              {initialsOf(user.name)}
+            </button>
+          </div>
+
+          {menuOpen && (
+            <div className="topbar-menu" role="menu">
+              <div className="topbar-menu-head">
+                <span className="avatar avatar--dark" aria-hidden="true">
+                  {initialsOf(user.name)}
+                </span>
+                <div>
+                  <strong>{user.name}</strong>
+                  <span>{user.email}</span>
+                </div>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Close account menu"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </div>
+              <Link href="/app/connectors" className="topbar-menu-link" role="menuitem">
+                <Plug size={16} aria-hidden="true" /> Connectors
+              </Link>
+              <Link href="/app/focus" className="topbar-menu-link" role="menuitem">
+                <Timer size={16} aria-hidden="true" /> Focus
+              </Link>
+              <Link href="/app/settings" className="topbar-menu-link" role="menuitem">
+                <Settings size={16} aria-hidden="true" /> Settings & plan
+              </Link>
+              {!isPlus && (
+                <button
+                  type="button"
+                  className="topbar-menu-link topbar-menu-link--accent"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openUpgrade();
+                  }}
+                >
+                  <Sparkles size={16} aria-hidden="true" /> Upgrade to Plus
+                </button>
+              )}
+              <button type="button" className="topbar-menu-link" role="menuitem" onClick={signOut}>
+                <LogOut size={16} aria-hidden="true" /> Sign out
+              </button>
+            </div>
+          )}
+        </header>
+
+        <main id="app-main" className="app-main" tabIndex={-1}>
+          {children}
+        </main>
+      </div>
+
+      <nav className="bottom-nav" aria-label="Mobile navigation">
+        {MOBILE_NAV.map((item) => {
+          const Icon = item.icon;
+          const active = activeItem.href === item.href;
+          const isAsk = item.href === "/app/ask";
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cx("bottom-link", active && "is-active", isAsk && "bottom-link--ask")}
+              aria-current={active ? "page" : undefined}
+            >
+              <span className="bottom-icon">
+                <Icon size={isAsk ? 22 : 20} strokeWidth={2} aria-hidden="true" />
+              </span>
+              <span>{isAsk ? "Ask" : item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <QuickCapture
+        open={captureOpen}
+        onClose={() => setCaptureOpen(false)}
+        defaults={captureDefaults}
+        onCreated={() => {
+          window.dispatchEvent(new CustomEvent("cue:tasks-changed"));
+        }}
+      />
+      <UpgradeModal />
+    </div>
+  );
+}

@@ -1,0 +1,157 @@
+# Put Cue online (public link + custom domain)
+
+Cue is a full-stack Next.js app: it needs a server for OAuth, AI calls and Stripe, and it stores data in a JSON file. The simplest reliable setup is **one always-on container with a persistent disk**. That gives you a public HTTPS URL right away, and you can attach a custom domain in a few minutes.
+
+> Honest note: I can build and test everything here, but I can't buy a domain or sign in to your hosting/Stripe/Google accounts. The steps below are the exact path; once you have accounts, it's copy-paste.
+
+## What you need
+
+| Thing | Cost (roughly) | Why |
+| --- | --- | --- |
+| GitHub account | Free | Holds the code so Render/Railway can deploy it |
+| Render (recommended) or Railway/Fly.io/VPS | ~$5–$8/month for a small always-on instance + disk | Runs the app, API routes and OAuth callbacks |
+| Domain (optional but recommended) | ~$10–$15/year | Your custom link, e.g. `getcue.app`, `cue.study`, `usecue.com` — check availability; none are guaranteed available |
+| Stripe account | Free to start; ~2.9% + $0.30 per charge | Real subscriptions and billing portal |
+| AI provider key | Pay per use | Live Ask Cue answers and photo questions |
+| Google Cloud project | Free | Google sign-in + Gmail/Calendar/Docs/Classroom connectors |
+
+---
+
+## Option A — Render (recommended, one-click blueprint)
+
+1. **Put the code on GitHub.**
+   ```bash
+   git init
+   git add .
+   git commit -m "Build Cue study app"
+   gh repo create cue-study --private --source=. --push   # or create a repo in GitHub UI and push
+   ```
+2. Go to **Render Dashboard → New → Blueprint** and pick your `cue-study` repo. Render reads `render.yaml`, builds the `Dockerfile`, mounts a 1 GB disk at `/app/data`, and creates the web service.
+3. Fill in the secret environment variables Render asks for (leave blank anything you're not enabling yet):
+
+   | Key | Value |
+   | --- | --- |
+   | `APP_URL` | Your final public URL, e.g. `https://cue-study.onrender.com` (change to `https://yourdomain.com` after adding the domain) |
+   | `AI_API_KEY` | Your OpenAI-compatible API key (or use `GEMINI_API_KEY`; edit `render.yaml` to add it) |
+   | `AI_MODEL` | `gpt-4.1-mini` or another chat model; must be vision-capable if you want photo questions |
+   | `GOOGLE_CLIENT_ID` | From Google Cloud (below) |
+   | `GOOGLE_CLIENT_SECRET` | From Google Cloud (below) |
+   | `STRIPE_SECRET_KEY` | From Stripe (below) |
+   | `STRIPE_WEBHOOK_SECRET` | From the Stripe webhook you create below |
+
+   `render.yaml` uses Render's paid `starter` plan because persistent disks are not available on free instances. If the plan name has changed in Render, pick the smallest paid instance that supports a disk.
+4. Deploy. Open the `https://…onrender.com` URL. The landing page should load; click **Try the live demo** to confirm the workspace works.
+5. **Set `APP_URL` to your live URL** (and redeploy/restart) before testing Google or Stripe.
+
+### Add your custom domain on Render
+
+1. Buy a domain at any registrar (Namecheap, Cloudflare Registrar, Porkbun, GoDaddy, etc.). Pick something short and student-friendly. Check availability first — `getcue.com`, `cue.study`, `usecue.app`, `trycue.app` are example directions, not a guarantee.
+2. Render Dashboard → your service → **Settings → Custom Domains → Add Custom Domain** → enter `yourdomain.com` (and `www.yourdomain.com` if you want it).
+3. Copy the DNS records Render shows (usually an `A` record for the root and a `CNAME` for `www`) into your registrar's DNS settings. Wait for verification; Render issues an HTTPS certificate automatically.
+4. Update `APP_URL` in Render to `https://yourdomain.com`.
+5. Update the **Authorized redirect URI** in Google Cloud to `https://yourdomain.com/api/auth/google/callback`.
+6. Update your Stripe webhook endpoint to `https://yourdomain.com/api/billing/webhook` (or create a new one and update `STRIPE_WEBHOOK_SECRET`).
+
+That's your permanent public link.
+
+---
+
+## Option B — Railway / Fly.io / any VPS with Docker
+
+The repo includes a production `Dockerfile` and `docker-compose.yml`.
+
+**Railway**
+1. New Project → Deploy from GitHub repo → choose `cue-study` (Railway detects the Dockerfile).
+2. Add a **Volume** mounted at `/app/data`.
+3. Add the same environment variables from the table above (`APP_URL` = your Railway/custom domain).
+4. Settings → Networking → Generate Domain, or add a Custom Domain and follow the DNS instructions.
+
+**Fly.io**
+1. `fly launch` (accept the Dockerfile, create a volume when prompted, mount it at `/app/data`).
+2. `fly secrets set APP_URL=https://your-app.fly.dev AI_API_KEY=... GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... STRIPE_SECRET_KEY=... STRIPE_WEBHOOK_SECRET=...`
+3. `fly deploy`. Add a custom domain with `fly certs add yourdomain.com` and follow the DNS records.
+
+**Any VPS (Hetzner, DigitalOcean, etc.)**
+```bash
+# on the server, with Docker installed and your repo cloned
+cp .env.example .env.local    # fill in real values; set APP_URL=https://yourdomain.com
+docker compose up -d --build
+```
+Put Caddy or Nginx in front for HTTPS, proxy to `127.0.0.1:3000`, and point your domain's DNS at the server. The `cue_data` Docker volume keeps the JSON store across restarts.
+
+---
+
+## Step 1 — AI provider (Ask Cue)
+
+Without a key, Cue uses a built-in demo tutor (sample answers + simple patterns) and labels it clearly. For live, Gauth-style help:
+
+- **OpenAI:** `AI_API_KEY=sk-...`, `AI_MODEL=gpt-4.1-mini` (or another chat model; use a vision-capable model for photo questions).
+- **Gemini via its OpenAI-compatible endpoint:** `GEMINI_API_KEY=...`, `AI_MODEL=gemini-2.5-flash`.
+- **Any OpenAI-compatible gateway:** also set `AI_BASE_URL`.
+
+The system prompt tells the model to show reasoning, a common trap, a quick check and next steps, adapt to the student's grade, and refuse impersonation/live-exam help. Check your provider's data-retention and no-training settings for student data.
+
+## Step 2 — Google Cloud (sign-in + connectors)
+
+1. Go to **Google Cloud Console → New Project** (e.g., `cue-study`).
+2. **APIs & Services → Library** — enable:
+   - Gmail API
+   - Google Calendar API
+   - Google Drive API
+   - Google Classroom API
+3. **Google Auth Platform / OAuth consent screen**:
+   - User type: **External**
+   - App name: Cue, support email, developer contact email, link to your Privacy Policy and Terms URLs (`https://yourdomain.com/privacy`, `/terms`).
+   - Scopes: `openid`, `email`, `profile`, plus the read-only Gmail, Calendar, Drive and Classroom scopes requested by the app (`lib/google.ts`).
+   - While in **Testing** mode, only accounts added under **Test users** can sign in. For public use, submit for **verification**; some scopes are restricted/sensitive and may require a security assessment. Budget time for this.
+4. **Credentials → Create Credentials → OAuth client ID → Web application**:
+   - Authorized JavaScript origin: `https://yourdomain.com`
+   - Authorized redirect URI: `https://yourdomain.com/api/auth/google/callback` (add `http://localhost:3000/api/auth/google/callback` for local testing too)
+5. Put the client ID and secret into `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+
+Cue requests **read-only** scopes. It cannot send email, edit docs or change your calendar. Users can disconnect in Cue or revoke access from their Google Account.
+
+## Step 3 — Stripe (real subscriptions)
+
+1. Create a Stripe account and complete activation (business details + bank account) before accepting live payments. Start in **Test mode**.
+2. Set `STRIPE_SECRET_KEY` to your secret key (`sk_test_...` first, then `sk_live_...`).
+3. No price IDs are needed: Cue creates Checkout Sessions with inline recurring prices ($4.99/month or $34.99/year, 7-day trial).
+4. **Developers → Webhooks → Add endpoint**:
+   - Endpoint URL: `https://yourdomain.com/api/billing/webhook`
+   - Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
+   - Copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
+5. **Settings → Billing → Customer portal**: enable the portal (cancel subscriptions, update payment methods, view invoices). The "Manage billing" button in Settings opens it for subscribers who have a Stripe customer ID.
+6. Test with card `4242 4242 4242 4242`, any future expiry, any CVC. The `success_url` also activates the plan via `/api/billing/complete`, and the webhook keeps it in sync afterward. Without Stripe keys, Upgrade activates Plus instantly in demo mode — useful for demos, not real revenue.
+
+## Step 4 — Custom domain + public access checklist
+
+- [ ] `APP_URL` set to final HTTPS custom domain
+- [ ] DNS records verified and HTTPS certificate issued by host
+- [ ] Google redirect URI updated to the custom domain
+- [ ] Stripe webhook endpoint updated to the custom domain
+- [ ] OAuth consent screen verified for public use (or test users only)
+- [ ] Privacy + Terms pages updated with your legal entity, real support email, jurisdiction, and reviewed by counsel
+- [ ] COPPA/FERPA/state student-privacy review; school data-processing terms if selling to schools
+- [ ] AI provider terms reviewed; no training on student data; budget alert set
+- [ ] Global rate limiting, abuse protection and monitoring added before large public launch
+- [ ] Database backup plan (copy `data/store.json` from the disk/volume regularly, or migrate to Postgres for production scale)
+
+## Temporary live links (no hosting account)
+
+For demos, you can expose a local server with Cloudflare Quick Tunnel:
+
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
+
+It prints a random `https://…trycloudflare.com` link that works while your computer and the tunnel are running. It is **not** permanent and cannot use a custom domain. For a named tunnel + custom domain, add the domain to Cloudflare and run `cloudflared tunnel login` / `cloudflared tunnel create`.
+
+## Vercel, Netlify and serverless hosts
+
+This MVP writes to `data/store.json`, so it needs a persistent filesystem. Vercel/Netlify serverless functions have ephemeral storage and would lose accounts, tasks and subscriptions between invocations. To run there, move `lib/store.ts` to Postgres (Neon/Supabase), Redis or another managed database first. Render/Railway/Fly/VPS with the disk mount avoids that migration.
+
+## Cost + revenue sketch
+
+- Hosting + disk: roughly $5–$8/month; domain ~$10–$15/year; AI usage variable; Stripe ~2.9% + $0.30 per charge.
+- At $4.99/month, about 2–3 paying subscribers cover hosting and the domain. At $34.99/year the margin improves.
+- The free plan (planner + connectors + 3 AI helps/day) is designed to spread through students and parents; Plus monetizes heavy study-help use. Watch AI cost per paying user and set provider budget limits.

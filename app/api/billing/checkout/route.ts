@@ -1,0 +1,76 @@
+import { NextResponse } from "next/server";
+import { toPublicUser, getAppUrl, isStripeConfigured } from "@/lib/config";
+import { addDays } from "@/lib/format";
+import { readJson, requireUser } from "@/lib/http";
+import { updateStore } from "@/lib/store";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const PRICES = {
+  monthly: { amount: 499, label: "Cue Plus — monthly", interval: "month" as const, days: 30 },
+  yearly: { amount: 3499, label: "Cue Plus — annual", interval: "year" as const, days: 365 },
+};
+
+export async function POST(req: Request) {
+  const auth = await requireUser();
+  if ("response" in auth) return auth.response;
+  const user = auth.user;
+  const body = await readJson<{ interval?: unknown }>(req);
+  const interval = body?.interval === "yearly" ? "yearly" : "monthly";
+  const price = PRICES[interval];
+
+  if (!isStripeConfigured()) {
+    const now = new Date();
+    const updated = updateStore((store) => {
+      const u = store.users.find((x) => x.id === user.id);
+      if (!u) return null;
+      u.plan = "plus";
+      u.planInterval = interval;
+      u.planStartedAt = now.toISOString();
+      u.planRenewsAt = addDays(now, price.days).toISOString();
+      return { ...u };
+    });
+    if (!updated) return NextResponse.json({ error: "User not found" }, { status: 404 });
+    return NextResponse.json({ demo: true, user: toPublicUser(updated) });
+  }
+
+  const origin = getAppUrl(req);
+  const params = new URLSearchParams();
+  params.set("mode", "subscription");
+  params.set("success_url", `${origin}/api/billing/complete?session_id={CHECKOUT_SESSION_ID}`);
+  params.set("cancel_url", `${origin}/app/settings?checkout=cancel`);
+  params.set("customer_email", user.email);
+  params.set("client_reference_id", user.id);
+  params.set("metadata[userId]", user.id);
+  params.set("metadata[plan]", "plus");
+  params.set("metadata[interval]", interval);
+  params.set("line_items[0][quantity]", "1");
+  params.set("line_items[0][price_data][currency]", "usd");
+  params.set("line_items[0][price_data][unit_amount]", String(price.amount));
+  params.set("line_items[0][price_data][recurring][interval]", price.interval);
+  params.set("line_items[0][price_data][product_data][name]", price.label);
+  params.set("subscription_data[trial_period_days]", "7");
+  params.set("allow_promotion_codes", "true");
+
+  const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: params,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    console.error("[cue] Stripe checkout failed", res.status, text.slice(0, 300));
+    return NextResponse.json(
+      { error: "Couldn't start checkout. Check your Stripe configuration." },
+      { status: 502 },
+    );
+  }
+  const session = (await res.json()) as { url?: string };
+  if (!session.url) return NextResponse.json({ error: "Stripe returned no checkout URL" }, { status: 502 });
+  return NextResponse.json({ url: session.url });
+}

@@ -1,0 +1,23 @@
+{
+  "scope": "Study organizers for PreK-12 students, US-first, standard focused scan, 2026-12-31",
+  "gaps": [
+    {
+      "id": "G1",
+      "name": "The 30-second start: age-adaptive capture-to-next-step study organizer (launch grades 6-9)",
+      "age_band": "Grades 6-9 launch wedge (ages 11-15); PreK-5 and 9-12 expansion modes",
+      "confidence": "medium",
+      "ratings": {
+        "pain_urgency": 9,
+        "demand_evidence": 7.5,
+        "white_space": 8,
+        "buyer_budget": 7,
+        "reachability": 6.5,
+        "feasibility_compliance": 6,
+        "defensibility": 4,
+        "timing": 7.5
+      },
+      "risk_penalty": 6,
+      "risk_notes": "Minor data and consent rules (COPPA/FERPA), parent-teen privacy, AI extraction/OCR errors, accessibility execution, and later school-sales complexity. Mitigable with parent-managed under-13 accounts, data minimization, no AI answer generation, WCAG 2.2 AA, and parent validation."
+    }
+  ]
+}
