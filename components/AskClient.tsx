@@ -93,7 +93,7 @@ export default function AskClient() {
   const resultRef = useRef<HTMLDivElement>(null);
 
   const used = aiUsedToday;
-  const left = Math.max(0, 3 - used);
+  const left = Math.max(0, 5 - used);
 
   const loadRecent = useCallback(async () => {
     try {
@@ -228,7 +228,7 @@ export default function AskClient() {
         <div className="usage-card">
           <div className="usage-card-top">
             <Sparkles size={15} aria-hidden="true" />
-            {isPlus ? "Unlimited AI help" : `${left} of 3 free helps left today`}
+            {isPlus ? "Unlimited AI help" : `${left} of 5 free helps left today`}
           </div>
           {!isPlus && (
             <button type="button" className="text-btn text-btn--coral" onClick={() => openUpgrade()}>
@@ -344,8 +344,11 @@ export default function AskClient() {
 
             {!config.aiConfigured && (
               <p className="demo-note">
-                <span className="tag tag--demo">Demo tutor</span> Built-in sample answers work without keys. Add{" "}
-                <code>AI_API_KEY</code> or <code>GEMINI_API_KEY</code> for live answers on any question or photo.
+                <span className="tag tag--demo">Demo tutor</span> You&apos;re seeing sample answers.{" "}
+                <Link href="/app/settings" className="text-btn text-btn--coral">
+                  Connect AI in Settings <ArrowUpRight size={13} aria-hidden="true" />
+                </Link>{" "}
+                for live answers and photos — free with NVIDIA, about 2 minutes.
               </p>
             )}
 
@@ -411,7 +414,7 @@ export default function AskClient() {
 
                 {result.source === "demo" && (
                   <p className="answer-demo-note">
-                    Sample response from the built-in demo tutor. Add an AI key to solve your own questions live.
+                    Sample response from the built-in demo tutor. Connect AI in Settings to solve your own questions live.
                   </p>
                 )}
 

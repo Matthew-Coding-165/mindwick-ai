@@ -16,10 +16,10 @@ services:
     envVars:
       - key: APP_URL
         sync: false
-      - key: AI_API_KEY
+      - key: NVIDIA_API_KEY
         sync: false
-      - key: AI_MODEL
-        value: gpt-4.1-mini
+      - key: NVIDIA_MODEL
+        value: nvidia/nemotron-3-ultra-550b-a55b
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET

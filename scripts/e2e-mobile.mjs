@@ -59,6 +59,8 @@ await page.locator(".now-card").waitFor({ timeout: 15000 });
 check(await page.locator(".bottom-nav").isVisible(), "Bottom navigation is visible on mobile");
 check(!(await page.locator(".sidebar").isVisible()), "Desktop sidebar is hidden on mobile");
 check((await page.locator(".now-card").boundingBox())?.width <= 390, "Now card fits the mobile viewport");
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${EVIDENCE}/today-390-viewport.png` });
 
 async function visit(name, path, waitFor, action) {
   await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
@@ -71,6 +73,11 @@ async function visit(name, path, waitFor, action) {
 }
 
 await visit("today", "/app", ".now-card");
+check((await page.locator(".bottom-nav").innerText()).includes("Suggestions"), "Bottom navigation includes the Suggestions tab");
+await visit("suggestions", "/app/suggestions", ".suggestion-card");
+await page.locator(".suggestion-card").first().waitFor();
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${EVIDENCE}/suggestions-390-viewport.png` });
 await visit("planner", "/app/planner", ".week-scroller");
 await visit("connectors", "/app/connectors", "#conn-gmail");
 await visit("library", "/app/library", ".library-card");

@@ -20,6 +20,8 @@ import {
   ShieldCheck,
   Unplug,
 } from "lucide-react";
+import BrandLogo, { docBrand, type BrandName } from "./BrandLogo";
+import GoogleSetupModal from "./GoogleSetupModal";
 import { useApp } from "./AppProvider";
 import { ApiError, api } from "@/lib/client";
 import {
@@ -61,6 +63,7 @@ export default function ConnectorsClient() {
   const [connecting, setConnecting] = useState(false);
   const [addingId, setAddingId] = useState<string | null>(null);
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
+  const [googleSetupOpen, setGoogleSetupOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -95,10 +98,7 @@ export default function ConnectorsClient() {
 
   function connectGoogle() {
     if (!config.googleConfigured) {
-      toast(
-        "Google OAuth isn't configured in this build. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env.local, then restart.",
-        "default",
-      );
+      setGoogleSetupOpen(true);
       return;
     }
     setConnecting(true);
@@ -237,18 +237,10 @@ export default function ConnectorsClient() {
 
         <div className="connector-orbit" aria-hidden="true">
           <div className="orbit-row">
-            <span className="orbit-icon orbit-icon--coral">
-              <Mail size={19} />
-            </span>
-            <span className="orbit-icon orbit-icon--sky">
-              <CalendarDays size={19} />
-            </span>
-            <span className="orbit-icon orbit-icon--leaf">
-              <FileText size={19} />
-            </span>
-            <span className="orbit-icon orbit-icon--amber">
-              <GraduationCap size={19} />
-            </span>
+            <BrandLogo name="gmail" size={46} />
+            <BrandLogo name="calendar" size={46} />
+            <BrandLogo name="drive" size={46} />
+            <BrandLogo name="classroom" size={46} />
           </div>
           <div className="orbit-thread">
             <span />
@@ -270,10 +262,9 @@ export default function ConnectorsClient() {
         <div className="connector-demo-note">
           <ShieldCheck size={17} aria-hidden="true" />
           <p>
-            You&apos;re viewing demo data so every card works without connecting an account.{" "}
-            {config.googleConfigured
-              ? "Connect Google to replace it with your real Gmail, Calendar, Drive and Classroom (read-only)."
-              : "Add Google OAuth keys to .env.local to connect a real Google account."}
+            You&apos;re viewing sample data so every card works before you connect anything. Click{" "}
+            <strong>Connect Google Workspace</strong> to load your real Gmail, Calendar, Docs and Classroom. It&apos;s
+            read-only and takes about 5 minutes with step-by-step help.
           </p>
         </div>
       )}
@@ -295,8 +286,7 @@ export default function ConnectorsClient() {
         <section className="card connector-card" aria-labelledby="conn-gmail">
           <ConnectorHead
             id="conn-gmail"
-            icon={<Mail size={19} aria-hidden="true" />}
-            tone="coral"
+            brand="gmail"
             name="Gmail"
             status={errors.gmail ? "partial" : "connected"}
             source={connectors.source}
@@ -346,8 +336,7 @@ export default function ConnectorsClient() {
         <section className="card connector-card" aria-labelledby="conn-calendar">
           <ConnectorHead
             id="conn-calendar"
-            icon={<CalendarDays size={19} aria-hidden="true" />}
-            tone="sky"
+            brand="calendar"
             name="Google Calendar"
             status={errors.calendar ? "partial" : "connected"}
             source={connectors.source}
@@ -379,8 +368,7 @@ export default function ConnectorsClient() {
         <section className="card connector-card" aria-labelledby="conn-docs">
           <ConnectorHead
             id="conn-docs"
-            icon={<FileText size={19} aria-hidden="true" />}
-            tone="leaf"
+            brand="drive"
             name="Docs & Drive"
             status={errors.docs ? "partial" : "connected"}
             source={connectors.source}
@@ -389,9 +377,7 @@ export default function ConnectorsClient() {
           <ul className="connector-list">
             {docs.map((doc) => (
               <li key={doc.id} className="conn-doc">
-                <span className={`doc-kind doc-kind--${doc.kind.toLowerCase()}`}>
-                  {doc.kind === "Doc" ? <FileText size={15} aria-hidden="true" /> : doc.kind.slice(0, 1)}
-                </span>
+                <BrandLogo name={docBrand(doc.kind)} size={30} />
                 <div className="conn-doc-main">
                   <Link href={`/app/library?doc=${encodeURIComponent(doc.id)}`} className="doc-title">
                     {doc.title}
@@ -423,8 +409,7 @@ export default function ConnectorsClient() {
         <section className="card connector-card" aria-labelledby="conn-classroom">
           <ConnectorHead
             id="conn-classroom"
-            icon={<GraduationCap size={19} aria-hidden="true" />}
-            tone="amber"
+            brand="classroom"
             name="Google Classroom"
             status={errors.classroom ? "partial" : "connected"}
             source={connectors.source}
@@ -510,28 +495,28 @@ export default function ConnectorsClient() {
           <li>
             <CheckCircle2 size={16} aria-hidden="true" />
             <span>
-              <strong>Built for school.</strong> Student content is never sold or used to train external AI models. Our local MVP
-              stores connector data on this server only.
+              <strong>Built for school.</strong> Student content is never sold or used to train external AI models, and
+              connector data stays on this Cue server.
             </span>
           </li>
         </ul>
       </section>
+
+      {googleSetupOpen && <GoogleSetupModal open onClose={() => setGoogleSetupOpen(false)} />}
     </div>
   );
 }
 
 function ConnectorHead({
   id,
-  icon,
-  tone,
+  brand,
   name,
   status,
   source,
   summary,
 }: {
   id: string;
-  icon: React.ReactNode;
-  tone: "coral" | "sky" | "leaf" | "amber";
+  brand: BrandName;
   name: string;
   status: "connected" | "partial";
   source: "demo" | "live";
@@ -539,9 +524,7 @@ function ConnectorHead({
 }) {
   return (
     <div className="connector-head">
-      <span className={`connector-icon connector-icon--${tone}`} aria-hidden="true">
-        {icon}
-      </span>
+      <BrandLogo name={brand} size={42} />
       <div className="connector-head-text">
         <h3 id={id}>{name}</h3>
         <p>{summary}</p>

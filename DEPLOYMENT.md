@@ -32,10 +32,10 @@ Cue is a full-stack Next.js app: it needs a server for OAuth, AI calls and Strip
    | Key | Value |
    | --- | --- |
    | `APP_URL` | Your final public URL, e.g. `https://cue-study.onrender.com` (change to `https://yourdomain.com` after adding the domain) |
-   | `AI_API_KEY` | Your OpenAI-compatible API key (or use `GEMINI_API_KEY`; edit `render.yaml` to add it) |
-   | `AI_MODEL` | `gpt-4.1-mini` or another chat model; must be vision-capable if you want photo questions |
-   | `GOOGLE_CLIENT_ID` | From Google Cloud (below) |
-   | `GOOGLE_CLIENT_SECRET` | From Google Cloud (below) |
+   | `NVIDIA_API_KEY` | Optional here — easiest is to deploy first, then use **Settings → Connect AI with NVIDIA** inside the app. If you prefer env vars, paste your `nvapi-...` key |
+   | `NVIDIA_MODEL` | Optional; defaults to `nvidia/nemotron-3-ultra-550b-a55b` |
+   | `GOOGLE_CLIENT_ID` | Optional here — easiest is **Connectors → Connect Google Workspace** inside the app after deploy |
+   | `GOOGLE_CLIENT_SECRET` | Optional here — same in-app Google guide |
    | `STRIPE_SECRET_KEY` | From Stripe (below) |
    | `STRIPE_WEBHOOK_SECRET` | From the Stripe webhook you create below |
 
@@ -68,7 +68,7 @@ The repo includes a production `Dockerfile` and `docker-compose.yml`.
 
 **Fly.io**
 1. `fly launch` (accept the Dockerfile, create a volume when prompted, mount it at `/app/data`).
-2. `fly secrets set APP_URL=https://your-app.fly.dev AI_API_KEY=... GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... STRIPE_SECRET_KEY=... STRIPE_WEBHOOK_SECRET=...`
+2. `fly secrets set APP_URL=https://your-app.fly.dev NVIDIA_API_KEY=nvapi-... GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... STRIPE_SECRET_KEY=... STRIPE_WEBHOOK_SECRET=...` (or leave AI/Google blank and connect them inside the app after deploy)
 3. `fly deploy`. Add a custom domain with `fly certs add yourdomain.com` and follow the DNS records.
 
 **Any VPS (Hetzner, DigitalOcean, etc.)**
@@ -81,17 +81,26 @@ Put Caddy or Nginx in front for HTTPS, proxy to `127.0.0.1:3000`, and point your
 
 ---
 
-## Step 1 — AI provider (Ask Cue)
+## Step 1 — AI helper: NVIDIA NIM (about 2 minutes, no code)
 
-Without a key, Cue uses a built-in demo tutor (sample answers + simple patterns) and labels it clearly. For live, Gauth-style help:
+Cue's primary AI is **NVIDIA NIM** with **Nemotron 3 Ultra 550B A55B** (`nvidia/nemotron-3-ultra-550b-a55b`), which has a free developer API key.
 
-- **OpenAI:** `AI_API_KEY=sk-...`, `AI_MODEL=gpt-4.1-mini` (or another chat model; use a vision-capable model for photo questions).
-- **Gemini via its OpenAI-compatible endpoint:** `GEMINI_API_KEY=...`, `AI_MODEL=gemini-2.5-flash`.
-- **Any OpenAI-compatible gateway:** also set `AI_BASE_URL`.
+**Easiest (no env vars):** after Cue is deployed, open **Settings → Connect AI with NVIDIA** in the app:
+1. Click **Open Nemotron 3 Ultra on NVIDIA** (build.nvidia.com), sign in / create a free NVIDIA account.
+2. Click **Get API Key** and copy the key (`nvapi-...`).
+3. Paste it into Cue and click **Save & test key**. Cue tests it with a tiny live request and saves it on the server.
 
-The system prompt tells the model to show reasoning, a common trap, a quick check and next steps, adapt to the student's grade, and refuse impersonation/live-exam help. Check your provider's data-retention and no-training settings for student data.
+**Environment variable option:** set `NVIDIA_API_KEY=nvapi-...` (optionally `NVIDIA_MODEL`, default `nvidia/nemotron-3-ultra-550b-a55b`). Photo questions use `NVIDIA_VISION_MODEL` (default `nvidia/nemotron-3.5-super-vl-120b-a12b`). Fallback providers `AI_API_KEY`/`AI_BASE_URL`/`AI_MODEL`, `OPENAI_API_KEY` and `GEMINI_API_KEY` still work if NVIDIA is not set.
 
-## Step 2 — Google Cloud (sign-in + connectors)
+Without any key, Cue uses a built-in demo tutor with sample answers and says so.
+
+**Caveats:** NVIDIA's free developer API is a shared trial tier — rate limits apply, and NVIDIA's trial terms allow it to use prompts/outputs to improve its products. For a commercial launch, review current NVIDIA terms and consider a paid/enterprise endpoint. In-app keys are stored for the whole workspace in `data/store.json`; for a large public deployment, use env vars and restrict Settings to the owner.
+
+## Step 2 — Google Cloud (sign-in + connectors, about 5 minutes)
+
+**Easiest (no env vars):** after deploy, open **Connectors → Connect Google Workspace** in Cue. Cue gives a 4-step guide with direct links to create a project, enable the four APIs, create the OAuth client, copy the exact redirect address, and paste the Client ID + Secret back into Cue. It saves them server-side and immediately starts Google sign-in.
+
+**Manual / env var path:**
 
 1. Go to **Google Cloud Console → New Project** (e.g., `cue-study`).
 2. **APIs & Services → Library** — enable:
@@ -107,7 +116,9 @@ The system prompt tells the model to show reasoning, a common trap, a quick chec
 4. **Credentials → Create Credentials → OAuth client ID → Web application**:
    - Authorized JavaScript origin: `https://yourdomain.com`
    - Authorized redirect URI: `https://yourdomain.com/api/auth/google/callback` (add `http://localhost:3000/api/auth/google/callback` for local testing too)
-5. Put the client ID and secret into `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+5. Put the client ID and secret into `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, or paste them into Cue's Connectors guide (in-app setup takes priority over env vars).
+
+*Note:* for a real public launch, Google requires OAuth app verification for Gmail/Drive/Classroom restricted scopes. Until verified, only Test users you add in Google Cloud can connect.
 
 Cue requests **read-only** scopes. It cannot send email, edit docs or change your calendar. Users can disconnect in Cue or revoke access from their Google Account.
 
@@ -154,4 +165,4 @@ This MVP writes to `data/store.json`, so it needs a persistent filesystem. Verce
 
 - Hosting + disk: roughly $5–$8/month; domain ~$10–$15/year; AI usage variable; Stripe ~2.9% + $0.30 per charge.
 - At $4.99/month, about 2–3 paying subscribers cover hosting and the domain. At $34.99/year the margin improves.
-- The free plan (planner + connectors + 3 AI helps/day) is designed to spread through students and parents; Plus monetizes heavy study-help use. Watch AI cost per paying user and set provider budget limits.
+- The free plan (planner + connectors + 5 AI helps/day) is designed to spread through students and parents; Plus monetizes heavy study-help use. Watch AI cost per paying user and set provider budget limits.

@@ -1,4 +1,4 @@
-import { addDays, addMinutes, atTime, nextSlot } from "./format";
+import { addDays, addMinutes, addSchoolDays, atTime, nextSlot } from "./format";
 import { buildSteps } from "./steps";
 import type {
   CalendarItem,
@@ -15,16 +15,50 @@ import type {
 export function buildDemoConnectorData(now: Date = new Date()): ConnectorData {
   const slotA = nextSlot(now, 19, 30, 90);
   const slotB = nextSlot(now, 20, 45, 150);
+  const animalTestDay = atTime(addSchoolDays(now, 2), 0, 9, 0);
+  const animalReviewDay = atTime(addSchoolDays(now, 1), 0, 9, 0);
 
   const gmail: GmailItem[] = [
     {
       id: "demo-g1",
       from: "Ms. Alvarez",
       fromEmail: "alvarez.biology@northgate.edu",
+      subject: "Science test on animals — study guide",
+      snippet:
+        "Our animals unit test is coming up soon. Focus on adaptations, vertebrates and invertebrates, life cycles, and inherited traits. Use the Animal Adaptations Study Guide and the class slides.",
+      receivedAt: addMinutes(now, -60 * 3).toISOString(),
+      actionable: true,
+      suggestedTask: {
+        title: "Science test on animals",
+        subject: "Science",
+        minutes: 30,
+        needsHandIn: false,
+      },
+    },
+    {
+      id: "demo-g2",
+      from: "Ms. Alvarez",
+      fromEmail: "alvarez.biology@northgate.edu",
+      subject: "Animals test review — lunch session",
+      snippet:
+        "Bring your Animal Adaptations Study Guide and three questions. We'll review classification, life cycles and the diagram labeling section before the animals test.",
+      receivedAt: addMinutes(now, -60 * 26).toISOString(),
+      actionable: true,
+      suggestedTask: {
+        title: "Review animal adaptations study guide",
+        subject: "Science",
+        minutes: 25,
+        needsHandIn: false,
+      },
+    },
+    {
+      id: "demo-g3",
+      from: "Ms. Alvarez",
+      fromEmail: "alvarez.biology@northgate.edu",
       subject: "Lab report — cell division (due soon)",
       snippet:
-        "Hi Alex, your cell division lab report is due Thursday. Remember your hypothesis, variables, and a labeled diagram. Upload it to Classroom when you're done.",
-      receivedAt: addMinutes(now, -42).toISOString(),
+        "Your cell division lab report is due soon. Remember your hypothesis, variables, and a labeled diagram. Upload it to Classroom when you're done.",
+      receivedAt: addMinutes(now, -60 * 6).toISOString(),
       actionable: true,
       suggestedTask: {
         title: "Cell division lab report",
@@ -34,13 +68,13 @@ export function buildDemoConnectorData(now: Date = new Date()): ConnectorData {
       },
     },
     {
-      id: "demo-g2",
+      id: "demo-g4",
       from: "Dr. Nguyen",
       fromEmail: "nguyen.history@northgate.edu",
       subject: "DBQ thesis due Friday",
       snippet:
         "Your thesis statement should take a clear position and name two evidence categories. Bring a draft to Friday's seminar.",
-      receivedAt: addMinutes(now, -190).toISOString(),
+      receivedAt: addMinutes(now, -60 * 5).toISOString(),
       actionable: true,
       suggestedTask: {
         title: "DBQ thesis statement",
@@ -50,13 +84,13 @@ export function buildDemoConnectorData(now: Date = new Date()): ConnectorData {
       },
     },
     {
-      id: "demo-g3",
+      id: "demo-g5",
       from: "Mr. Brooks",
       fromEmail: "brooks.english@northgate.edu",
       subject: "Read Act 2, Scene 1 for tomorrow",
       snippet:
         "Bring one line that shows a shift in Juliet's language. We'll open class with it. No written response needed.",
-      receivedAt: addMinutes(now, -60 * 26).toISOString(),
+      receivedAt: addMinutes(now, -60 * 28).toISOString(),
       actionable: true,
       suggestedTask: {
         title: "Read Act 2, Scene 1",
@@ -66,13 +100,13 @@ export function buildDemoConnectorData(now: Date = new Date()): ConnectorData {
       },
     },
     {
-      id: "demo-g5",
+      id: "demo-g6",
       from: "Sra. Morales",
       fromEmail: "morales.spanish@northgate.edu",
-      subject: "Spanish — Chapter 8 vocab review (due Monday)",
+      subject: "Spanish — Chapter 8 vocab review",
       snippet:
         "Finish the Chapter 8 vocabulary review on Classroom. No written submission — just practice until you can recall all 20 words without notes.",
-      receivedAt: addMinutes(now, -60 * 5).toISOString(),
+      receivedAt: addMinutes(now, -60 * 7).toISOString(),
       actionable: true,
       suggestedTask: {
         title: "Chapter 8 Spanish vocab review",
@@ -82,12 +116,11 @@ export function buildDemoConnectorData(now: Date = new Date()): ConnectorData {
       },
     },
     {
-      id: "demo-g4",
+      id: "demo-g7",
       from: "Northgate Library",
       fromEmail: "library@northgate.edu",
       subject: "Loan reminder: The Great Gatsby",
-      snippet:
-        "The Great Gatsby is due back in 3 days. Renew online if you still need it for class.",
+      snippet: "The Great Gatsby is due back in 3 days. Renew online if you still need it for class.",
       receivedAt: addMinutes(now, -60 * 50).toISOString(),
       actionable: false,
     },
@@ -112,25 +145,33 @@ export function buildDemoConnectorData(now: Date = new Date()): ConnectorData {
     },
     {
       id: "demo-c3",
-      title: "Algebra II quiz",
-      start: atTime(now, 2, 9, 0).toISOString(),
-      end: atTime(now, 2, 9, 45).toISOString(),
-      location: "Room 214",
+      title: "Science — Animals Unit Test",
+      start: animalTestDay.toISOString(),
+      end: new Date(animalTestDay.getTime() + 45 * 60_000).toISOString(),
+      location: "Room 302",
       kind: "exam",
     },
     {
       id: "demo-c4",
+      title: "Algebra II — Quadratic functions quiz",
+      start: atTime(addSchoolDays(now, 4), 0, 9, 0).toISOString(),
+      end: atTime(addSchoolDays(now, 4), 0, 9, 45).toISOString(),
+      location: "Room 214",
+      kind: "exam",
+    },
+    {
+      id: "demo-c5",
       title: "Soccer practice",
-      start: atTime(now, 2, 15, 30).toISOString(),
-      end: atTime(now, 2, 17, 0).toISOString(),
+      start: atTime(addSchoolDays(now, 4), 0, 15, 30).toISOString(),
+      end: atTime(addSchoolDays(now, 4), 0, 17, 0).toISOString(),
       location: "Northgate field",
       kind: "practice",
     },
     {
-      id: "demo-c5",
+      id: "demo-c6",
       title: "DBQ study group",
-      start: atTime(now, 3, 19, 0).toISOString(),
-      end: atTime(now, 3, 20, 0).toISOString(),
+      start: atTime(addSchoolDays(now, 5), 0, 19, 0).toISOString(),
+      end: atTime(addSchoolDays(now, 5), 0, 20, 0).toISOString(),
       location: "Library table 4",
       kind: "event",
     },
@@ -140,26 +181,46 @@ export function buildDemoConnectorData(now: Date = new Date()): ConnectorData {
   const docs: DocItem[] = [
     {
       id: "demo-d1",
+      title: "Animal Adaptations Study Guide",
+      kind: "Doc",
+      editedAt: addMinutes(now, -60 * 4).toISOString(),
+      owner: "Ms. Alvarez",
+      summary: "Unit test review: adaptations, classification, life cycles, inherited traits.",
+      excerpt:
+        "Animals Unit Test Study Guide. Adaptations: structural vs behavioral. Vertebrates: mammals, birds, reptiles, amphibians, fish. Invertebrates: insects, arachnids, mollusks, worms. Life cycles: complete vs incomplete metamorphosis. Inherited vs learned traits. Be ready to label a diagram and explain one adaptation.",
+    },
+    {
+      id: "demo-d2",
+      title: "Animals: Vertebrates & Invertebrates — Slides",
+      kind: "Slides",
+      editedAt: addMinutes(now, -60 * 24).toISOString(),
+      owner: "Ms. Alvarez",
+      summary: "Class deck on animal groups, adaptations and life cycles — review slides 18–22.",
+      excerpt:
+        "Animals: Vertebrates and Invertebrates. Warm-blooded vs cold-blooded. Body coverings, breathing organs, reproduction. Complete metamorphosis: egg → larva → pupa → adult. Review slides 18–22 for the animals test.",
+    },
+    {
+      id: "demo-d3",
       title: "Cell Division — Lab Report Template",
       kind: "Doc",
-      editedAt: addMinutes(now, -60 * 5).toISOString(),
+      editedAt: addMinutes(now, -60 * 30).toISOString(),
       owner: "Ms. Alvarez",
       summary: "Template with hypothesis, variables, diagram, and conclusion sections.",
       excerpt:
         "Cell Division Lab Report. Question: How do cells divide? Hypothesis: Write one sentence predicting what happens to the chromosomes. Variables: independent, dependent, controlled. Include one labeled diagram and a three-sentence conclusion.",
     },
     {
-      id: "demo-d2",
+      id: "demo-d4",
       title: "Quadratic Functions — Unit 4 Notes",
       kind: "Doc",
-      editedAt: addMinutes(now, -60 * 24).toISOString(),
+      editedAt: addMinutes(now, -60 * 48).toISOString(),
       owner: "Ms. Chen",
       summary: "Vertex form, factoring, the quadratic formula, and worked examples.",
       excerpt:
         "Quadratic functions. Standard form y = ax^2 + bx + c. Vertex form y = a(x - h)^2 + k. To solve by factoring, set the equation equal to zero. The quadratic formula is x = (-b ± √(b² - 4ac)) / 2a. The discriminant tells how many real solutions exist.",
     },
     {
-      id: "demo-d3",
+      id: "demo-d5",
       title: "DBQ Evidence Organizer",
       kind: "Doc",
       editedAt: addMinutes(now, -60 * 52).toISOString(),
@@ -169,24 +230,14 @@ export function buildDemoConnectorData(now: Date = new Date()): ConnectorData {
         "Prompt: Evaluate the extent to which industrialization changed working-class life in the late 19th century. Thesis frame: Although ____, industrialization primarily ____ because ____ and ____. Use at least two documents and one piece of outside evidence.",
     },
     {
-      id: "demo-d4",
+      id: "demo-d6",
       title: "Semester Exam Study Plan",
       kind: "Sheet",
       editedAt: addMinutes(now, -60 * 70).toISOString(),
       owner: "Alex Rivera",
       summary: "Six-week countdown with subjects, weak topics, and weekly check-ins.",
       excerpt:
-        "Week 1: quadratics and cell division. Week 2: DBQ writing and Act 2 close reading. Weak topics: factoring when a ≠ 1, mitosis vs meiosis, thesis specificity. Weekly check-in every Sunday at 6pm.",
-    },
-    {
-      id: "demo-d5",
-      title: "Act 2 Close Reading — Juliet's Language",
-      kind: "Doc",
-      editedAt: addMinutes(now, -60 * 90).toISOString(),
-      owner: "Mr. Brooks",
-      summary: "Annotation prompts and three key lines from Act 2, Scene 1.",
-      excerpt:
-        "Notice how Juliet's language shifts from obedience to double meaning. Annotate for imagery, oxymoron, and who controls the conversation. Bring one line to class and explain the shift.",
+        "Week 1: quadratics and cell division. Week 2: animals test and DBQ writing. Weak topics: factoring when a ≠ 1, mitosis vs meiosis, classifying vertebrates, thesis specificity. Weekly check-in every Sunday at 6pm.",
     },
   ];
 
@@ -205,7 +256,7 @@ export function buildDemoConnectorData(now: Date = new Date()): ConnectorData {
         {
           id: "demo-a2",
           title: "Unit 4 quiz review",
-          dueAt: atTime(slotA, 4, 9, 0).toISOString(),
+          dueAt: atTime(addSchoolDays(now, 4), 0, 9, 0).toISOString(),
           status: "todo",
         },
       ],
@@ -215,6 +266,12 @@ export function buildDemoConnectorData(now: Date = new Date()): ConnectorData {
       name: "Biology",
       teacher: "Ms. Alvarez",
       assignments: [
+        {
+          id: "demo-a7",
+          title: "Animals unit test review",
+          dueAt: animalReviewDay.toISOString(),
+          status: "todo",
+        },
         {
           id: "demo-a3",
           title: "Cell division lab report",
@@ -260,7 +317,7 @@ export function buildDemoConnectorData(now: Date = new Date()): ConnectorData {
   return {
     source: "demo",
     syncedAt: now.toISOString(),
-    gmail: { unread: 7, items: gmail },
+    gmail: { unread: 9, items: gmail },
     calendar: { items: calendar },
     docs: { items: docs },
     classroom: { courses },

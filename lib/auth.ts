@@ -94,6 +94,7 @@ export function ensureDemoUser(): User {
         name: "Alex Rivera",
         email: DEMO_EMAIL,
         grade: "Grade 9",
+        school: "Northgate High",
         mode: modeForGrade("Grade 9"),
         plan: "free",
         aiUsesDate: todayKey(new Date()),

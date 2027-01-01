@@ -477,6 +477,42 @@ code {
   color: var(--ink);
 }
 
+/* ------------------------------- brand logos ------------------------------ */
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  border-radius: 27%;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(22, 35, 29, 0.08), 0 1px 2px rgba(22, 35, 29, 0.05);
+  vertical-align: middle;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.brand-logo img {
+  display: block;
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+  outline: 1px solid transparent !important;
+  outline-offset: 0 !important;
+}
+
+.brand-logo--flat {
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.brand-logo--flat img {
+  width: 100%;
+  height: 100%;
+}
+
 /* ---------------------------------- tags ---------------------------------- */
 
 .eyebrow {
@@ -1091,11 +1127,11 @@ code {
   gap: 8px;
 }
 
-.lp-works-with-list span {
+.lp-works-with-list > span {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 12px;
+  padding: 5px 12px 5px 6px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: rgba(255, 253, 248, 0.55);
@@ -1104,14 +1140,15 @@ code {
   color: var(--ink-2);
 }
 
-.lp-works-with-list span svg {
+.lp-works-with-list > span > svg {
   color: var(--muted);
 }
 
-.lp-works-with-list .is-next {
+.lp-works-with-list > .is-next {
   border-style: dashed;
   color: var(--muted);
   background: transparent;
+  padding: 7px 12px;
 }
 
 /* sections */
@@ -1325,6 +1362,20 @@ code {
   font-size: 12.5px;
   font-weight: 650;
   color: var(--ink);
+}
+
+.lp-dots-visual {
+  gap: 6px;
+}
+
+.lp-dots-arrow {
+  display: inline-flex;
+  color: rgba(22, 35, 29, 0.45);
+  margin-inline: 2px;
+}
+
+.lp-dots-visual .lp-mini-chip--dark {
+  margin-left: 2px;
 }
 
 /* dark connectors */

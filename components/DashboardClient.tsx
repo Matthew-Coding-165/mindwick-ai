@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import TaskRow from "./TaskRow";
+import BrandLogo, { docBrand, sourceBrand, type BrandName } from "./BrandLogo";
 import { useApp } from "./AppProvider";
 import { api, requestCapture } from "@/lib/client";
 import {
@@ -236,8 +237,8 @@ export default function DashboardClient() {
           </div>
           <div className="mini-stat">
             <strong className="num">
-              {isPlus ? "∞" : `${Math.max(0, 3 - aiUsedToday)}`}
-              {!isPlus && <span>/3</span>}
+              {isPlus ? "∞" : `${Math.max(0, 5 - aiUsedToday)}`}
+              {!isPlus && <span>/5</span>}
             </strong>
             <span>{isPlus ? "unlimited AI helps" : "AI helps left today"}</span>
           </div>
@@ -263,7 +264,9 @@ export default function DashboardClient() {
                   Now
                 </span>
                 <span className="now-subject">
-                  <span className={cx("subject-dot", `tone-${subjectTone(currentTask.subject)}`)} aria-hidden="true" />
+                  {sourceBrand(currentTask.source) && (
+                    <BrandLogo name={sourceBrand(currentTask.source) as BrandName} size={20} />
+                  )}
                   {currentTask.subject}
                   {currentTask.sourceLabel ? ` · ${currentTask.sourceLabel}` : ""}
                 </span>
@@ -353,8 +356,7 @@ export default function DashboardClient() {
 
           <div className="source-list">
             <SourceRow
-              icon={<Mail size={17} aria-hidden="true" />}
-              tone="coral"
+              brand="gmail"
               name="Gmail"
               detail={
                 data
@@ -363,20 +365,17 @@ export default function DashboardClient() {
               }
             />
             <SourceRow
-              icon={<CalendarDays size={17} aria-hidden="true" />}
-              tone="sky"
+              brand="calendar"
               name="Calendar"
               detail={`${data?.connectors.calendar.items.length ?? 0} events on the radar`}
             />
             <SourceRow
-              icon={<FileText size={17} aria-hidden="true" />}
-              tone="leaf"
+              brand="drive"
               name="Docs & Drive"
               detail={`${data?.connectors.docs.items.length ?? 0} recent docs ready to study`}
             />
             <SourceRow
-              icon={<GraduationCap size={17} aria-hidden="true" />}
-              tone="amber"
+              brand="classroom"
               name="Classroom"
               detail={(() => {
                 const courses = data?.connectors.classroom.courses ?? [];
@@ -440,9 +439,12 @@ export default function DashboardClient() {
         {/* UPCOMING */}
         <section className="card upcoming-card" aria-labelledby="upcoming-heading">
           <div className="card-head">
-            <div>
-              <p className="eyebrow">Coming up</p>
-              <h3 id="upcoming-heading">On the calendar</h3>
+            <div className="card-head-with-brand">
+              <BrandLogo name="calendar" size={38} />
+              <div>
+                <p className="eyebrow">Coming up</p>
+                <h3 id="upcoming-heading">On the calendar</h3>
+              </div>
             </div>
             <Link href="/app/connectors" className="quiet-link">
               Calendar <ArrowUpRight size={14} aria-hidden="true" />
@@ -484,9 +486,12 @@ export default function DashboardClient() {
         {/* FROM INBOX */}
         <section className="card inbox-card" aria-labelledby="inbox-heading">
           <div className="card-head">
-            <div>
-              <p className="eyebrow">From your inbox</p>
-              <h3 id="inbox-heading">School mail, sorted</h3>
+            <div className="card-head-with-brand">
+              <BrandLogo name="gmail" size={38} />
+              <div>
+                <p className="eyebrow">From your inbox</p>
+                <h3 id="inbox-heading">School mail, sorted</h3>
+              </div>
             </div>
             <span className="count-bubble">{gmailItems.length}</span>
           </div>
@@ -502,12 +507,7 @@ export default function DashboardClient() {
                   );
                 return (
                   <li key={item.id} className="mail-row">
-                    <span className="mail-avatar" aria-hidden="true">
-                      {item.from
-                        .replace(/^(Ms\.|Mr\.|Mrs\.|Dr\.)\s*/i, "")
-                        .slice(0, 1)
-                        .toUpperCase()}
-                    </span>
+                    <BrandLogo name="gmail" size={34} />
                     <div className="mail-main">
                       <div className="mail-top">
                         <strong>{item.from}</strong>
@@ -559,9 +559,12 @@ export default function DashboardClient() {
         {/* DOCS */}
         <section className="card docs-card" aria-labelledby="docs-heading">
           <div className="card-head">
-            <div>
-              <p className="eyebrow">Ready to study</p>
-              <h3 id="docs-heading">Recent docs</h3>
+            <div className="card-head-with-brand">
+              <BrandLogo name="drive" size={38} />
+              <div>
+                <p className="eyebrow">Ready to study</p>
+                <h3 id="docs-heading">Recent docs</h3>
+              </div>
             </div>
             <Link href="/app/library" className="quiet-link">
               Library <ArrowUpRight size={14} aria-hidden="true" />
@@ -572,9 +575,7 @@ export default function DashboardClient() {
             <ul className="doc-list">
               {docs.map((doc) => (
                 <li key={doc.id} className="doc-row">
-                  <span className={`doc-kind doc-kind--${doc.kind.toLowerCase()}`}>
-                    {doc.kind === "Sheet" ? "S" : doc.kind === "Slides" ? "P" : doc.kind === "PDF" ? "PDF" : <FileText size={16} aria-hidden="true" />}
-                  </span>
+                  <BrandLogo name={docBrand(doc.kind)} size={32} />
                   <div className="doc-main">
                     <Link href={`/app/library?doc=${encodeURIComponent(doc.id)}`} className="doc-title">
                       {doc.title}
@@ -630,21 +631,17 @@ export default function DashboardClient() {
 }
 
 function SourceRow({
-  icon,
-  tone,
+  brand,
   name,
   detail,
 }: {
-  icon: React.ReactNode;
-  tone: "coral" | "sky" | "leaf" | "amber";
+  brand: BrandName;
   name: string;
   detail: string;
 }) {
   return (
     <div className="source-row">
-      <span className={`connector-icon connector-icon--${tone}`} aria-hidden="true">
-        {icon}
-      </span>
+      <BrandLogo name={brand} size={36} />
       <div className="source-text">
         <strong>{name}</strong>
         <span>{detail}</span>

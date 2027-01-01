@@ -1,3 +1,5 @@
+import { readStore } from "./store";
+
 export const GOOGLE_SCOPES = [
   "openid",
   "email",
@@ -25,13 +27,39 @@ export interface GoogleUserInfo {
   picture?: string;
 }
 
+export interface GoogleCredentials {
+  clientId: string;
+  clientSecret: string;
+  configured: boolean;
+  source: "stored" | "env" | "none";
+}
+
+/** Google OAuth credentials: in-app setup first, then environment variables. */
+export function getGoogleCredentials(): GoogleCredentials {
+  try {
+    const stored = readStore().settings?.google;
+    if (stored?.clientId && stored?.clientSecret) {
+      return { clientId: stored.clientId, clientSecret: stored.clientSecret, configured: true, source: "stored" };
+    }
+  } catch {
+    // ignore store read failures; fall back to env
+  }
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim() ?? "";
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "";
+  if (clientId && clientSecret) {
+    return { clientId, clientSecret, configured: true, source: "env" };
+  }
+  return { clientId: "", clientSecret: "", configured: false, source: "none" };
+}
+
 export function googleRedirectUri(origin: string): string {
   return `${origin.replace(/\/+$/, "")}/api/auth/google/callback`;
 }
 
 export function buildGoogleAuthUrl(origin: string, state: string): string {
+  const { clientId } = getGoogleCredentials();
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-  url.searchParams.set("client_id", process.env.GOOGLE_CLIENT_ID ?? "");
+  url.searchParams.set("client_id", clientId);
   url.searchParams.set("redirect_uri", googleRedirectUri(origin));
   url.searchParams.set("response_type", "code");
   url.searchParams.set("scope", GOOGLE_SCOPES.join(" "));
@@ -43,10 +71,11 @@ export function buildGoogleAuthUrl(origin: string, state: string): string {
 }
 
 export async function exchangeGoogleCode(code: string, origin: string): Promise<GoogleTokenResponse> {
+  const { clientId, clientSecret } = getGoogleCredentials();
   const body = new URLSearchParams({
     code,
-    client_id: process.env.GOOGLE_CLIENT_ID ?? "",
-    client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+    client_id: clientId,
+    client_secret: clientSecret,
     redirect_uri: googleRedirectUri(origin),
     grant_type: "authorization_code",
   });
@@ -64,10 +93,11 @@ export async function exchangeGoogleCode(code: string, origin: string): Promise<
 }
 
 export async function refreshGoogleToken(refreshToken: string): Promise<GoogleTokenResponse> {
+  const { clientId, clientSecret } = getGoogleCredentials();
   const body = new URLSearchParams({
     refresh_token: refreshToken,
-    client_id: process.env.GOOGLE_CLIENT_ID ?? "",
-    client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+    client_id: clientId,
+    client_secret: clientSecret,
     grant_type: "refresh_token",
   });
   const res = await fetch("https://oauth2.googleapis.com/token", {

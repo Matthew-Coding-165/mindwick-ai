@@ -68,6 +68,7 @@ export interface User {
   name: string;
   email: string;
   grade: string;
+  school?: string;
   mode: AgeMode;
   plan: Plan;
   planInterval?: BillingInterval;
@@ -86,6 +87,7 @@ export interface UserPublic {
   name: string;
   email: string;
   grade: string;
+  school?: string;
   mode: AgeMode;
   plan: Plan;
   planInterval?: BillingInterval;
@@ -163,11 +165,80 @@ export interface ConnectorData {
   errors?: Partial<Record<ConnectorKey, string>>;
 }
 
+export interface StoredAiSettings {
+  provider: "nvidia";
+  apiKey: string;
+  model: string;
+  baseUrl: string;
+  visionModel?: string;
+  updatedAt: string;
+}
+
+export interface StoredGoogleSettings {
+  clientId: string;
+  clientSecret: string;
+  updatedAt: string;
+}
+
+export interface StoreSettings {
+  ai?: StoredAiSettings;
+  google?: StoredGoogleSettings;
+}
+
 export interface ClientConfig {
   googleConfigured: boolean;
+  googleCredentialSource: "store" | "env" | "none";
   aiConfigured: boolean;
+  aiKeySource: "store" | "env" | "none";
+  aiProviderLabel: string;
+  aiModel: string;
   stripeConfigured: boolean;
   appUrl: string;
+}
+
+export interface ReportedTest {
+  id: string;
+  userId: string;
+  school: string;
+  grade: string;
+  subject: string;
+  topic: string;
+  testDate: string | null;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface SuggestionEvidence {
+  source: "gmail" | "calendar" | "docs" | "classroom" | "user";
+  label: string;
+  detail: string;
+  date?: string;
+  docKind?: string;
+}
+
+export interface SuggestedTask {
+  title: string;
+  minutes: number;
+  needsHandIn: boolean;
+}
+
+export interface Suggestion {
+  id: string;
+  kind: "upcoming_test" | "user_test";
+  basis: "connected" | "reported" | "both";
+  title: string;
+  subject: string;
+  topic: string;
+  testDate: string | null;
+  confidence: "high" | "medium" | "low";
+  summary: string;
+  testShape: string[];
+  evidence: SuggestionEvidence[];
+  suggestedTasks: SuggestedTask[];
+  school?: string;
+  grade?: string;
+  notes?: string;
+  reportedTestId?: string;
 }
 
 export interface Store {
@@ -176,7 +247,9 @@ export interface Store {
   tasks: Task[];
   focusSessions: FocusSession[];
   studySessions: StudySession[];
+  reportedTests: ReportedTest[];
   connectorCache: Record<string, ConnectorData>;
+  settings?: StoreSettings;
 }
 
 export interface PublicUserInput {

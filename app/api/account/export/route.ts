@@ -17,6 +17,7 @@ export async function GET() {
       name: user.name,
       email: user.email,
       grade: user.grade,
+      school: user.school,
       mode: user.mode,
       plan: user.plan,
       planInterval: user.planInterval,
@@ -27,6 +28,7 @@ export async function GET() {
     tasks: store.tasks.filter((t) => t.userId === user.id),
     focusSessions: store.focusSessions.filter((f) => f.userId === user.id),
     studySessions: store.studySessions.filter((s) => s.userId === user.id),
+    reportedTests: store.reportedTests.filter((r) => r.userId === user.id),
     connectedContentCache: store.connectorCache[user.id] ?? null,
   };
   return new NextResponse(JSON.stringify(payload, null, 2), {

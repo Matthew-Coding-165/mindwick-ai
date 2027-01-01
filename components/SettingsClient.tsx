@@ -13,6 +13,7 @@ import {
   FileText,
   GraduationCap,
   Loader2,
+  Lock,
   Mail,
   Plug,
   ShieldCheck,
@@ -20,6 +21,8 @@ import {
   Trash2,
   UserRound,
 } from "lucide-react";
+import BrandLogo, { type BrandName } from "./BrandLogo";
+import AiSetupModal from "./AiSetupModal";
 import { useApp } from "./AppProvider";
 import { ApiError, api } from "@/lib/client";
 import {
@@ -54,16 +57,19 @@ export default function SettingsClient() {
   const { user, config, isPlus, aiUsedToday, openUpgrade, refreshUser, toast } = useApp();
   const [name, setName] = useState(user.name);
   const [grade, setGrade] = useState(user.grade);
+  const [school, setSchool] = useState(user.school ?? "");
   const [saving, setSaving] = useState(false);
   const [profileError, setProfileError] = useState("");
   const [billingBusy, setBillingBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [aiSetupOpen, setAiSetupOpen] = useState(false);
   const checkoutHandled = useRef(false);
 
   useEffect(() => {
     setName(user.name);
     setGrade(user.grade);
-  }, [user.name, user.grade]);
+    setSchool(user.school ?? "");
+  }, [user.name, user.grade, user.school]);
 
   useEffect(() => {
     if (checkoutHandled.current) return;
@@ -81,7 +87,8 @@ export default function SettingsClient() {
   }, [params, refreshUser, toast]);
 
   const mode = modeForGrade(grade);
-  const dirty = name.trim() !== user.name || grade !== user.grade;
+  const dirty =
+    name.trim() !== user.name || grade !== user.grade || school.trim() !== (user.school ?? "");
 
   async function saveProfile(event: React.FormEvent) {
     event.preventDefault();
@@ -94,7 +101,7 @@ export default function SettingsClient() {
     try {
       await api<{ user: UserPublic }>("/api/me", {
         method: "PATCH",
-        body: JSON.stringify({ name: name.trim(), grade }),
+        body: JSON.stringify({ name: name.trim(), grade, school: school.trim() }),
       });
       await refreshUser();
       toast("Profile updated.", "success");
@@ -149,7 +156,7 @@ export default function SettingsClient() {
     }
   }
 
-  const usagePct = Math.min(100, Math.round((aiUsedToday / 3) * 100));
+  const usagePct = Math.min(100, Math.round((aiUsedToday / 5) * 100));
 
   return (
     <div className="page page--settings">
@@ -194,6 +201,20 @@ export default function SettingsClient() {
               </p>
             </div>
             <div className="field">
+              <label htmlFor="settings-school">School <span className="label-soft">optional</span></label>
+              <input
+                id="settings-school"
+                className="input"
+                type="text"
+                placeholder="e.g. Northgate High"
+                value={school}
+                onChange={(e) => setSchool(e.target.value)}
+                maxLength={80}
+                autoComplete="organization"
+              />
+              <p className="field-hint">Used only to tailor test suggestions to your grade and school.</p>
+            </div>
+            <div className="field">
               <label htmlFor="settings-grade">Grade</label>
               <select
                 id="settings-grade"
@@ -228,6 +249,7 @@ export default function SettingsClient() {
                   onClick={() => {
                     setName(user.name);
                     setGrade(user.grade);
+                    setSchool(user.school ?? "");
                     setProfileError("");
                   }}
                   disabled={saving}
@@ -298,15 +320,15 @@ export default function SettingsClient() {
               <div className="usage-block">
                 <div className="usage-row">
                   <span>AI helps today</span>
-                  <strong className="num">{aiUsedToday} / 3</strong>
+                  <strong className="num">{aiUsedToday} / 5</strong>
                 </div>
-                <div className="usage-meter" role="progressbar" aria-valuemin={0} aria-valuemax={3} aria-valuenow={aiUsedToday} aria-label="Free AI helps used today">
+                <div className="usage-meter" role="progressbar" aria-valuemin={0} aria-valuemax={5} aria-valuenow={aiUsedToday} aria-label="Free AI helps used today">
                   <span style={{ width: `${usagePct}%` }} />
                 </div>
                 <p className="usage-note">Resets every day. Your planner, focus timer, library and connectors stay free.</p>
               </div>
               <ul className="plan-feature-list">
-                <li><Check size={15} aria-hidden="true" /> 3 AI helps per day (explain, steps, quiz, cards)</li>
+                <li><Check size={15} aria-hidden="true" /> 5 AI helps per day (explain, steps, quiz, cards)</li>
                 <li><Check size={15} aria-hidden="true" /> Planner, tiny steps and focus timer</li>
                 <li><Check size={15} aria-hidden="true" /> Read-only Gmail, Calendar, Docs & Classroom</li>
               </ul>
@@ -338,16 +360,16 @@ export default function SettingsClient() {
             </Link>
           </div>
           <div className="settings-connections">
-            {[
-              { name: "Gmail", icon: <Mail size={16} aria-hidden="true" />, tone: "coral" },
-              { name: "Google Calendar", icon: <CalendarDays size={16} aria-hidden="true" />, tone: "sky" },
-              { name: "Docs & Drive", icon: <FileText size={16} aria-hidden="true" />, tone: "leaf" },
-              { name: "Google Classroom", icon: <GraduationCap size={16} aria-hidden="true" />, tone: "amber" },
-            ].map((item) => (
+            {(
+              [
+                { name: "Gmail", brand: "gmail" },
+                { name: "Google Calendar", brand: "calendar" },
+                { name: "Docs & Drive", brand: "drive" },
+                { name: "Google Classroom", brand: "classroom" },
+              ] as Array<{ name: string; brand: BrandName }>
+            ).map((item) => (
               <div key={item.name} className="settings-conn-row">
-                <span className={`connector-icon connector-icon--${item.tone} connector-icon--sm`} aria-hidden="true">
-                  {item.icon}
-                </span>
+                <BrandLogo name={item.brand} size={32} />
                 <strong>{item.name}</strong>
                 <span className={cx("tag", user.googleConnected ? "tag--green" : "tag--demo")}>
                   {user.googleConnected ? "Live · read-only" : "Demo · read-only"}
@@ -362,43 +384,87 @@ export default function SettingsClient() {
           </p>
         </section>
 
-        {/* AI + PRIVACY */}
+        {/* AI HELPER */}
         <section className="card settings-card" aria-labelledby="settings-ai">
           <div className="settings-card-head">
             <span className="settings-icon">
               <Sparkles size={19} aria-hidden="true" />
             </span>
             <div>
-              <p className="eyebrow">AI & privacy</p>
-              <h3 id="settings-ai">How help is generated</h3>
+              <p className="eyebrow">AI helper</p>
+              <h3 id="settings-ai">Ask Cue&apos;s brain</h3>
             </div>
+            <span className={cx("tag", config.aiConfigured ? "tag--green" : "tag--demo")}>
+              {config.aiConfigured ? "Connected" : "Not connected"}
+            </span>
           </div>
-          <ul className="settings-info-list">
-            <li>
-              <span className={cx("tag", config.aiConfigured ? "tag--green" : "tag--demo")}>
-                {config.aiConfigured ? "Live AI" : "Demo tutor"}
+
+          {config.aiConfigured ? (
+            <div className="ai-status">
+              <p className="ai-status-lede">
+                Live answers are on. Cue is using <strong>{friendlyModel(config.aiModel)}</strong>
+                {config.aiProviderLabel && config.aiProviderLabel !== "Not connected" ? (
+                  <>
+                    {" "}
+                    through <strong>{config.aiProviderLabel}</strong>
+                  </>
+                ) : null}
+                .
+              </p>
+              <div className="ai-status-rows">
+                <div>
+                  <span>Text questions</span>
+                  <strong>Ready</strong>
+                </div>
+                <div>
+                  <span>Photo questions</span>
+                  <strong>Ready</strong>
+                </div>
+                <div>
+                  <span>Free plan</span>
+                  <strong>5 AI helps a day</strong>
+                </div>
+              </div>
+              {config.aiKeySource === "store" ? (
+                <button type="button" className="btn btn--ghost" onClick={() => setAiSetupOpen(true)}>
+                  Replace API key
+                </button>
+              ) : (
+                <p className="settings-note">This site&apos;s AI is set up by the workspace owner.</p>
+              )}
+            </div>
+          ) : (
+            <div className="ai-disconnected">
+              <p className="ai-status-lede">
+                Right now you&apos;re using the built-in sample tutor. Connect a <strong>free NVIDIA API key</strong> to get
+                real answers for any question or photo. It takes about 2 minutes and needs no credit card.
+              </p>
+              <button type="button" className="btn btn--coral" onClick={() => setAiSetupOpen(true)}>
+                <Sparkles size={16} aria-hidden="true" /> Connect AI with NVIDIA
+              </button>
+              <p className="settings-note">
+                Step-by-step instructions are in the setup guide. You can keep using the planner and connectors while you
+                decide.
+              </p>
+            </div>
+          )}
+
+          <div className="ai-privacy-notes">
+            <p>
+              <ShieldCheck size={15} aria-hidden="true" />
+              <span>
+                <strong>Plans, never pretends.</strong> Cue walks through the steps and checks your understanding. It
+                won&apos;t impersonate you or sit a live exam.
               </span>
-              <p>
-                {config.aiConfigured
-                  ? "AI help is generated through your configured AI provider. Cue shows steps and checks understanding; it never writes answers for you to copy."
-                  : "You're using the built-in sample tutor. Add AI_API_KEY or GEMINI_API_KEY to .env.local for live answers on any question or photo."}
-              </p>
-            </li>
-            <li>
-              <span className="tag tag--quiet">Integrity</span>
-              <p>
-                Cue won&apos;t impersonate you, sit a live exam, or generate homework answers without reasoning. Use it to
-                understand, practice and check your thinking.
-              </p>
-            </li>
-            <li>
-              <span className="tag tag--quiet">Your data</span>
-              <p>
-                Student content is never sold. Connector data and study history stay in this app&apos;s local store in this
-                MVP; production should move them to an encrypted database with school-ready privacy terms.
-              </p>
-            </li>
-          </ul>
+            </p>
+            <p>
+              <Lock size={15} aria-hidden="true" />
+              <span>
+                <strong>Your data stays yours.</strong> Student content is never sold, and Cue doesn&apos;t use it to train
+                external AI models.
+              </span>
+            </p>
+          </div>
         </section>
       </div>
 
@@ -428,6 +494,15 @@ export default function SettingsClient() {
           can disconnect Google at any time from Connectors.
         </span>
       </section>
+
+      {aiSetupOpen && <AiSetupModal open onClose={() => setAiSetupOpen(false)} />}
     </div>
   );
+}
+
+function friendlyModel(model: string): string {
+  if (/nemotron-3-ultra/i.test(model)) return "NVIDIA Nemotron 3 Ultra 550B";
+  if (/nemotron/i.test(model)) return "NVIDIA Nemotron";
+  if (!model) return "AI";
+  return model;
 }

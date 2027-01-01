@@ -1,15 +1,17 @@
+import { getAiRuntime } from "./ai";
+import { getGoogleCredentials } from "./google";
 import type { ClientConfig, User, UserPublic } from "./types";
-
-export function isGoogleConfigured(): boolean {
-  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
-}
 
 export function isStripeConfigured(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY);
 }
 
 export function isAiConfigured(): boolean {
-  return Boolean(process.env.AI_API_KEY || process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY);
+  return getAiRuntime().configured;
+}
+
+export function isGoogleConfigured(): boolean {
+  return getGoogleCredentials().configured;
 }
 
 export function getAppUrl(req?: Request): string {
@@ -37,12 +39,18 @@ export function getAppUrl(req?: Request): string {
   return "http://localhost:3000";
 }
 
-export function getClientConfig(): ClientConfig {
+export function getClientConfig(req?: Request): ClientConfig {
+  const ai = getAiRuntime();
+  const google = getGoogleCredentials();
   return {
-    googleConfigured: isGoogleConfigured(),
-    aiConfigured: isAiConfigured(),
+    googleConfigured: google.configured,
+    googleCredentialSource: google.source === "stored" ? "store" : google.source,
+    aiConfigured: ai.configured,
+    aiKeySource: ai.source === "stored" ? "store" : ai.source,
+    aiProviderLabel: ai.label,
+    aiModel: ai.configured ? ai.model : "",
     stripeConfigured: isStripeConfigured(),
-    appUrl: getAppUrl(),
+    appUrl: getAppUrl(req),
   };
 }
 
@@ -52,6 +60,7 @@ export function toPublicUser(user: User): UserPublic {
     name: user.name,
     email: user.email,
     grade: user.grade,
+    school: user.school,
     mode: user.mode,
     plan: user.plan,
     planInterval: user.planInterval,

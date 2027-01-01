@@ -1,39 +1,137 @@
+import { readStore } from "./store";
 import type { AiSource, StudyMode } from "./types";
+
+export const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
+export const NVIDIA_MODEL = "nvidia/nemotron-3-ultra-550b-a55b";
+export const NVIDIA_VISION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
+
+export type AiProvider = "nvidia" | "openai" | "gemini" | "custom" | "none";
 
 export interface AiRuntime {
   configured: boolean;
   apiKey: string;
   baseUrl: string;
   model: string;
-  provider: "openai" | "gemini" | "custom" | "none";
+  visionModel?: string;
+  provider: AiProvider;
+  source: "stored" | "env" | "none";
+  label: string;
 }
 
+/**
+ * Resolve the AI provider.
+ * Priority: in-app setup (stored server-side) → NVIDIA NIM env → generic env keys → none.
+ * The primary path is NVIDIA NIM with Nemotron 3 Ultra 550B A55B (free developer API).
+ */
 export function getAiRuntime(): AiRuntime {
+  try {
+    const stored = readStore().settings?.ai;
+    if (stored?.apiKey) {
+      return {
+        configured: true,
+        apiKey: stored.apiKey,
+        baseUrl: stored.baseUrl || NVIDIA_BASE_URL,
+        model: stored.model || NVIDIA_MODEL,
+        visionModel: stored.visionModel || NVIDIA_VISION_MODEL,
+        provider: "nvidia",
+        source: "stored",
+        label: "NVIDIA NIM",
+      };
+    }
+  } catch {
+    // A missing/corrupt store should never break environment-based setup.
+  }
+
+  const nvidiaKey = process.env.NVIDIA_API_KEY?.trim();
   const customKey = process.env.AI_API_KEY?.trim();
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const explicitBase = process.env.AI_BASE_URL?.trim().replace(/\/+$/, "");
   const explicitModel = process.env.AI_MODEL?.trim();
+  const explicitVision = process.env.AI_VISION_MODEL?.trim();
+  const nvidiaBase = process.env.NVIDIA_BASE_URL?.trim().replace(/\/+$/, "") || NVIDIA_BASE_URL;
+  const nvidiaModel = process.env.NVIDIA_MODEL?.trim() || orDefault(explicitModel, NVIDIA_MODEL);
+  const nvidiaVision = process.env.NVIDIA_VISION_MODEL?.trim() || explicitVision || NVIDIA_VISION_MODEL;
 
-  if (customKey || openaiKey) {
+  if (nvidiaKey) {
     return {
       configured: true,
-      apiKey: (customKey || openaiKey)!,
-      baseUrl: explicitBase || "https://api.openai.com/v1",
-      model: explicitModel || "gpt-4.1-mini",
-      provider: explicitBase ? "custom" : "openai",
+      apiKey: nvidiaKey,
+      baseUrl: nvidiaBase,
+      model: nvidiaModel,
+      visionModel: nvidiaVision,
+      provider: "nvidia",
+      source: "env",
+      label: "NVIDIA NIM",
     };
   }
+
+  // A generic key pointed at NVIDIA's endpoint is still NVIDIA NIM.
+  if (customKey && (explicitBase === NVIDIA_BASE_URL || /nemotron/i.test(explicitModel ?? ""))) {
+    return {
+      configured: true,
+      apiKey: customKey,
+      baseUrl: explicitBase || NVIDIA_BASE_URL,
+      model: explicitModel || NVIDIA_MODEL,
+      visionModel: nvidiaVision,
+      provider: "nvidia",
+      source: "env",
+      label: "NVIDIA NIM",
+    };
+  }
+
+  if (customKey) {
+    return {
+      configured: true,
+      apiKey: customKey,
+      baseUrl: explicitBase || "https://api.openai.com/v1",
+      model: explicitModel || "gpt-4.1-mini",
+      visionModel: explicitVision || explicitModel || "gpt-4.1-mini",
+      provider: explicitBase ? "custom" : "openai",
+      source: "env",
+      label: explicitBase ? "Custom AI" : "OpenAI",
+    };
+  }
+
+  if (openaiKey) {
+    return {
+      configured: true,
+      apiKey: openaiKey,
+      baseUrl: explicitBase || "https://api.openai.com/v1",
+      model: explicitModel || "gpt-4.1-mini",
+      visionModel: explicitVision || explicitModel || "gpt-4.1-mini",
+      provider: "openai",
+      source: "env",
+      label: "OpenAI",
+    };
+  }
+
   if (geminiKey) {
     return {
       configured: true,
       apiKey: geminiKey,
       baseUrl: explicitBase || "https://generativelanguage.googleapis.com/v1beta/openai",
       model: explicitModel || "gemini-2.5-flash",
+      visionModel: explicitVision || explicitModel || "gemini-2.5-flash",
       provider: "gemini",
+      source: "env",
+      label: "Google Gemini",
     };
   }
-  return { configured: false, apiKey: "", baseUrl: "", model: "", provider: "none" };
+
+  return {
+    configured: false,
+    apiKey: "",
+    baseUrl: "",
+    model: "",
+    provider: "none",
+    source: "none",
+    label: "Not connected",
+  };
+}
+
+function orDefault(value: string | undefined, fallback: string): string {
+  return value && value.trim() ? value.trim() : fallback;
 }
 
 export interface TutorRequest {
@@ -85,6 +183,7 @@ export async function askLiveAi(req: TutorRequest): Promise<{ answer: string; so
       ]
     : userTextPrompt(req);
 
+  const model = req.imageDataUrl ? runtime.visionModel || runtime.model : runtime.model;
   const res = await fetch(`${runtime.baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -92,16 +191,16 @@ export async function askLiveAi(req: TutorRequest): Promise<{ answer: string; so
       Authorization: `Bearer ${runtime.apiKey}`,
     },
     body: JSON.stringify({
-      model: runtime.model,
+      model,
       temperature: req.mode === "steps" || req.mode === "explain" ? 0.25 : 0.5,
-      max_tokens: 1300,
+      max_tokens: 1600,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: userContent },
       ],
     }),
     cache: "no-store",
-    signal: AbortSignal.timeout(45_000),
+    signal: AbortSignal.timeout(90_000),
   });
 
   if (!res.ok) {
@@ -323,11 +422,90 @@ ${steps}
 - **Flashcards:** 8 quick terms.`;
 }
 
+function demoAnimals(mode: StudyMode, q: string): string {
+  if (mode === "quiz") {
+    return `### Quick quiz — Animals
+
+1. **Vocabulary:** What is the difference between a structural adaptation and a behavioral adaptation?
+2. **Classify:** Is a frog a vertebrate or an invertebrate? Name one trait that proves it.
+3. **Compare:** Name one similarity and one difference between complete and incomplete metamorphosis.
+4. **Explain:** How does a thick layer of blubber help a seal survive in cold water?
+5. **Stretch:** A bird species moves to a colder climate over many generations. Predict one adaptation that might become more common and explain why.
+
+### Answer key
+1. Structural adaptations are body parts (webbed feet, thick fur); behavioral adaptations are actions (migration, hibernation).
+2. Vertebrate — it has a backbone and an internal skeleton.
+3. Both are life cycles with distinct stages; complete metamorphosis has four stages (egg → larva → pupa → adult), incomplete has three (egg → nymph → adult).
+4. Blubber insulates the seal and stores energy, keeping its body temperature stable in cold water.
+5. Thicker feathers or more body fat could become more common because individuals with those traits survive and reproduce more often.`;
+  }
+  if (mode === "flashcards") {
+    return `### Flashcards — Animals
+
+| Front | Back |
+| --- | --- |
+| Vertebrate | Animal with a backbone and internal skeleton |
+| Invertebrate | Animal without a backbone |
+| Structural adaptation | Body part that helps survival (webbed feet, blubber) |
+| Behavioral adaptation | Action that helps survival (migration, hibernation) |
+| Complete metamorphosis | Egg → larva → pupa → adult (butterfly, frog) |
+| Incomplete metamorphosis | Egg → nymph → adult (grasshopper) |
+| Inherited trait | Passed from parents to offspring (eye color, instincts) |
+| Learned trait | Acquired through experience (riding a bike, a trick) |
+
+**Study tip:** Cover the right column and say each answer out loud — then try to give one example from your class slides.`;
+  }
+  const steps = `1. **Sort by backbone.** Vertebrates have an internal skeleton and backbone (mammals, birds, reptiles, amphibians, fish). Invertebrates do not (insects, arachnids, mollusks, worms).
+2. **Look at adaptations.** Structural adaptations are body parts — webbed feet, blubber, camouflage. Behavioral adaptations are actions — migration, hibernation, building a nest.
+3. **Trace a life cycle.** Complete metamorphosis has four stages (egg → larva → pupa → adult); incomplete metamorphosis has three (egg → nymph → adult).
+4. **Separate inherited from learned.** Inherited traits come from parents; learned traits come from experience.`;
+  if (mode === "steps") {
+    return `### Animals, step by step
+
+**Question:** ${q || "How do animals adapt and get classified?"}
+
+${steps}
+
+**Final answer:** Classify animals by backbone and traits, then connect each adaptation to how it helps the animal survive and reproduce.
+
+**Common trap:** A behavior like migration is an adaptation too — not every adaptation is a body part.
+
+**Quick check**
+1. Is a spider a vertebrate or an invertebrate?
+2. Which type of metamorphosis has a pupa stage?
+
+**Try next**
+- **Quiz me:** 5 mixed questions on animals.
+- **Flashcards:** 8 key terms on classification and life cycles.`;
+  }
+  return `### Animals, explained simply
+
+Animals are grouped by **what their bodies are like** and **how they survive**.
+
+- **Vertebrates** have a backbone: mammals, birds, reptiles, amphibians, fish.
+- **Invertebrates** do not: insects, arachnids, mollusks, worms.
+- **Adaptations** help organisms survive. **Structural** adaptations are body parts (blubber, camouflage, webbed feet). **Behavioral** adaptations are actions (migration, hibernation, courtship).
+- **Life cycles** can be complete metamorphosis (egg → larva → pupa → adult) or incomplete (egg → nymph → adult).
+- **Inherited traits** come from parents; **learned traits** come from experience.
+
+**Key idea:** Every adaptation is a trade-off that helps an animal survive and reproduce in its environment.
+
+**Common mistake:** Calling migration a structural adaptation. It is a behavior.
+
+**Quick check**
+1. Is a frog a vertebrate or an invertebrate?
+2. Give one structural adaptation and explain how it helps.
+
+**Try next**
+- **Quiz me:** 5 questions on animals.
+- **Flashcards:** 8 quick terms on classification, adaptations and life cycles.`;
+}
+
 function demoGeneric(mode: StudyMode, subject: string, question: string, imageOnly: boolean): string {
   if (imageOnly) {
     return `### Photo received
 
-I can see that you attached a photo, but **this workspace is running in demo mode**, so I can't read images yet. Type the question or a short description of the problem here — or add \`AI_API_KEY\` (or \`GEMINI_API_KEY\`) to enable live photo solving.
+I can see that you attached a photo, but **this workspace is still on the demo tutor**, so I can't read images yet. Type the question or a short description of the problem here — or open Settings → Connect AI with NVIDIA to turn on live photo solving.
 
 **In the meantime, a useful first step:** copy the exact question and any given values, then ask again.`;
   }
@@ -383,7 +561,7 @@ Compare your answers with your class notes or textbook. If you can explain quest
 - **Quiz me:** 5 questions on this topic.
 - **Explain simpler:** break the idea into smaller pieces.
 
-*Demo mode: Add \`AI_API_KEY\` (or \`GEMINI_API_KEY\`) for live answers tailored to your exact question.*`;
+*Demo tutor: Connect AI in Settings for live answers tailored to your exact question.*`;
 }
 
 export function demoTutorAnswer(req: TutorRequest): string {
@@ -424,6 +602,9 @@ export function demoTutorAnswer(req: TutorRequest): string {
     if (req.mode === "quiz") return demoWaterCycle("quiz", q);
     if (req.mode === "flashcards") return demoWaterCycle("flashcards", q);
     return demoWaterCycle(req.mode, q);
+  }
+  if (/(animal|vertebrate|invertebrate|adaptation|metamorphosis)/.test(lower)) {
+    return demoAnimals(req.mode, q);
   }
   if (lower.includes("photosynthesis")) return demoPhotosynthesis(req.mode, q);
   return demoGeneric(req.mode, req.subject, q, false);

@@ -48,6 +48,18 @@ try {
   check(laterSteps.length >= 2, "Now card shows later tiny steps");
   check(laterSteps.every((step) => !step.includes(firstStep)), "First step is not duplicated in the later-steps list");
 
+  await page.waitForFunction(
+    () => {
+      const img = document.querySelector(".inbox-card .brand-logo img");
+      return Boolean(img && img.complete && img.naturalWidth > 0);
+    },
+    null,
+    { timeout: 6000 },
+  );
+  check(
+    (await page.locator(".inbox-card .brand-logo img").first().getAttribute("src")) === "/logos/gmail.svg",
+    "Real Gmail logo loads in the inbox card",
+  );
   await page.screenshot({ path: `${EVIDENCE}/today-1440.png`, fullPage: true });
 
   /* 2. Quick capture */
@@ -83,8 +95,13 @@ try {
     answer.includes("Final answer") && /x\s*=\s*6/.test(answer),
     `Step-by-step demo answer solves 2x + 5 = 17 (tail: ${answer.slice(-220).replace(/\s+/g, " ")})`,
   );
+  await page.waitForFunction(
+    () => document.querySelector(".usage-card")?.textContent?.includes("3 of 5"),
+    null,
+    { timeout: 6000 },
+  );
   const usageAfterOne = await page.locator(".usage-card").innerText();
-  check(usageAfterOne.includes("1 of 3"), "Free usage meter updates after one help");
+  check(usageAfterOne.includes("3 of 5"), "Free usage meter shows 3 of 5 helps left after one help");
   await page.screenshot({ path: `${EVIDENCE}/ask-answered-1440.png`, fullPage: true });
 
   await page.getByRole("button", { name: "Quiz me", exact: true }).click();
@@ -95,10 +112,30 @@ try {
   check(true, "Follow-up 'Quiz me' generates a quiz and uses the next help");
 
   await page.getByRole("button", { name: "Explain photosynthesis", exact: true }).click();
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const okResponse = page.waitForResponse(
+      (res) => res.url().includes("/api/ai/ask") && res.status() === 200,
+      { timeout: 10000 },
+    );
+    await page.getByRole("button", { name: /Help me learn/i }).click();
+    await okResponse;
+    await page.waitForFunction(
+      () => document.querySelector(".answer-card .prose-cue")?.textContent?.includes("Photosynthesis"),
+      null,
+      { timeout: 10000 },
+    );
+  }
+  check(true, "Free plan allows 5 AI helps per day (helps 4 and 5 succeed)");
+
+  const limitedResponse = page.waitForResponse(
+    (res) => res.url().includes("/api/ai/ask") && res.status() === 402,
+    { timeout: 10000 },
+  );
   await page.getByRole("button", { name: /Help me learn/i }).click();
+  await limitedResponse;
   const upgrade = page.getByRole("dialog");
   await upgrade.waitFor({ timeout: 8000 });
-  check((await upgrade.innerText()).includes("Unlock Cue Plus"), "Fourth free AI help triggers the upgrade dialog");
+  check((await upgrade.innerText()).includes("Unlock Cue Plus"), "6th AI help of the day triggers the upgrade dialog");
   await page.screenshot({ path: `${EVIDENCE}/upgrade-modal-1440.png` });
 
   await upgrade.getByRole("button", { name: /Start 7-day free trial/i }).click();
@@ -110,9 +147,15 @@ try {
   );
   check(true, "Demo checkout activates Cue Plus and removes the cap");
 
+  const upgradedAsk = page.waitForResponse(
+    (res) => res.url().includes("/api/ai/ask") && res.status() === 200,
+    { timeout: 10000 },
+  );
   await page.getByRole("button", { name: /Help me learn/i }).click();
+  await upgradedAsk;
   await page.waitForFunction(
     () => document.querySelector(".answer-card .prose-cue")?.textContent?.includes("Photosynthesis"),
+    null,
     { timeout: 10000 },
   );
   check(true, "AI help succeeds after upgrading");
@@ -150,19 +193,84 @@ try {
   /* 6. Connectors */
   await page.goto(`${BASE}/app/connectors`, { waitUntil: "networkidle" });
   await page.locator("#conn-gmail").waitFor();
-  const vocabButton = page.getByRole("button", { name: /Add task: Chapter 8 Spanish vocab review/i });
-  check((await vocabButton.count()) === 1, "New actionable Gmail item is available to add");
-  await vocabButton.click();
+  const animalButton = page.getByRole("button", { name: /Add task: Science test on animals/i });
+  check((await animalButton.count()) === 1, "New actionable Gmail item is available to add");
+  await animalButton.click();
   await waitText(page.locator(".toast"), "Added to your plan");
   const persisted = await page.evaluate(async () => (await fetch("/api/tasks")).json());
   check(
-    persisted.tasks.some((task) => task.title === "Chapter 8 Spanish vocab review"),
+    persisted.tasks.some((task) => task.title === "Science test on animals"),
     "Gmail-derived task persists via the API",
   );
   await page.getByRole("button", { name: /Refresh demo/i }).click();
   await waitText(page.locator(".toast"), "Demo data refreshed");
   check(true, "Connectors refresh works");
   await page.screenshot({ path: `${EVIDENCE}/connectors-1440.png`, fullPage: true });
+
+  // Google setup guide opens instead of a dead-end toast.
+  await page.getByRole("button", { name: /Connect Google Workspace/i }).click();
+  const googleDialog = page.getByRole("dialog");
+  await googleDialog.waitFor({ timeout: 6000 });
+  check(
+    (await googleDialog.innerText()).includes("Connect Google in about 5 minutes") &&
+      (await googleDialog.locator(".setup-copy-row code").innerText()).endsWith("/api/auth/google/callback"),
+    "Google setup guide shows clickable steps and the exact redirect address",
+  );
+  await googleDialog.getByRole("button", { name: "Close dialog" }).click();
+  await googleDialog.waitFor({ state: "detached" });
+
+  /* 6B. Suggestions */
+  await page.locator(".side-nav").getByRole("link", { name: /Suggestions/ }).click();
+  await page.waitForURL("**/app/suggestions");
+  await page.locator(".suggestion-card").first().waitFor({ timeout: 15000 });
+  const animalCard = page.locator(".suggestion-card").filter({ hasText: "Science test on animals" }).first();
+  check(
+    (await animalCard.locator("h3").innerText()).includes("Cue assumes you have an upcoming Science test on animals"),
+    "Suggestions infers the upcoming Science test on animals",
+  );
+  check((await animalCard.locator(".evidence-row").count()) >= 5, "Suggestion cites 5+ clues across Gmail, Calendar, Docs and Classroom");
+  await page.waitForFunction(
+    () => {
+      const img = document.querySelector(".suggestion-card .evidence-row .brand-logo img");
+      return Boolean(img && img.complete && img.naturalWidth > 0);
+    },
+    null,
+    { timeout: 6000 },
+  );
+  check(true, "Real app logos render on suggestion evidence");
+  await page.screenshot({ path: `${EVIDENCE}/suggestions-1440.png`, fullPage: true });
+
+  await animalCard.getByRole("button", { name: /Add 3 prep tasks/i }).click();
+  await waitText(page.locator(".toast"), "prep tasks added");
+  const afterPlan = await page.evaluate(async () => (await fetch("/api/tasks")).json());
+  check(
+    afterPlan.tasks.some((task) => task.title.toLowerCase().includes("animals cheat sheet")),
+    "Suggestion prep tasks save to the planner",
+  );
+  check(await animalCard.getByRole("button", { name: /Prep tasks added/i }).isVisible(), "Prep task button confirms success");
+
+  await page.getByRole("button", { name: /Cue missed a test/i }).click();
+  const reportDialog = page.getByRole("dialog");
+  await reportDialog.waitFor();
+  await reportDialog.getByLabel("School").fill("Northgate High");
+  await reportDialog.getByLabel("Grade").selectOption("Grade 10");
+  await reportDialog.getByLabel("Subject").selectOption("Science");
+  await reportDialog.getByLabel("What is the test on?").fill("photosynthesis");
+  await reportDialog.getByLabel(/What did your teacher say/).fill("Chapter 6: light reactions and the Calvin cycle");
+  await reportDialog.locator(".modal-actions").getByRole("button", { name: /Add to Suggestions/i }).click();
+  await reportDialog.waitFor({ state: "detached", timeout: 8000 });
+  const reportedCard = page.locator(".suggestion-card").filter({ hasText: "photosynthesis" }).first();
+  await reportedCard.waitFor({ timeout: 8000 });
+  const reportedText = await reportedCard.innerText();
+  check(
+    reportedText.includes("Reported by you") &&
+      reportedText.includes("Grade 10") &&
+      /what the test likely looks like/i.test(reportedText),
+    "Missed-test report creates a Suggestion tailored to grade + school with a likely test shape",
+  );
+  await reportedCard.getByRole("button", { name: /Remove my report/i }).click();
+  await reportedCard.waitFor({ state: "detached", timeout: 8000 });
+  check(true, "Removing a reported test removes its Suggestion");
 
   /* 7. Planner */
   await page.goto(`${BASE}/app/planner`, { waitUntil: "networkidle" });
@@ -211,7 +319,35 @@ try {
     () => document.querySelector(".side-user-text")?.textContent?.includes("Grade 9 · Co-pilot"),
     { timeout: 8000 },
   );
+  const connectAiButton = page.getByRole("button", { name: /Connect AI with NVIDIA/i });
+  check((await connectAiButton.count()) === 1, "Settings offers in-app NVIDIA AI setup when AI isn't connected");
+  await connectAiButton.click();
+  const aiDialog = page.getByRole("dialog");
+  await aiDialog.waitFor();
+  const aiDialogText = await aiDialog.innerText();
+  check(
+    aiDialogText.includes("Connect AI in 2 minutes") && aiDialogText.includes("Open Nemotron 3 Ultra on NVIDIA"),
+    "AI setup guide explains NVIDIA NIM with clickable step-by-step instructions",
+  );
+  await page.screenshot({ path: `${EVIDENCE}/ai-setup-1440.png` });
+  await aiDialog.getByRole("button", { name: "Close dialog" }).click();
+  await aiDialog.waitFor({ state: "detached" });
   await page.screenshot({ path: `${EVIDENCE}/settings-1440.png`, fullPage: true });
+
+  // Setup endpoints validate obvious mistakes without sending users to external sites.
+  const aiValidationRes = await context.request.post(`${BASE}/api/setup/ai`, {
+    data: { apiKey: "not-an-nvidia-key" },
+  });
+  const aiValidation = { status: aiValidationRes.status(), body: await aiValidationRes.json() };
+  check(aiValidation.status === 400, "AI setup rejects a key that doesn't start with nvapi- with a clear error");
+  const googleSaveRes = await context.request.post(`${BASE}/api/setup/google`, {
+    data: { clientId: "123-test.apps.googleusercontent.com", clientSecret: "GOCSPX-test-secret" },
+  });
+  const googleSave = { status: googleSaveRes.status(), body: await googleSaveRes.json() };
+  check(
+    googleSave.status === 200 && googleSave.body.config?.googleConfigured === true,
+    "Google credentials can be saved from inside the app without editing files",
+  );
 
   /* 10. Auth guard + logout */
   const anon = await browser.newContext({ viewport: { width: 1440, height: 900 } });

@@ -12,7 +12,9 @@ function emptyStore(): Store {
     tasks: [],
     focusSessions: [],
     studySessions: [],
+    reportedTests: [],
     connectorCache: {},
+    settings: {},
   };
 }
 
@@ -27,7 +29,9 @@ export function readStore(): Store {
       tasks: parsed.tasks ?? [],
       focusSessions: parsed.focusSessions ?? [],
       studySessions: parsed.studySessions ?? [],
+      reportedTests: parsed.reportedTests ?? [],
       connectorCache: parsed.connectorCache ?? {},
+      settings: parsed.settings ?? {},
     };
   } catch (error) {
     console.error("[cue] Could not read data store; starting fresh.", error);

@@ -9,7 +9,7 @@ import type { StudyMode, StudySession } from "@/lib/types";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export const FREE_AI_LIMIT = 3;
+export const FREE_AI_LIMIT = 5;
 const MODES: StudyMode[] = ["explain", "steps", "quiz", "flashcards"];
 
 export async function POST(req: Request) {
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   if (user.plan === "free" && usesToday >= FREE_AI_LIMIT) {
     return NextResponse.json(
       {
-        error: "You've used today's 3 free AI helps. Upgrade to Cue Plus for unlimited help.",
+        error: "You've used today's 5 free AI helps. Upgrade to Cue Plus for unlimited help.",
         code: "LIMIT_REACHED",
       },
       { status: 402 },

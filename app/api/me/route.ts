@@ -19,20 +19,21 @@ const GRADES = [
   "Grade 12",
 ];
 
-export async function GET() {
+export async function GET(req: Request) {
   const auth = await requireUser();
   if ("response" in auth) return auth.response;
-  return NextResponse.json({ user: toPublicUser(auth.user), config: getClientConfig() });
+  return NextResponse.json({ user: toPublicUser(auth.user), config: getClientConfig(req) });
 }
 
 export async function PATCH(req: Request) {
   const auth = await requireUser();
   if ("response" in auth) return auth.response;
-  const body = await readJson<{ name?: unknown; grade?: unknown }>(req);
+  const body = await readJson<{ name?: unknown; grade?: unknown; school?: unknown }>(req);
   if (!body) return badRequest("Invalid JSON body");
 
   const nextName = typeof body.name === "string" ? body.name.trim() : undefined;
   const nextGrade = typeof body.grade === "string" && GRADES.includes(body.grade) ? body.grade : undefined;
+  const nextSchool = typeof body.school === "string" ? body.school.trim().slice(0, 80) : undefined;
 
   if (nextName !== undefined && (nextName.length < 1 || nextName.length > 60)) {
     return badRequest("Name must be between 1 and 60 characters");
@@ -40,7 +41,7 @@ export async function PATCH(req: Request) {
   if (body.grade !== undefined && !nextGrade) {
     return badRequest("Choose a grade from Grade 4 to Grade 12");
   }
-  if (nextName === undefined && nextGrade === undefined) {
+  if (nextName === undefined && nextGrade === undefined && nextSchool === undefined) {
     return badRequest("Nothing to update");
   }
 
@@ -52,8 +53,9 @@ export async function PATCH(req: Request) {
       user.grade = nextGrade;
       user.mode = modeForGrade(nextGrade);
     }
+    if (nextSchool !== undefined) user.school = nextSchool || undefined;
     return user;
   });
   if (!updated) return NextResponse.json({ error: "User not found" }, { status: 404 });
-  return NextResponse.json({ user: toPublicUser(updated), config: getClientConfig() });
+  return NextResponse.json({ user: toPublicUser(updated), config: getClientConfig(req) });
 }

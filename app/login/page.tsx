@@ -1,18 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  ArrowRight,
-  CalendarDays,
-  CheckCircle2,
-  FileText,
-  Mail,
-  Plug,
-  ShieldCheck,
-  Sparkles,
-  TriangleAlert,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Plug, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
 import Logo from "@/components/Logo";
+import BrandLogo from "@/components/BrandLogo";
 import { getCurrentUser } from "@/lib/auth";
 import { isGoogleConfigured } from "@/lib/config";
 import { sanitizeNext } from "@/lib/http";
@@ -22,7 +13,7 @@ export const metadata: Metadata = { title: "Sign in" };
 
 const ERRORS: Record<string, string> = {
   google_not_configured:
-    "Google sign-in isn't configured in this build yet. Use the demo workspace below, or add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env.local.",
+    "Google sign-in isn't set up yet. Use the demo workspace below, then open Connectors to connect your Google account in about 5 minutes.",
   google_denied: "Google sign-in was cancelled before it finished.",
   google_state: "That sign-in link expired. Please try again.",
   google_failed: "Google sign-in couldn't finish. Please try again.",
@@ -72,7 +63,7 @@ export default async function LoginPage({
               </span>
               <div>
                 <strong>Built-in connectors</strong>
-                <p>Gmail, Calendar, Docs and Classroom — read-only and in sync.</p>
+                <p>Gmail, Calendar, Docs and Classroom — read together to spot upcoming tests.</p>
               </div>
             </li>
             <li>
@@ -97,17 +88,17 @@ export default async function LoginPage({
         </div>
 
         <div className="auth-connectors" aria-label="Built-in connectors">
-          <span className="auth-connector auth-connector--gmail">
-            <Mail size={16} aria-hidden="true" /> Gmail
+          <span className="auth-connector">
+            <BrandLogo name="gmail" size={18} flat /> Gmail
           </span>
-          <span className="auth-connector auth-connector--cal">
-            <CalendarDays size={16} aria-hidden="true" /> Calendar
+          <span className="auth-connector">
+            <BrandLogo name="calendar" size={18} flat /> Calendar
           </span>
-          <span className="auth-connector auth-connector--docs">
-            <FileText size={16} aria-hidden="true" /> Docs
+          <span className="auth-connector">
+            <BrandLogo name="docs" size={18} flat /> Docs
           </span>
-          <span className="auth-connector auth-connector--class">
-            <CheckCircle2 size={16} aria-hidden="true" /> Classroom
+          <span className="auth-connector">
+            <BrandLogo name="classroom" size={18} flat /> Classroom
           </span>
         </div>
       </div>

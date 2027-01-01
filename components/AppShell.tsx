@@ -8,8 +8,8 @@ import {
   BookOpen,
   CalendarDays,
   Home,
+  Lightbulb,
   LogOut,
-  Menu,
   Plug,
   Plus,
   Settings,
@@ -26,6 +26,7 @@ import { cx, modeLabel } from "@/lib/format";
 
 const NAV = [
   { href: "/app", label: "Today", icon: Home, title: "Today" },
+  { href: "/app/suggestions", label: "Suggestions", icon: Lightbulb, title: "Suggestions" },
   { href: "/app/ask", label: "Ask Cue", icon: Sparkles, title: "Ask Cue" },
   { href: "/app/planner", label: "Planner", icon: CalendarDays, title: "Planner" },
   { href: "/app/focus", label: "Focus", icon: Timer, title: "Focus" },
@@ -34,15 +35,9 @@ const NAV = [
   { href: "/app/settings", label: "Settings", icon: Settings, title: "Settings" },
 ];
 
-const PRIMARY = NAV.slice(0, 5);
-const SECONDARY = NAV.slice(5);
-const MOBILE_NAV = [
-  NAV[0],
-  NAV[2],
-  NAV[1],
-  NAV[3],
-  NAV[4],
-];
+const PRIMARY = NAV.slice(0, 6);
+const SECONDARY = NAV.slice(6);
+const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[5]];
 
 function initialsOf(name: string): string {
   return name
@@ -60,6 +55,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [captureDefaults, setCaptureDefaults] = useState<CaptureDefaults | undefined>(undefined);
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [suggestionCount, setSuggestionCount] = useState(0);
 
   useEffect(() => {
     const onCapture = (event: Event) => {
@@ -74,6 +70,32 @@ export default function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    let alive = true;
+    const loadCount = async () => {
+      try {
+        const data = await api<{ suggestions: unknown[] }>("/api/suggestions");
+        if (alive) setSuggestionCount(data.suggestions.length);
+      } catch {
+        // Badge is a convenience; the page handles errors.
+      }
+    };
+    void loadCount();
+    const onCount = (event: Event) => {
+      const detail = (event as CustomEvent<{ count?: number }>).detail;
+      if (typeof detail?.count === "number") setSuggestionCount(detail.count);
+      else void loadCount();
+    };
+    const onChange = () => void loadCount();
+    window.addEventListener("cue:suggestions-changed", onCount);
+    window.addEventListener("cue:tasks-changed", onChange);
+    return () => {
+      alive = false;
+      window.removeEventListener("cue:suggestions-changed", onCount);
+      window.removeEventListener("cue:tasks-changed", onChange);
+    };
+  }, []);
 
   const activeItem = useMemo(() => {
     if (pathname === "/app") return NAV[0];
@@ -115,7 +137,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
               >
                 <Icon size={18} strokeWidth={2} aria-hidden="true" />
                 <span>{item.label}</span>
-                {item.href === "/app/ask" && !isPlus && <span className="side-badge">AI</span>}
+                {item.href === "/app/suggestions" && suggestionCount > 0 && (
+                  <span className="side-count" aria-label={`${suggestionCount} suggestions`}>
+                    {suggestionCount}
+                  </span>
+                )}
               </Link>
             );
           })}
@@ -240,6 +266,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
               </Link>
               <Link href="/app/focus" className="topbar-menu-link" role="menuitem">
                 <Timer size={16} aria-hidden="true" /> Focus
+              </Link>
+              <Link href="/app/library" className="topbar-menu-link" role="menuitem">
+                <BookOpen size={16} aria-hidden="true" /> Library
               </Link>
               <Link href="/app/settings" className="topbar-menu-link" role="menuitem">
                 <Settings size={16} aria-hidden="true" /> Settings & plan

@@ -12,6 +12,7 @@ import {
   FileText,
   GraduationCap,
   Layers,
+  Lightbulb,
   ListOrdered,
   Lock,
   Mail,
@@ -24,6 +25,7 @@ import {
   Volume2,
 } from "lucide-react";
 import Logo from "@/components/Logo";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function LandingPage() {
   return (
@@ -107,9 +109,7 @@ export default function LandingPage() {
               </svg>
 
               <div className="hero-chip hero-chip--gmail">
-                <span className="hero-chip-icon tone-coral">
-                  <Mail size={15} aria-hidden="true" />
-                </span>
+                <BrandLogo name="gmail" size={30} />
                 <div>
                   <span>Gmail · Ms. Alvarez</span>
                   <strong>Lab report due Thu</strong>
@@ -118,9 +118,7 @@ export default function LandingPage() {
               </div>
 
               <div className="hero-chip hero-chip--calendar">
-                <span className="hero-chip-icon tone-sky">
-                  <CalendarDays size={15} aria-hidden="true" />
-                </span>
+                <BrandLogo name="calendar" size={30} />
                 <div>
                   <span>Calendar</span>
                   <strong>Algebra II quiz · 9:00</strong>
@@ -156,9 +154,7 @@ export default function LandingPage() {
               </div>
 
               <div className="hero-chip hero-chip--docs">
-                <span className="hero-chip-icon tone-leaf">
-                  <FileText size={15} aria-hidden="true" />
-                </span>
+                <BrandLogo name="drive" size={30} />
                 <div>
                   <span>Docs · just edited</span>
                   <strong>Unit 4: Quadratic notes</strong>
@@ -186,10 +182,10 @@ export default function LandingPage() {
             <div className="lp-works-with">
               <span>Works with the tools your school already uses</span>
               <div className="lp-works-with-list">
-                <span><Mail size={16} aria-hidden="true" /> Gmail</span>
-                <span><CalendarDays size={16} aria-hidden="true" /> Google Calendar</span>
-                <span><FileText size={16} aria-hidden="true" /> Google Docs</span>
-                <span><GraduationCap size={16} aria-hidden="true" /> Google Classroom</span>
+                <span><BrandLogo name="gmail" size={20} /> Gmail</span>
+                <span><BrandLogo name="calendar" size={20} /> Google Calendar</span>
+                <span><BrandLogo name="docs" size={20} /> Google Docs</span>
+                <span><BrandLogo name="classroom" size={20} /> Google Classroom</span>
                 <span className="is-next"><Plug size={15} aria-hidden="true" /> Outlook &amp; more soon</span>
               </div>
             </div>
@@ -250,17 +246,20 @@ export default function LandingPage() {
               <article className="lp-feature lp-feature--sky">
                 <span className="lp-feature-num">03</span>
                 <span className="lp-feature-icon">
-                  <Sparkles size={22} aria-hidden="true" />
+                  <Lightbulb size={22} aria-hidden="true" />
                 </span>
-                <h3>Help that actually teaches.</h3>
+                <h3>Cue connects the dots.</h3>
                 <p>
-                  Stuck on a concept? Ask Cue for the steps, a simpler explanation, a quiz or flashcards. It shows the
-                  reasoning, points out the common trap, and checks you before moving on.
+                  Cue reads your emails, calendar, docs and slides together. When several clues point to the same test — say,
+                  a science test on animals — it says so, shows the evidence, and builds a prep plan.
                 </p>
-                <div className="lp-feature-visual lp-modes-visual" aria-hidden="true">
-                  <span><ListOrdered size={13} /> Step-by-step</span>
-                  <span><Brain size={13} /> Quiz me</span>
-                  <span><Layers size={13} /> Flashcards</span>
+                <div className="lp-feature-visual lp-dots-visual" aria-hidden="true">
+                  <BrandLogo name="gmail" size={24} />
+                  <BrandLogo name="calendar" size={24} />
+                  <BrandLogo name="docs" size={24} />
+                  <BrandLogo name="classroom" size={24} />
+                  <span className="lp-dots-arrow"><ArrowRight size={14} /></span>
+                  <span className="lp-mini-chip lp-mini-chip--dark"><Lightbulb size={13} /> Science test on animals</span>
                 </div>
               </article>
             </div>
@@ -324,7 +323,7 @@ export default function LandingPage() {
                 <span>just now</span>
               </div>
               <div className="lp-pipe-row">
-                <span className="pipe-icon tone-coral"><Mail size={16} aria-hidden="true" /></span>
+                <BrandLogo name="gmail" size={34} />
                 <div>
                   <em>Gmail · Ms. Alvarez</em>
                   <strong>Cell division lab report — due soon</strong>
@@ -332,7 +331,7 @@ export default function LandingPage() {
                 <span className="pipe-action">+ Add task</span>
               </div>
               <div className="lp-pipe-row">
-                <span className="pipe-icon tone-sky"><CalendarDays size={16} aria-hidden="true" /></span>
+                <BrandLogo name="calendar" size={34} />
                 <div>
                   <em>Calendar · Tuesday 9:00 AM</em>
                   <strong>Algebra II quiz · Room 214</strong>
@@ -340,7 +339,7 @@ export default function LandingPage() {
                 <span className="pipe-tag">Quiz</span>
               </div>
               <div className="lp-pipe-row">
-                <span className="pipe-icon tone-leaf"><FileText size={16} aria-hidden="true" /></span>
+                <BrandLogo name="drive" size={34} />
                 <div>
                   <em>Docs · edited 3 hr ago</em>
                   <strong>Quadratic Functions — Unit 4 Notes</strong>
@@ -348,7 +347,7 @@ export default function LandingPage() {
                 <span className="pipe-action">Study</span>
               </div>
               <div className="lp-pipe-row">
-                <span className="pipe-icon tone-amber"><GraduationCap size={16} aria-hidden="true" /></span>
+                <BrandLogo name="classroom" size={34} />
                 <div>
                   <em>Classroom · 4 classes</em>
                   <strong>6 assignments due this week</strong>
@@ -554,7 +553,7 @@ export default function LandingPage() {
                 <ul className="lp-price-features">
                   <li><Check size={16} aria-hidden="true" /> Full planner, Now card and tiny steps</li>
                   <li><Check size={16} aria-hidden="true" /> Focus timer and saved study library</li>
-                  <li><Check size={16} aria-hidden="true" /> 3 AI helps per day — explain, steps, quiz, cards</li>
+                  <li><Check size={16} aria-hidden="true" /> 5 AI helps per day — explain, steps, quiz, cards</li>
                   <li><Check size={16} aria-hidden="true" /> Read-only Gmail, Calendar, Docs &amp; Classroom</li>
                   <li><Check size={16} aria-hidden="true" /> Works on iPhone, Android &amp; desktop</li>
                 </ul>
@@ -638,7 +637,7 @@ export default function LandingPage() {
               <details>
                 <summary>Is it free? How does Plus work?</summary>
                 <p>
-                  The planner, focus timer, library and connectors are free, with 3 AI helps per day. Cue Plus is $4.99/mo
+                  The planner, focus timer, library and connectors are free, with 5 AI helps per day. Cue Plus is $4.99/mo
                   or $34.99/yr after a 7-day free trial and removes the cap, including live photo questions. Cancel anytime.
                 </p>
               </details>

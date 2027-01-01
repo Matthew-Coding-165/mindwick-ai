@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import Markdown from "./Markdown";
+import BrandLogo, { docBrand } from "./BrandLogo";
 import { useApp } from "./AppProvider";
 import { api, requestCapture } from "@/lib/client";
 import { cx, formatRelativeTime, subjectTone } from "@/lib/format";
@@ -298,7 +299,7 @@ export default function LibraryClient() {
                   return (
                     <li key={doc.id} id={`doc-${doc.id}`} className={cx("library-card doc-card", open && "is-open", docParam === doc.id && "is-highlighted")}>
                       <div className="doc-card-top">
-                        <span className={`doc-kind doc-kind--${doc.kind.toLowerCase()}`}>{docKindLabel(doc.kind)}</span>
+                        <BrandLogo name={docBrand(doc.kind)} size={34} />
                         <div className="library-card-text">
                           <span className="library-card-kicker">
                             {doc.kind} · {doc.owner ? `${doc.owner} · ` : ""}edited {formatRelativeTime(doc.editedAt)}

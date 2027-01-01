@@ -16,6 +16,7 @@ export async function POST() {
     store.tasks = store.tasks.filter((t) => t.userId !== userId);
     store.focusSessions = store.focusSessions.filter((f) => f.userId !== userId);
     store.studySessions = store.studySessions.filter((s) => s.userId !== userId);
+    store.reportedTests = store.reportedTests.filter((r) => r.userId !== userId);
     delete store.connectorCache[userId];
     for (const [sessionId, uid] of Object.entries(store.sessions)) {
       if (uid === userId) delete store.sessions[sessionId];

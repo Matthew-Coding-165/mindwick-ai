@@ -130,6 +130,18 @@ export function localInputValue(date: Date): string {
   )}:${pad(date.getMinutes())}`;
 }
 
+/** Add N school days (Mon–Fri), skipping weekends. */
+export function addSchoolDays(date: Date, schoolDays: number): Date {
+  let d = new Date(date);
+  let added = 0;
+  while (added < schoolDays) {
+    d = addDays(d, 1);
+    const day = d.getDay();
+    if (day !== 0 && day !== 6) added += 1;
+  }
+  return d;
+}
+
 export function startOfWeekMonday(date: Date): Date {
   const d = startOfDay(date);
   const day = d.getDay();

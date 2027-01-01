@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -76,6 +77,11 @@ export default function AppProvider({
       return null;
     }
   }, []);
+
+  // Refresh once on mount so request-derived config (public URL, current setup status) is accurate.
+  useEffect(() => {
+    void refreshUser();
+  }, [refreshUser]);
 
   const openUpgrade = useCallback((reason = "") => {
     setUpgradeReason(reason);
