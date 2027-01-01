@@ -60,7 +60,7 @@ const FAQ = [
   },
   {
     q: "Is it really free?",
-    a: "Yes. The planner, focus timer, library, connectors and Suggestions are free, with 5 AI helps and 3 humanizer rewrites a day. MindWick Plus ($4.99/mo or $34.99/yr) starts with a 1-day free trial and removes the AI cap, giving 30 humanizer rewrites a day. We remind you 8 hours before the first charge, and you can cancel before then at no cost.",
+    a: "Yes. The free plan costs nothing and needs no card: planner, focus timer, library, connectors, Suggestions, 5 AI helps and 3 humanizer rewrites a day. MindWick Plus ($4.99/mo or $34.99/yr) starts with a 1-day free trial — a credit or debit card is required at checkout and is charged after the day unless you cancel first. We remind you 8 hours before the charge, and you can cancel before the trial ends at no cost.",
   },
   {
     q: "What does the AI humanizer do?",
@@ -254,7 +254,7 @@ export default async function LandingPage() {
           <div className="dk-container dk-hero-cta">
             <LandingCtas showDetected />
             <p className="dk-hero-note">
-              Free forever · 5 AI helps + 3 humanizer rewrites a day · No card · Connects read-only to Gmail, Calendar,
+              Free forever plan · 5 AI helps + 3 humanizer rewrites a day · No card for Free · Connects read-only to Gmail, Calendar,
               Docs &amp; Classroom · iPhone, iPad, Android, Chromebook, Mac &amp; Windows
             </p>
           </div>
@@ -550,7 +550,7 @@ export default async function LandingPage() {
                   <strong>$34.99</strong>
                   <span>/year · or $4.99/mo</span>
                 </div>
-                <p className="dk-price-sub">Unlimited study help and more room to write. 1 day free — we remind you 8 hours before the charge.</p>
+                <p className="dk-price-sub">Unlimited study help and more room to write. 1 day free — card required at checkout, 8-hour warning before the charge.</p>
                 <ul>
                   <li>
                     <Check size={16} aria-hidden="true" /> <strong>Unlimited AI helps</strong> — no daily cap
@@ -571,7 +571,7 @@ export default async function LandingPage() {
                 <Link href="/login?next=%2Fapp%2Fsettings%3Ftab%3Dplan" className="dk-btn dk-btn--browser dk-btn--full">
                   Start 1-day free trial <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <p className="dk-price-fine">Cancel anytime before the trial ends and you won&apos;t be charged. Save 42% with yearly billing.</p>
+                <p className="dk-price-fine">Card required at checkout. Cancel before the trial ends and you won&apos;t be charged. Save 42% with yearly billing.</p>
               </article>
             </div>
             <p className="dk-price-foot">

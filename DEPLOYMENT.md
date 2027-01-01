@@ -152,11 +152,13 @@ Open **Connectors → Apps & APIs** and click a provider section to expand its A
 
 **Address changes:** if the domain/tunnel changes, update the Microsoft redirect URI in Azure and the Schoology callback URL too. Tokens live server-side on the user in `data/store.json`; Disconnect in the section clears them. Today/Suggestions data still comes from the Google connectors — other provider coursework sync is the next step.
 
-## Step 3 — Stripe (real subscriptions: 1-day free trial + 8-hour warning)
+## Step 3 — Stripe (real subscriptions: 1-day free trial + card required + 8-hour warning)
+
+Full walkthrough: [`PAYMENTS_SETUP.md`](./PAYMENTS_SETUP.md).
 
 1. Create a Stripe account and complete activation (business details + bank account) before accepting live payments. Start in **Test mode**.
 2. Set `STRIPE_SECRET_KEY` to your secret key (`sk_test_...` first, then `sk_live_...`).
-3. No price IDs are needed: MindWick creates Checkout Sessions with inline recurring prices ($4.99/month or $34.99/year), `subscription_data[trial_period_days]=1`, `payment_method_collection=always`, and `missing_payment_method=cancel` so a missing card cancels instead of creating an unpaid invoice.
+3. No price IDs are needed: MindWick creates Checkout Sessions with inline recurring prices ($4.99/month or $34.99/year), `subscription_data[trial_period_days]=1`, `payment_method_collection=always`, `payment_method_types[0]=card`, and `missing_payment_method=cancel` — so **a card is required to start the free trial** and a missing card cancels instead of creating an unpaid invoice.
 4. **Developers → Webhooks → Add endpoint**:
    - Endpoint URL: `https://yourdomain.com/api/billing/webhook`
    - Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
@@ -165,7 +167,7 @@ Open **Connectors → Apps & APIs** and click a provider section to expand its A
 6. **8-hour warning:**
    - The app shows an in-app warning banner on every workspace page and a trial note in Settings → Plan once the trial has ≤ 8 hours left (then `Manage or cancel` opens Settings; cancel takes you to the Stripe portal).
    - To also email the reminder, set `RESEND_API_KEY` and `EMAIL_FROM` (verified domain/sender in Resend) and set `CRON_SECRET`; schedule an hourly cron: `curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://yourdomain.com/api/billing/trial-reminders`. The next `/api/me` call inside the window also triggers the one-time email if cron is not set.
-7. Test with card `4242 4242 4242 4242`, any future expiry, any CVC, and verify: trial starts, Settings shows the trial end, warning appears within 8 hours of trial end, reminder email sends once (Resend logs), and cancel-before-end avoids a charge. Without Stripe keys, Upgrade starts a demo 1-day trial; the in-app warning can be tested by seeding `planTrialEndsAt` 7 hours ahead.
+7. Test with card `4242 4242 4242 4242`, any future expiry, any CVC, and verify: trial starts, Settings shows the trial end, warning appears within 8 hours of trial end, reminder email sends once (Resend logs), and cancel-before-end avoids a charge. Without Stripe keys, Upgrade shows a clearly labelled **test-card** step (never enter a real card) before starting a demo 1-day trial; the in-app warning can be tested by seeding `planTrialEndsAt` 7 hours ahead.
 
 ## Step 4 — Get found on Google (after the custom domain is live)
 

@@ -67,6 +67,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){window.__mwInstallPrompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__mwInstallPrompt=e;window.dispatchEvent(new Event('mindwick:install-ready'));});})();",
+          }}
+        />
       </head>
       <body>
         {children}

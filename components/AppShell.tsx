@@ -22,6 +22,7 @@ import {
 import Logo from "./Logo";
 import UpgradeModal from "./UpgradeModal";
 import TrialWarningBanner from "./TrialWarningBanner";
+import InstallAppButton from "./InstallAppButton";
 import QuickCapture, { type CaptureDefaults } from "./QuickCapture";
 import { useApp } from "./AppProvider";
 import { api, requestCapture } from "@/lib/client";
@@ -234,6 +235,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <span className={cx("status-dot", user.googleConnected ? "status-dot--live" : "status-dot--demo")} aria-hidden="true" />
               {user.googleConnected ? "Google live" : user.isDemo ? "Preview" : "Not connected"}
             </Link>
+            <InstallAppButton />
             <button
               type="button"
               className="btn btn--ink btn--sm topbar-capture"

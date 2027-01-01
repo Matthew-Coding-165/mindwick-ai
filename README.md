@@ -70,7 +70,8 @@ See [`BUSINESS_PLAN.md`](./BUSINESS_PLAN.md) for the parent-outreach, launch and
 - **Automatic device detection:** the landing reads the user agent and shows a visible line such as *"Detected: Mac · Chrome."* or *"Detected: Chromebook · Chrome."* with a hint tailored to that device and browser. Supported targets: iPhone, iPad, Android phone/tablet, **Chromebook (ChromeOS)**, Windows, Mac and Linux, across Chrome, Edge, Safari, Firefox, Samsung Internet and Opera.
 - Two buttons (hero and again at the bottom):
   - **Open in your browser** → `/login` (connect-first sign-in; the explicit sample-preview link lives there).
-  - **Download for Mac / Windows / Linux / iPhone / iPad / Android** or **Install on your Chromebook** (auto-detected) → if the browser fires `beforeinstallprompt` it triggers the real install prompt; otherwise it opens a step-by-step install sheet for that exact device (e.g. for a Chromebook: address-bar install icon or ⋮ → *Cast, save and share* → *Install page as app* → lands in the Launcher and shelf). Firefox users are told to switch to Chrome/Edge; Safari users get *File → Add to Dock*. It's a PWA, so it installs straight from the browser as a real app — no app store, no fake binary.
+  - **Download for Mac / Windows / Linux / iPhone / iPad / Android** or **Install on your Chromebook** (auto-detected) → **one tap when supported**: the browser's `beforeinstallprompt` is captured globally by an inline script + shared install store, and the button triggers the native install prompt directly. If the browser has no one-tap prompt (iOS Safari, Firefox, desktop Safari), it opens a simplified 3-step install sheet with Copy/Share link and open-in-browser fallback.
+  - **Install button inside the app:** every workspace page has an **Install app** button in the top bar (pill on desktop, icon on mobile); it uses the same one-tap prompt or opens the install sheet. Hidden automatically when already running as the installed app (`standalone` / `display-mode`).
 - **Installable app (PWA) on every device:** manifest with shortcuts, maskable icons, rich install screenshots (`public/screenshots/` — Today wide, Humanizer wide, Today mobile) and `display_override`; installs to the home screen on iOS/Android, the Launcher/shelf on Chromebooks, and as a standalone desktop window on Windows, Mac and Linux. (True App Store / Play Store binaries need developer accounts, code signing and store review — not something that can be produced from this machine.)
 - Four big gradient panels (Today, Suggestions, Humanizer, Connectors + Ask MindWick), pricing cards, FAQ accordion, final CTA and footer with the GitHub link.
 
@@ -184,9 +185,11 @@ The Connectors page has an **Apps & APIs** hub where every provider is an expand
 
 **Verification reality:** `gmail.readonly` and `drive.readonly` are **restricted** scopes; `calendar.readonly`, Classroom and basic profile scopes are **sensitive**. Under 100 users/personal testing, **no verification is needed**. If you click **Publish app** without verification, Google shows an unverified-app warning and caps you at 100 new users. Full verification needs brand + sensitive/restricted scope review plus a security assessment for restricted scopes — Google's FAQ estimates about 6 weeks for restricted-scope verification (sensitive ~10 business days, brand ~2–3 days). Env vars `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` also work; in-app setup takes priority.
 
-## Billing setup (Stripe) — 1-day free trial + 8-hour warning
+## Billing setup (Stripe) — 1-day free trial + card required + 8-hour warning
 
-- **Trial:** every Plus subscription uses Stripe Checkout with `subscription_data[trial_period_days]=1`, `payment_method_collection=always` and cancels at trial end if no card was saved. The card is charged automatically when the 1-day trial ends.
+**Step-by-step setup guide with testing and go-live checklist:** [`PAYMENTS_SETUP.md`](./PAYMENTS_SETUP.md).
+
+- **Trial:** every Plus subscription uses Stripe Checkout with `subscription_data[trial_period_days]=1`, `payment_method_collection=always`, `payment_method_types[0]=card`, and cancels at trial end if no card was saved. **A card is required to start the free trial** (Stripe Checkout card field); it is charged automatically when the 1-day trial ends.
 - **8-hour warning:**
   - **In-app (always):** `TrialWarningBanner` appears on every workspace page once the trial is within its final 8 hours (and Settings → Plan shows the trial end + charge time). It says the amount, exact UTC time, and **Manage or cancel** link.
   - **Email (when configured):** set `RESEND_API_KEY` and `EMAIL_FROM` (or `RESEND_FROM`). The next `/api/me` request in the warning window sends one reminder email (`lib/reminders.ts`) and records `trialReminderSentAt`.
@@ -227,7 +230,7 @@ npm run test:e2e      # desktop: landing SEO + JSON-LD + device detection + Chro
                       # (including Data Access scopes + test-user 7-day note), NVIDIA 3-step guide, login → explicit
                       # sample preview banner/greeting, Today tabs, Homework unlimited + writing voice + embedded
                       # Humanizer, interactive quiz (no answer key upfront, retry, Show answer, score) + flip-card
-                      # deck, capture, hand-in,
+                      # deck, one-tap install + app install sheet, card-required trial checkout, capture, hand-in,
                       # Humanizer (3/day cap, rewrite quality, persistence across tabs + background completion,
                       # upgrade on 4th, Plus raises to 30), Ask MindWick (5/day cap), 1-day trial upgrade +
                       # 8-hour warning banner, Focus timer, Connectors tabs + guide, Suggestions,
@@ -289,7 +292,7 @@ public/
   og.png                   1200×630 social share image (MindWick)
   llms.txt, manifest.webmanifest, sw.js, icons/
 scripts/e2e-smoke.mjs, scripts/e2e-mobile.mjs
-Dockerfile, docker-compose.yml, render.yaml, .env.example, DEPLOYMENT.md, BUSINESS_PLAN.md
+Dockerfile, docker-compose.yml, render.yaml, .env.example, DEPLOYMENT.md, BUSINESS_PLAN.md, PAYMENTS_SETUP.md
 docs/                      GitHub Pages static overview page (index.html + og.png) linking to the live app
 public/screenshots/        install screenshots referenced by the PWA manifest
 ```

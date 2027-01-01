@@ -435,8 +435,8 @@ export default function SettingsClient() {
                 </button>
                 <p className="upgrade-fineprint">
                   {config.stripeConfigured
-                    ? "1 day free, then $4.99/mo or $34.99/yr. We warn you 8 hours before the charge. Cancel anytime."
-                    : "Demo mode: starts a 1-day free trial instantly. We warn you 8 hours before the charge."}
+                    ? "Card required at checkout. 1 day free, then $4.99/mo or $34.99/yr. We warn you 8 hours before the charge. Cancel anytime."
+                    : "Card required for the 1-day free trial (demo uses a test card only). Then $4.99/mo or $34.99/yr; 8-hour warning before the charge."}
                 </p>
               </>
             )}

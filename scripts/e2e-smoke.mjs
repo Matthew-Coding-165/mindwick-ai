@@ -130,6 +130,23 @@ try {
   await installDialog.waitFor({ state: "detached" });
   await page.screenshot({ path: `${EVIDENCE}/landing-1440.png`, fullPage: true });
 
+  // When the browser supports the native install prompt, Download triggers one tap instead of a guide.
+  await page.evaluate(() => {
+    const event = new Event("beforeinstallprompt");
+    event.prompt = async () => {
+      window.__mwPromptCalled = true;
+    };
+    event.userChoice = Promise.resolve({ outcome: "accepted" });
+    window.dispatchEvent(event);
+  });
+  await page.waitForFunction(() => document.querySelector(".dk-detect")?.textContent?.includes("one tap"));
+  await downloadBtn.click();
+  await page.waitForFunction(() => window.__mwPromptCalled === true);
+  check(
+    (await page.getByRole("dialog").count()) === 0,
+    "One-tap install triggers the browser's native install prompt instead of opening a long guide",
+  );
+
   // Chromebooks: auto-detected, with ChromeOS install steps.
   const cbCtx = await browser.newContext({
     viewport: { width: 1366, height: 850 },
@@ -358,6 +375,20 @@ try {
       (await page.locator(".side-nav .side-link").count()) === 6,
     "Sample preview is labelled Sample Student and the sidebar is simplified to 6 core tabs",
   );
+  const installPill = page.locator(".install-pill").first();
+  check(await installPill.isVisible(), "Workspace top bar has an Install app button on every page");
+  await installPill.click();
+  const appInstallDialog = page.getByRole("dialog");
+  await appInstallDialog.waitFor({ timeout: 6000 });
+  check(
+    (await appInstallDialog.innerText()).includes("Get MindWick on your") &&
+      (await appInstallDialog.innerText()).includes("Or open MindWick in your browser") &&
+      (await appInstallDialog.locator(".install-modal-steps li").count()) === 3,
+    "App Install button opens the simple 3-step install sheet",
+  );
+  await page.screenshot({ path: `${EVIDENCE}/install-modal-app-1440.png` });
+  await appInstallDialog.getByRole("button", { name: "Close dialog" }).click();
+  await appInstallDialog.waitFor({ state: "detached" });
 
   const firstStep = (await page.locator(".now-first-text").innerText()).trim();
   const laterSteps = await page.locator(".now-step").allInnerTexts();
@@ -679,14 +710,43 @@ try {
   check((await upgrade.innerText()).includes("Unlock MindWick Plus"), "6th AI help of the day triggers the upgrade dialog");
   await page.screenshot({ path: `${EVIDENCE}/upgrade-modal-1440.png` });
 
+  const noCardRes = await context.request.post(`${BASE}/api/billing/checkout`, {
+    data: { interval: "monthly" },
+  });
+  const noCardBody = await noCardRes.json();
+  check(
+    noCardRes.status() === 400 && noCardBody.code === "CARD_REQUIRED",
+    "Starting the free trial without card details is rejected with CARD_REQUIRED",
+  );
+
   await upgrade.getByRole("button", { name: /Start 1-day free trial/i }).click();
+  const demoCardBox = upgrade.locator(".demo-card-box");
+  await demoCardBox.waitFor({ timeout: 5000 });
+  check(
+    (await demoCardBox.innerText()).includes("Card required for the free trial") &&
+      (await demoCardBox.innerText()).includes("never enter a real card"),
+    "Free trial checkout requires a card before it can start (safe demo test-card form when Stripe keys are absent)",
+  );
+  await upgrade.getByRole("button", { name: /Add card & start 1-day free trial/i }).click();
+  await upgrade.locator(".form-error").waitFor({ timeout: 4000 });
+  check(
+    (await upgrade.locator(".form-error").innerText()).includes("Add the name on the card"),
+    "The trial will not start until the card fields are filled",
+  );
+  await page.screenshot({ path: `${EVIDENCE}/upgrade-card-required-1440.png` });
+  await upgrade.getByRole("button", { name: /Use test card/i }).click();
+  check(
+    (await upgrade.locator("#demo-card-number").inputValue()) === "4242 4242 4242 4242",
+    "Use test card fills the demo card fields for easy testing",
+  );
+  await upgrade.getByRole("button", { name: /Add card & start 1-day free trial/i }).click();
   await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10000 });
   await waitText(page.locator(".toast"), "MindWick Plus is active");
   await page.waitForFunction(
     () => document.querySelector(".usage-card")?.textContent?.includes("Unlimited AI help"),
     { timeout: 8000 },
   );
-  check(true, "Demo checkout activates MindWick Plus and removes the cap");
+  check(true, "Demo checkout with a test card activates the 1-day trial and removes the cap");
 
   const upgradedAsk = page.waitForResponse(
     (res) => res.url().includes("/api/ai/ask") && res.status() === 200,

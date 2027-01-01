@@ -8946,3 +8946,204 @@ textarea.input {
     flex: 1 1 auto;
   }
 }
+
+/* ------------------------- easier install / download ---------------------- */
+.install-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 750;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.install-pill:hover {
+  background: var(--paper);
+  transform: translateY(-1px);
+}
+
+.install-pill svg {
+  color: var(--coral-deep);
+}
+
+.install-modal {
+  display: grid;
+  gap: 13px;
+}
+
+.install-modal-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.install-modal-icon {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border-radius: 15px;
+  box-shadow: var(--shadow-sm);
+}
+
+.install-modal-top strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.install-modal-top p {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.install-now-btn {
+  min-height: 50px;
+  font-size: 15px;
+}
+
+.install-prompt-note {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.install-modal-steps {
+  display: grid;
+  gap: 8px;
+}
+
+.install-modal-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.install-modal-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--lime);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.install-modal-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--leaf-soft);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.install-modal-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--leaf);
+}
+
+.install-modal-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.install-modal-actions .btn {
+  min-height: 46px;
+  white-space: normal;
+  line-height: 1.25;
+  padding-block: 8px;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .install-pill {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .install-pill span {
+    display: none;
+  }
+}
+
+/* ------------------------- card-required demo checkout -------------------- */
+.demo-card-box {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.demo-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.demo-card-head strong {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.demo-card-box > p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.demo-card-box > p strong {
+  color: var(--ink-2);
+}
+
+.demo-card-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}

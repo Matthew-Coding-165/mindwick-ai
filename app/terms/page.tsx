@@ -70,6 +70,11 @@ export default function TermsPage() {
               Payments are processed by Stripe. By subscribing, you authorize recurring charges to your payment method.
             </li>
             <li>
+              A valid credit or debit card is required to start the 1-day free trial. Your card is charged when the trial
+              ends unless you cancel before then. If no valid payment method is available at the end of the trial, the
+              subscription is cancelled instead of creating an unpaid balance.
+            </li>
+            <li>
               Cancel at any time through the billing portal or the payment method you used. Cancellation stops future
               charges; access continues through the end of the current billing period unless law requires otherwise.
             </li>

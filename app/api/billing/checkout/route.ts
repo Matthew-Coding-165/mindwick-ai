@@ -12,11 +12,21 @@ export async function POST(req: Request) {
   const auth = await requireUser();
   if ("response" in auth) return auth.response;
   const user = auth.user;
-  const body = await readJson<{ interval?: unknown }>(req);
+  const body = await readJson<{ interval?: unknown; demoCard?: unknown }>(req);
   const interval = body?.interval === "yearly" ? "yearly" : "monthly";
   const price = PLUS_PRICES[interval];
 
   if (!isStripeConfigured()) {
+    // Demo/test checkout still requires a card on file. No real card data ever reaches this endpoint:
+    // the browser validates the test card locally and sends only its last 4 digits.
+    const demoCard =
+      body?.demoCard && typeof body.demoCard === "object" ? (body.demoCard as { last4?: unknown; brand?: unknown }) : null;
+    if (!demoCard || typeof demoCard.last4 !== "string" || !/^\d{4}$/.test(demoCard.last4)) {
+      return NextResponse.json(
+        { error: "Add a credit or debit card to start your 1-day free trial.", code: "CARD_REQUIRED" },
+        { status: 400 },
+      );
+    }
     const now = new Date();
     const updated = updateStore((store) => {
       const u = store.users.find((x) => x.id === user.id);
@@ -51,9 +61,11 @@ export async function POST(req: Request) {
   params.set("line_items[0][price_data][recurring][interval]", price.interval);
   params.set("line_items[0][price_data][product_data][name]", price.label);
   // 1-day free trial, then charge automatically. The app warns 8 hours before the charge.
+  // Card is REQUIRED to start the trial: payment_method_collection=always + card-only Checkout.
   params.set("subscription_data[trial_period_days]", String(TRIAL_DAYS));
   params.set("subscription_data[trial_settings][end_behavior][missing_payment_method]", "cancel");
   params.set("payment_method_collection", "always");
+  params.set("payment_method_types[0]", "card");
   params.set("allow_promotion_codes", "true");
 
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
