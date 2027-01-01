@@ -17,6 +17,8 @@ import {
   X,
 } from "lucide-react";
 import Markdown from "./Markdown";
+import QuizPlayer from "./QuizPlayer";
+import FlashcardDeck from "./FlashcardDeck";
 import { useApp } from "./AppProvider";
 import { ApiError, api } from "@/lib/client";
 import { cx, formatRelativeTime, subjectTone } from "@/lib/format";
@@ -31,7 +33,7 @@ const MODES: Array<{
 }> = [
   { key: "explain", label: "Explain", short: "Explain", blurb: "Plain-language answer", icon: Lightbulb },
   { key: "steps", label: "Step-by-step", short: "Steps", blurb: "Worked solution", icon: ListOrdered },
-  { key: "quiz", label: "Quiz me", short: "Quiz", blurb: "5 questions + key", icon: Brain },
+  { key: "quiz", label: "Quiz me", short: "Quiz", blurb: "Interactive quiz — no spoilers", icon: Brain },
   { key: "flashcards", label: "Flashcards", short: "Cards", blurb: "8 quick cards", icon: Layers },
 ];
 
@@ -120,12 +122,12 @@ export default function AskClient() {
   const placeholder = useMemo(
     () =>
       mode === "quiz"
-        ? "What topic should I quiz you on? e.g. the water cycle, factoring quadratics…"
+        ? "What topic should I quiz you on? Say how many questions you want (default 5) — e.g. “5 questions on the water cycle, easy to hard”."
         : mode === "flashcards"
-          ? "Paste notes or name a topic — I'll turn it into 8 quick cards."
+          ? "Paste notes or name a topic — default 8 cards (ask for a different number if you want, e.g. “5 cards on cells”)."
           : mode === "steps"
-            ? "Paste a question or describe what you're stuck on. Show your work if you have it."
-            : "Paste a confusing paragraph or ask me to explain a concept simply.",
+            ? "Paste a question or describe what you're stuck on. Include any instructions — e.g. “just a hint” or “show every step”."
+            : "Paste a confusing paragraph or ask me to explain a concept. Say how simple/long you want it.",
     [mode],
   );
 
@@ -415,7 +417,13 @@ export default function AskClient() {
                   </p>
                 )}
 
-                <Markdown>{result.answer}</Markdown>
+                {result.mode === "quiz" && result.quiz && result.quiz.length > 0 ? (
+                  <QuizPlayer key={result.id} questions={result.quiz} />
+                ) : result.mode === "flashcards" && result.flashcards && result.flashcards.length > 0 ? (
+                  <FlashcardDeck key={result.id} cards={result.flashcards} />
+                ) : (
+                  <Markdown>{result.answer}</Markdown>
+                )}
 
                 <div className="answer-foot">
                   <span className="answer-saved">

@@ -227,6 +227,21 @@ await visit("ask", "/app/ask", ".ask-card", async () => {
   await page.locator(".answer-card .prose-mindwick").waitFor({ timeout: 10000 });
 });
 
+await page.locator(".ask-mode").filter({ hasText: "Quiz me" }).click();
+await page.locator(".ask-mode.is-active").filter({ hasText: "Quiz me" }).waitFor({ timeout: 4000 });
+await page.locator("#ask-question").fill("Quiz me on the water cycle");
+await page.getByRole("button", { name: /Help me learn/i }).click();
+await page.locator(".quiz-player").waitFor({ timeout: 10000 });
+const mobileQuizText = await page.locator(".quiz-player").innerText();
+check(
+  mobileQuizText.includes("Question 1 of 5") && !mobileQuizText.includes("Answer key"),
+  "Mobile quiz shows a clean interactive card without the answer key",
+);
+const quizOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+check(quizOverflow <= 1, `Mobile quiz has no horizontal overflow at 390px (overflow ${quizOverflow}px)`);
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${EVIDENCE}/quiz-390.png`, fullPage: true });
+
 // Mobile bottom-nav navigation works.
 await page.goto(`${BASE}/app`, { waitUntil: "networkidle" });
 await page.locator(".bottom-nav").getByRole("link", { name: "Planner" }).click();

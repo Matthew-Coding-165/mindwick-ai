@@ -596,11 +596,61 @@ try {
   await page.screenshot({ path: `${EVIDENCE}/ask-answered-1440.png`, fullPage: true });
 
   await page.getByRole("button", { name: "Quiz me", exact: true }).click();
-  await page.waitForFunction(
-    () => document.querySelector(".answer-card .prose-mindwick")?.textContent?.includes("Quick quiz — Linear equations"),
-    { timeout: 10000 },
+  const quiz = page.locator(".quiz-player");
+  await quiz.waitFor({ timeout: 10000 });
+  const firstQuizText = await quiz.innerText();
+  check(
+    firstQuizText.includes("Question 1 of 5") &&
+      firstQuizText.includes("Solve x + 7 = 12.") &&
+      !firstQuizText.includes("Answer key") &&
+      (await page.locator(".answer-card .prose-mindwick").count()) === 0,
+    "Quiz opens as a clean interactive card without showing the answer key up front",
   );
-  check(true, "Follow-up 'Quiz me' generates a quiz and uses the next help");
+  await quiz.locator(".quiz-option").filter({ hasText: "x = 7" }).click();
+  await quiz.getByRole("button", { name: /Check answer/i }).click();
+  await quiz.getByText("Not quite").waitFor({ timeout: 4000 });
+  const wrongQuizText = await quiz.innerText();
+  check(
+    wrongQuizText.includes("Not quite") && !wrongQuizText.includes("Answer:") && !wrongQuizText.includes("Correct!"),
+    "A wrong quiz answer tells you to try again without revealing the answer key",
+  );
+  await quiz.locator(".quiz-option").filter({ hasText: "x = 5" }).click();
+  await quiz.getByRole("button", { name: /Check answer/i }).click();
+  await quiz.getByText("Correct!").waitFor({ timeout: 4000 });
+  await quiz.getByRole("button", { name: /Next question/i }).click();
+  await page.waitForFunction(() => document.querySelector(".quiz-count")?.textContent?.includes("Question 2 of 5"));
+  await quiz.locator(".quiz-option").filter({ hasText: "x = 6" }).click();
+  await quiz.getByRole("button", { name: /Check answer/i }).click();
+  await quiz.getByText("Correct!").waitFor({ timeout: 4000 });
+  await page.screenshot({ path: `${EVIDENCE}/quiz-1440.png`, fullPage: true });
+  await quiz.getByRole("button", { name: /Next question/i }).click();
+  await page.waitForFunction(() => document.querySelector(".quiz-count")?.textContent?.includes("Question 3 of 5"));
+  await quiz.locator(".quiz-option").filter({ hasText: "x = 4" }).click();
+  await quiz.getByRole("button", { name: /Check answer/i }).click();
+  await quiz.getByRole("button", { name: /Show answer/i }).click();
+  check(
+    (await quiz.innerText()).includes("Answer: C. x = 5"),
+    "Show answer reveals the answer only after the student asks for it",
+  );
+  await quiz.getByRole("button", { name: /Next question/i }).click();
+  await page.waitForFunction(() => document.querySelector(".quiz-count")?.textContent?.includes("Question 4 of 5"));
+  await quiz.locator(".quiz-option").filter({ hasText: "x = 5" }).click();
+  await quiz.getByRole("button", { name: /Check answer/i }).click();
+  await quiz.getByRole("button", { name: /Show answer/i }).click();
+  check((await quiz.innerText()).includes("Answer: A. x = 4"), "Quiz question 4 reveals the right option when asked");
+  await quiz.getByRole("button", { name: /Next question/i }).click();
+  await page.waitForFunction(() => document.querySelector(".quiz-count")?.textContent?.includes("Question 5 of 5"));
+  await quiz.locator(".quiz-option").filter({ hasText: "x = 5" }).click();
+  await quiz.getByRole("button", { name: /Check answer/i }).click();
+  await quiz.getByRole("button", { name: /Show answer/i }).click();
+  check((await quiz.innerText()).includes("Answer: D. x = 6"), "Quiz question 5 reveals the right option when asked");
+  await quiz.getByRole("button", { name: /See results/i }).click();
+  await quiz.getByText("Quiz complete.").waitFor({ timeout: 4000 });
+  check(
+    (await quiz.innerText()).includes("1 of 5") && (await quiz.innerText()).includes("3 answers were revealed"),
+    "Quiz ends with a clear first-try score and count of revealed answers",
+  );
+  await page.screenshot({ path: `${EVIDENCE}/quiz-summary-1440.png`, fullPage: true });
 
   await page.getByRole("button", { name: "Explain photosynthesis", exact: true }).click();
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -650,6 +700,36 @@ try {
     { timeout: 10000 },
   );
   check(true, "AI help succeeds after upgrading");
+
+  // Interactive flashcards parse the tutor's table into a flip deck.
+  await page.locator(".ask-mode").filter({ hasText: "Flashcards" }).click();
+  await page.locator(".ask-mode.is-active").filter({ hasText: "Flashcards" }).waitFor({ timeout: 4000 });
+  await page.locator("#ask-question").fill("Photosynthesis");
+  await page.getByRole("button", { name: /Help me learn/i }).click();
+  const deck = page.locator(".flashcard-deck");
+  await deck.waitFor({ timeout: 10000 });
+  const firstCardFront = await deck.locator(".flashcard").innerText();
+  check(
+    (await deck.locator(".flashcard-count").innerText()).includes("Card 1 of 8") &&
+      /front/i.test(firstCardFront) &&
+      firstCardFront.includes("Overall equation"),
+    "Flashcards render as a clean 8-card flip deck instead of a raw Markdown table",
+  );
+  await deck.locator(".flashcard").click();
+  const firstCardBack = await deck.locator(".flashcard").innerText();
+  check(
+    /back/i.test(firstCardBack) && firstCardBack.includes("6CO₂") && !firstCardFront.includes("6CO₂"),
+    "Flashcard front hides the answer until the card is flipped",
+  );
+  await deck.getByRole("button", { name: /Next card/i }).click();
+  check(
+    (await deck.locator(".flashcard-count").innerText()).includes("Card 2 of 8") &&
+      /front/i.test(await deck.locator(".flashcard").innerText()),
+    "Flashcard Next moves to the next card and resets the flip",
+  );
+  await deck.getByRole("button", { name: /Flip card/i }).click();
+  check((await deck.locator(".flashcard").innerText()).includes("Chloroplast"), "Flashcard Flip card reveals the back");
+  await page.screenshot({ path: `${EVIDENCE}/flashcards-1440.png`, fullPage: true });
 
   // MindWick Plus raises the Humanizer allowance to 30 a day.
   await page.locator(".side-nav").getByRole("link", { name: "Humanizer" }).click();
@@ -976,7 +1056,10 @@ try {
   await page.locator(".library-card").first().waitFor();
   await page.locator(".library-card-head").first().click();
   await page.locator(".library-card-body").first().waitFor();
-  check(true, "Saved AI help expands in the Library");
+  check(
+    await page.locator(".library-card-body .flashcard-deck").first().isVisible(),
+    "Saved flashcards open as an interactive deck inside the Library",
+  );
   const search = page.getByPlaceholder("Search your library…");
   await search.fill("photosynthesis");
   await page.waitForTimeout(200);

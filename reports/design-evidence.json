@@ -1,5 +1,5 @@
 {
-  "contract": "MindWick AI (final name; formerly Cue/Kokako) \u2014 connection-first study app + school connectors + unlimited Homework tab + AI Humanizer. Motto: 'Never wonder what's next.' Nothing in the workspace is shown to a real account until BOTH Google school tools (read-only Gmail, Calendar, Docs, Classroom) and an AI brain (free NVIDIA key) are connected; the sign-in page offers an explicit, clearly labelled sample preview (Sample Student + persistent 'Sample preview \u2014 not connected' banner, never converts). Connectors includes an expandable Apps & APIs hub (Google Workspace, Microsoft 365 & Education, Schoology, Canvas LMS, Moodle + roadmap) where clicking a provider opens its API menu, scopes, key fields/OAuth/token connect and disconnect. Dedicated Homework tab is unlimited (no daily cap, doesn't consume the Ask 5-help meter), with an embedded AI Humanizer and a local writing-voice learner (analyses the student's own pasted samples; no fake typing or Google Doc impersonation). Simplified navigation: desktop sidebar 6 core tabs (Today, Homework, Suggestions, Ask, Humanizer, Planner) / mobile bottom bar 5 (Today, Homework, Ask, Humanizer, Planner); Focus, Library, Connectors, Settings live in the account menu. Plus: $4.99/mo or $34.99/yr after a 1-day free trial with an in-app + email warning 8 hours before the charge; free daily limits 5 Ask helps / 3 humanizer rewrites. Landing: dark indigo Discord-style; six colour themes; installable PWA on iPhone, iPad, Samsung/Android, Chromebook, Mac, Windows, Linux. WCAG 2.2 AA.",
+  "contract": "MindWick AI (final name; formerly Cue/Kokako) \u2014 connection-first study app + school connectors + unlimited Homework tab + AI Humanizer. Motto: 'Never wonder what's next.' Nothing in the workspace is shown to a real account until BOTH Google school tools (read-only Gmail, Calendar, Docs, Classroom) and an AI brain (free NVIDIA key) are connected; the sign-in page offers an explicit, clearly labelled sample preview (Sample Student + persistent 'Sample preview \u2014 not connected' banner, never converts). Connectors includes an expandable Apps & APIs hub (Google Workspace, Microsoft 365 & Education, Schoology, Canvas LMS, Moodle + roadmap) where clicking a provider opens its API menu, scopes, key fields/OAuth/token connect and disconnect. Ask quiz is a clean interactive multiple-choice player (answer key never shown upfront; retry before Show answer; first-try score) and flashcards render as a flip-card deck; explicit student instructions override defaults. Dedicated Homework tab is unlimited (no daily cap, doesn't consume the Ask 5-help meter), with an embedded AI Humanizer and a local writing-voice learner (analyses the student's own pasted samples; no fake typing or Google Doc impersonation). Simplified navigation: desktop sidebar 6 core tabs (Today, Homework, Suggestions, Ask, Humanizer, Planner) / mobile bottom bar 5 (Today, Homework, Ask, Humanizer, Planner); Focus, Library, Connectors, Settings live in the account menu. Plus: $4.99/mo or $34.99/yr after a 1-day free trial with an in-app + email warning 8 hours before the charge; free daily limits 5 Ask helps / 3 humanizer rewrites. Landing: dark indigo Discord-style; six colour themes; installable PWA on iPhone, iPad, Samsung/Android, Chromebook, Mac, Windows, Linux. WCAG 2.2 AA.",
   "brand": {
     "name": "MindWick AI",
     "motto": "Never wonder what's next.",
@@ -12,7 +12,7 @@
   ],
   "accessibility": {
     "status": "pass",
-    "evidence": "axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice) re-run after the final MindWick changes: 0 violations on landing, install modal, login (normal + OAuth error), two-step connect gate (progress, help, Check again), Google wizard steps 1/3/5/6, AI setup modal (Paste button), Today sample preview, Homework help, Homework writing + voice + embedded Humanizer, Connectors sample preview, standalone Humanizer, Settings and the 8-hour trial warning banner + Settings plan. Earlier passes covered Suggestions + report modal, Ask MindWick, Planner, Focus and Library. Text contrast \u2265 4.5:1, tablists with roving focus, focus-trapped modals, sticky wizard bar, skip link, \u226524px targets, reduced-motion support. Final Apps & APIs re-run: 0 violations on Connectors with the Microsoft section expanded (6-row API menu, redirect copy row, API-key fields, Save button)."
+    "evidence": "axe-core 4.10.2 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa, best-practice) re-run after the final MindWick changes: 0 violations on landing, install modal, login (normal + OAuth error), two-step connect gate (progress, help, Check again), Google wizard steps 1/3/5/6, AI setup modal (Paste button), Today sample preview, Homework help, Homework writing + voice + embedded Humanizer, Connectors sample preview, standalone Humanizer, Settings and the 8-hour trial warning banner + Settings plan. Earlier passes covered Suggestions + report modal, Ask MindWick, Planner, Focus and Library. Text contrast \u2265 4.5:1, tablists with roving focus, focus-trapped modals, sticky wizard bar, skip link, \u226524px targets, reduced-motion support. Final Apps & APIs + quiz re-run: 0 violations on Connectors with the Microsoft section expanded (6-row API menu, redirect copy row, API-key fields, Save button) and on Ask interactive quiz (initial question + after wrong-answer feedback) with heading-order fixed (h3 question/summary)."
   },
   "responsive": {
     "status": "pass",
@@ -37,7 +37,7 @@
     },
     "success": {
       "status": "pass",
-      "evidence": "Humanizer success: rewritten text, word counts, changed phrases, usage counts down; draft + last rewrite auto-saved in localStorage and restored after switching tabs; in-flight rewrite continues in a module-level job and appears on return. 4th free rewrite triggers upgrade; Plus raises to 30/day. Homework returns a worked step-by-step answer marked Unlimited, saves to Library, 6 consecutive API calls succeed on Free without changing the Ask meter, and Writing voice produces a local profile summary (words/sentence, contractions, top words). 8-hour trial warning verified at 7 hours left in banner and Settings; demo checkout starts a 1-day trial. Ask answers, handed-in tasks, prep tasks and reported tests verified in scripts/e2e-smoke.mjs."
+      "evidence": "Humanizer success: rewritten text, word counts, changed phrases, usage counts down; draft + last rewrite auto-saved in localStorage and restored after switching tabs; in-flight rewrite continues in a module-level job and appears on return. 4th free rewrite triggers upgrade; Plus raises to 30/day. Homework returns a worked step-by-step answer marked Unlimited, saves to Library, 6 consecutive API calls succeed on Free without changing the Ask meter, and Writing voice produces a local profile summary (words/sentence, contractions, top words). 8-hour trial warning verified at 7 hours left in banner and Settings; demo checkout starts a 1-day trial. Ask answers, handed-in tasks, prep tasks and reported tests verified in scripts/e2e-smoke.mjs. Quiz test: wrong answer shows retry feedback with no answer revealed; Show answer reveals only after click; correct answers show explanation; final screen shows 1 of 5 first-try and 3 revealed. Flashcards parse into 8 flip cards (front hides back) and render interactively in Ask and Library."
     },
     "permission": {
       "status": "pass",
@@ -244,6 +244,26 @@
       "viewport": "390x844",
       "artifact": "design-evidence/connectors-apps-390.png",
       "observation": "Mobile Apps & APIs: stacked provider accordion; Microsoft expanded shows 6 API rows, setup steps, redirect copy row and Client ID/secret/tenant fields; 0px horizontal overflow."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/quiz-1440.png",
+      "observation": "Interactive Ask quiz: Question 2 of 5 with progress dots, clean A\u2013D option buttons, B selected and marked Correct with a one-sentence explanation, Next question button; no answer key block. Sidebar simplified; page in sample preview."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/quiz-summary-1440.png",
+      "observation": "Quiz complete summary: 'You answered 1 of 5 correctly on the first try. 3 answers were revealed.', progress bar and Try again button."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "design-evidence/flashcards-1440.png",
+      "observation": "Flashcard flip deck (Card 2 of 8, back shown: Chloroplast); previous/flip/next/shuffle/start over controls; answer hidden until the card is flipped."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "design-evidence/quiz-390.png",
+      "observation": "Mobile interactive quiz: clean single-column question card and options, no answer key upfront, 0px horizontal overflow."
     }
   ],
   "pages": {

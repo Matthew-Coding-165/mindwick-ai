@@ -17,6 +17,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import Markdown from "./Markdown";
+import QuizPlayer from "./QuizPlayer";
+import FlashcardDeck from "./FlashcardDeck";
 import BrandLogo, { docBrand } from "./BrandLogo";
 import Tabs, { tabId, tabPanelId } from "./Tabs";
 import { useApp } from "./AppProvider";
@@ -242,7 +244,13 @@ export default function LibraryClient() {
                             {session.source === "demo" && (
                               <p className="answer-demo-note">Demo tutor response — added before a live AI key was configured.</p>
                             )}
-                            <Markdown>{session.answer}</Markdown>
+                            {session.mode === "quiz" && session.quiz && session.quiz.length > 0 ? (
+                              <QuizPlayer questions={session.quiz} />
+                            ) : session.mode === "flashcards" && session.flashcards && session.flashcards.length > 0 ? (
+                              <FlashcardDeck cards={session.flashcards} />
+                            ) : (
+                              <Markdown>{session.answer}</Markdown>
+                            )}
                             <div className="library-card-foot">
                               <span className={cx("tag", session.source === "live" ? "tag--green" : "tag--demo")}>
                                 {session.source === "live" ? "Live AI" : "Demo tutor"}

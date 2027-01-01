@@ -38,6 +38,20 @@ export interface FocusSession {
   completedAt: string;
 }
 
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation?: string;
+}
+
+export interface Flashcard {
+  id: string;
+  front: string;
+  back: string;
+}
+
 export interface StudySession {
   id: string;
   userId: string;
@@ -48,6 +62,10 @@ export interface StudySession {
   source: AiSource;
   createdAt: string;
   hasImage?: boolean;
+  /** Structured multiple-choice quiz for an interactive UI (never shows the answer key upfront). */
+  quiz?: QuizQuestion[];
+  /** Structured flashcards for an interactive flip-card deck. */
+  flashcards?: Flashcard[];
 }
 
 export interface GoogleTokens {

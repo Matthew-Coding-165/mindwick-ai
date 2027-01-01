@@ -4,7 +4,7 @@ import { toPublicUser } from "@/lib/config";
 import { SUBJECTS, todayKey } from "@/lib/format";
 import { badRequest, readJson, requireUser } from "@/lib/http";
 import { newId, updateStore } from "@/lib/store";
-import type { StudyMode, StudySession } from "@/lib/types";
+import type { Flashcard, QuizQuestion, StudyMode, StudySession } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     );
   }
 
-  let result: { answer: string; source: "live" | "demo" };
+  let result: { answer: string; source: "live" | "demo"; quiz?: QuizQuestion[]; flashcards?: Flashcard[] };
   try {
     result = await askTutor({
       mode,
@@ -75,6 +75,8 @@ export async function POST(req: Request) {
     source: result.source,
     createdAt: now,
     hasImage: Boolean(imageDataUrl),
+    ...(result.quiz ? { quiz: result.quiz } : {}),
+    ...(result.flashcards ? { flashcards: result.flashcards } : {}),
   };
 
   const updatedUser = updateStore((store) => {

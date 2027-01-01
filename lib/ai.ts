@@ -1,5 +1,5 @@
 import { readStore } from "./store";
-import type { AiSource, HumanizeTone, StudyMode } from "./types";
+import type { AiSource, Flashcard, HumanizeTone, QuizQuestion, StudyMode } from "./types";
 
 export const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
 export const NVIDIA_MODEL = "nvidia/nemotron-3-ultra-550b-a55b";
@@ -149,20 +149,27 @@ export interface TutorRequest {
 
 const MODE_INSTRUCTIONS: Record<StudyMode, string> = {
   explain:
-    "Explain the idea in plain language. Use a short analogy or concrete example, show the key idea, point out one common mistake, and end with 'Quick check' (2 questions) and 'Try next' (2 options).",
+    "Explain the idea in plain language. Use a short analogy or concrete example, show the key idea, point out one common mistake, and end with 'Quick check' (2 questions) and 'Try next' (2 options). If the student asks for a specific length, depth, format or focus, follow that instead of the default length.",
   steps:
-    "Walk through the solution or task one numbered step at a time, showing the reasoning at each step. Put the final answer in a clearly labeled line. Add 'Common trap' and 'Quick check' (2 questions) and 'Try next' (2 options).",
+    "Walk through the solution or task one numbered step at a time, showing the reasoning at each step. Put the final answer in a clearly labeled line. Add 'Common trap' and 'Quick check' (2 questions) and 'Try next' (2 options). If the student only asks for a hint, do not reveal the final answer.",
   quiz:
-    "Create a 5-question quiz from easy to hard on the topic. Do NOT show answers until an 'Answer key' section at the very end. Mix question types and make the last question a stretch question.",
+    "Create a multiple-choice quiz from easy to hard on the topic. Default to 5 questions, but use exactly the number the student asks for. Do NOT show answers until an 'Answer key' section at the very end. Vary the correct option letter and make the last question a stretch question.",
   flashcards:
-    "Create 8 flashcards as a Markdown table with columns Front | Back. Keep each card short and test one idea. Add a one-line study tip at the end.",
+    "Create exactly 8 flashcards unless the student asks for a different number — then use their number. Output a Markdown table with columns Front | Back (two columns only). If the student names specific terms or cards, include those. Keep each front short and each back clear; test one idea per card. Add a one-line study tip at the end.",
 };
+
+const INSTRUCTION_PRIORITY = `Instruction priority (apply to every reply):
+- The student's explicit instructions override every default below: topic, number of questions/cards, length, difficulty, format, examples, tone, and anything they ask to include or leave out. If they ask for 3 questions, give 3; if they ask for 5 cards, give 5; if they ask for only a hint, do not reveal the answer.
+- Follow the requested mode format exactly. Do not add sections the student asked to omit.
+- If a request is ambiguous, follow the most literal reading of the student's words rather than adding extra content.`;
 
 const SYSTEM_PROMPT = `You are MindWick, a warm, sharp study coach for students in grades 6–12.
 You help students understand and practice material — you never impersonate them, sit a live exam for them, or do graded work for them to copy.
 Adapt the reading level to the student's grade, keep a teen-respectful tone (never childish), and use clean Markdown only (headings, bold, numbered lists, tables where useful).
 If an image is attached, read it carefully. If the problem is blurry, cut off, or ambiguous, say exactly what is unclear instead of guessing.
-When solving, show enough reasoning that the student could repeat the method on a new problem. Keep most responses under 450 words unless the format requires more. End with the 'Try next' options requested for the mode.`;
+When solving, show enough reasoning that the student could repeat the method on a new problem. Keep most responses under 450 words unless the format requires more or the student asks for more detail. End with the 'Try next' options requested for the mode unless the student asked for a bare answer or different format.
+
+${INSTRUCTION_PRIORITY}`;
 
 function userTextPrompt(req: TutorRequest): string {
   return [
@@ -170,6 +177,7 @@ function userTextPrompt(req: TutorRequest): string {
     `Subject: ${req.subject}.`,
     `Mode: ${req.mode}.`,
     `Format instructions: ${MODE_INSTRUCTIONS[req.mode]}`,
+    "Follow the student's explicit instructions in the request exactly, even when they differ from the defaults above.",
     req.question.trim() ? `Student's question or material:\n${req.question.trim()}` : "The student attached a photo of a question. Read it and respond.",
     req.imageDataUrl ? "An image is attached. Use it as the primary source if the text does not restate the question." : "",
   ]
@@ -198,9 +206,10 @@ export async function askLiveAi(req: TutorRequest): Promise<{ answer: string; so
     body: JSON.stringify({
       model,
       // NVIDIA docs: Ultra temperature must be > 0 (max 1); top_p 0.95 is the recommended default.
-      temperature: req.mode === "steps" || req.mode === "explain" ? 0.4 : 0.6,
+      // Slightly lower temperature helps the model follow explicit student instructions.
+      temperature: req.mode === "steps" || req.mode === "explain" ? 0.35 : 0.5,
       top_p: 0.95,
-      max_tokens: 2000,
+      max_tokens: 2400,
       // Nemotron 3 Ultra / 3.5 Super VL are reasoning models with thinking ON by default.
       // Turn it off so the whole token budget goes to the visible answer (and never comes back empty).
       ...(runtime.provider === "nvidia" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
@@ -237,6 +246,216 @@ export async function askLiveAi(req: TutorRequest): Promise<{ answer: string; so
     );
   }
   return { answer: answer.trim(), source: "live" };
+}
+
+/* -------------------------------------------------------------------------- */
+/*                    Structured quiz + flashcard parsing                     */
+/* -------------------------------------------------------------------------- */
+
+function rawTextContent(raw: string | Array<{ text?: string }> | undefined): string {
+  if (Array.isArray(raw)) return raw.map((part) => part.text ?? "").join("");
+  return raw ?? "";
+}
+
+function extractJsonValue(text: string): unknown | null {
+  const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
+  const candidates = [cleaned];
+  const firstBrace = cleaned.indexOf("{");
+  const lastBrace = cleaned.lastIndexOf("}");
+  if (firstBrace >= 0 && lastBrace > firstBrace) candidates.push(cleaned.slice(firstBrace, lastBrace + 1));
+  const firstBracket = cleaned.indexOf("[");
+  const lastBracket = cleaned.lastIndexOf("]");
+  if (firstBracket >= 0 && lastBracket > firstBracket) candidates.push(cleaned.slice(firstBracket, lastBracket + 1));
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(candidate) as unknown;
+    } catch {
+      // try next slice
+    }
+  }
+  return null;
+}
+
+function normalizeQuiz(raw: unknown): { title: string; questions: QuizQuestion[] } | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = Array.isArray(raw) ? { questions: raw } : (raw as Record<string, unknown>);
+  const list = Array.isArray(obj.questions) ? obj.questions : Array.isArray(obj.quiz) ? obj.quiz : [];
+  const questions: QuizQuestion[] = [];
+  for (const entry of list) {
+    if (questions.length >= 12) break;
+    if (!entry || typeof entry !== "object") continue;
+    const item = entry as Record<string, unknown>;
+    const question = (typeof item.question === "string" ? item.question : typeof item.prompt === "string" ? item.prompt : "").trim();
+    if (!question) continue;
+    const rawOptions = Array.isArray(item.options) ? item.options : Array.isArray(item.choices) ? item.choices : [];
+    let options = rawOptions
+      .filter((value): value is string => typeof value === "string")
+      .map((value) => value.trim())
+      .filter(Boolean);
+    if (options.length > 6) options = options.slice(0, 6);
+    if (options.length < 2) continue;
+
+    let correct: number | null = null;
+    if (typeof item.correctIndex === "number") correct = item.correctIndex;
+    else if (typeof item.answerIndex === "number") correct = item.answerIndex;
+    else if (typeof item.correct === "number") correct = item.correct;
+    if (correct === null) {
+      const rawAnswer =
+        typeof item.correctAnswer === "string" ? item.correctAnswer.trim() : typeof item.answer === "string" ? item.answer.trim() : "";
+      if (rawAnswer) {
+        if (/^[A-Fa-f]$/.test(rawAnswer)) correct = "ABCDEF".indexOf(rawAnswer.toUpperCase());
+        else {
+          const match = options.findIndex(
+            (opt) => opt.toLowerCase() === rawAnswer.toLowerCase() || opt.toLowerCase().startsWith(rawAnswer.toLowerCase()),
+          );
+          if (match >= 0) correct = match;
+        }
+      }
+    }
+    if (correct === null || !Number.isInteger(correct) || correct < 0 || correct >= options.length) continue;
+    const explanation =
+      typeof item.explanation === "string"
+        ? item.explanation.trim()
+        : typeof item.why === "string"
+          ? item.why.trim()
+          : undefined;
+    questions.push({
+      id: `q${questions.length + 1}`,
+      question,
+      options,
+      correctIndex: correct,
+      explanation: explanation || undefined,
+    });
+  }
+  if (questions.length === 0) return null;
+  return {
+    title: typeof obj.title === "string" ? obj.title.trim() : "",
+    questions,
+  };
+}
+
+function quizToMarkdown(title: string, questions: QuizQuestion[]): string {
+  const lines = questions.map((question, index) => {
+    const opts = question.options
+      .map((option, optionIndex) => `   ${String.fromCharCode(65 + optionIndex)}. ${option}`)
+      .join("\n");
+    return `${index + 1}. ${question.question}\n${opts}`;
+  });
+  const key = questions
+    .map((question, index) => {
+      const letter = String.fromCharCode(65 + question.correctIndex);
+      return `${index + 1}. ${letter}. ${question.options[question.correctIndex]}${question.explanation ? ` — ${question.explanation}` : ""}`;
+    })
+    .join("\n");
+  return `### Quick quiz${title ? ` — ${title}` : ""}\n\n${lines.join("\n\n")}\n\n### Answer key\n${key}`;
+}
+
+/** Parses the Markdown Front | Back table produced by the tutor into flip-card data. */
+export function parseFlashcardMarkdown(markdown: string): Flashcard[] {
+  const rows = markdown
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("|") && line.endsWith("|"))
+    .map((line) =>
+      line
+        .replace(/^\|/, "")
+        .replace(/\|$/, "")
+        .split("|")
+        .map((cell) => cell.trim().replace(/^\*\*|\*\*$/g, "").replace(/`/g, "").trim()),
+    );
+  const cards: Flashcard[] = [];
+  let inTable = false;
+  for (const row of rows) {
+    if (row.length < 2) continue;
+    const first = row[0]?.toLowerCase() ?? "";
+    const second = row[1]?.toLowerCase() ?? "";
+    if (!inTable) {
+      if (first.includes("front") && second.includes("back")) inTable = true;
+      continue;
+    }
+    if (/^:?-{2,}:?$/.test(row[0] ?? "") || /^:?-{2,}:?$/.test(row[1] ?? "")) continue;
+    if (!row[0] || !row[1]) continue;
+    cards.push({ id: `f${cards.length + 1}`, front: row[0].slice(0, 240), back: row[1].slice(0, 480) });
+    if (cards.length >= 40) break;
+  }
+  return cards;
+}
+
+const QUIZ_SYSTEM_PROMPT = `You are MindWick's quiz maker for students in grades 6–12.
+Return ONLY valid JSON (no markdown fences, no prose) in exactly this shape:
+{"title":"short topic title","questions":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"one sentence explaining why the correct answer is right"}]}
+
+Rules:
+- Follow the student's explicit instructions exactly: number of questions (default 5), topic, difficulty, format, and anything they ask to include or leave out.
+- Exactly 4 options per question; one unambiguously correct answer; plausible distractors based on common mistakes.
+- Vary correctIndex across questions (do not always use 0).
+- Order questions easy → hard; make the last question a stretch question when there are 5 or more.
+- Keep each question clear and short; no "all of the above" unless it is genuinely best.
+- No answer key in the question or options; explanation is revealed only after answering.
+- Match the student's grade reading level and subject.`;
+
+async function askLiveQuiz(req: TutorRequest): Promise<{ title: string; questions: QuizQuestion[] }> {
+  const runtime = getAiRuntime();
+  if (!runtime.configured) throw new Error("AI provider is not configured");
+  const model = req.imageDataUrl ? runtime.visionModel || runtime.model : runtime.model;
+  const textPrompt = [
+    `Student grade: ${req.grade}. Subject: ${req.subject}.`,
+    "Make a multiple-choice quiz from the student's request. Honor any number/format/difficulty they specify (default 5 questions).",
+    req.question.trim() ? `Student's request:\n${req.question.trim()}` : "The student attached a photo — build the quiz from the photo.",
+    "Return ONLY the JSON object in the required shape.",
+  ].join("\n\n");
+  const userContent = req.imageDataUrl
+    ? [
+        { type: "text", text: textPrompt },
+        { type: "image_url", image_url: { url: req.imageDataUrl } },
+      ]
+    : textPrompt;
+
+  let lastError = "Quiz generator returned invalid JSON";
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const res = await fetch(`${runtime.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${runtime.apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.3,
+        top_p: 0.95,
+        max_tokens: 3000,
+        ...(runtime.provider === "nvidia" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+        messages: [
+          { role: "system", content: QUIZ_SYSTEM_PROMPT },
+          {
+            role: "user",
+            content:
+              attempt === 0
+                ? userContent
+                : `${typeof userContent === "string" ? userContent : textPrompt}\n\nYour previous reply was not valid quiz JSON. Return ONLY one valid JSON object in the required shape.`,
+          },
+        ],
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(90_000),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      throw new Error(`AI provider error (${res.status}): ${body.slice(0, 240)}`);
+    }
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string | Array<{ text?: string }>; reasoning_content?: string } }>;
+    };
+    const raw = rawTextContent(data.choices?.[0]?.message?.content);
+    if (!raw.trim()) {
+      lastError = "The quiz model returned an empty reply";
+      continue;
+    }
+    const normalized = normalizeQuiz(extractJsonValue(raw));
+    if (normalized) return normalized;
+    lastError = "The quiz model didn't return valid quiz JSON";
+  }
+  throw new Error(lastError);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -630,10 +849,289 @@ export function demoTutorAnswer(req: TutorRequest): string {
   return demoGeneric(req.mode, req.subject, q, false);
 }
 
-export async function askTutor(req: TutorRequest): Promise<{ answer: string; source: AiSource }> {
+function buildDemoQuiz(
+  title: string,
+  rows: Array<{ question: string; options: string[]; correctIndex: number; explanation: string }>,
+): { title: string; questions: QuizQuestion[] } {
+  return {
+    title,
+    questions: rows.map((row, index) => ({
+      id: `q${index + 1}`,
+      question: row.question,
+      options: row.options,
+      correctIndex: row.correctIndex,
+      explanation: row.explanation,
+    })),
+  };
+}
+
+function demoQuizFor(req: TutorRequest): { title: string; questions: QuizQuestion[] } {
+  const q = req.question.trim();
+  const lower = q.toLowerCase();
+  if (demoLinearEquation(q) || /(linear equation|linear equations|solve for x)/.test(lower)) {
+    return buildDemoQuiz("Linear equations", [
+      {
+        question: "One step: Solve x + 7 = 12.",
+        options: ["x = 5", "x = 7", "x = 12", "x = 19"],
+        correctIndex: 0,
+        explanation: "Subtract 7 from both sides: x = 12 − 7 = 5.",
+      },
+      {
+        question: "Two steps: Solve 2x + 5 = 17.",
+        options: ["x = 11", "x = 6", "x = 5", "x = 12"],
+        correctIndex: 1,
+        explanation: "Subtract 5: 2x = 12. Divide by 2: x = 6.",
+      },
+      {
+        question: "Careful with signs: Solve 3x − 4 = 11.",
+        options: ["x = 4", "x = 7", "x = 5", "x = 15"],
+        correctIndex: 2,
+        explanation: "Add 4 to both sides: 3x = 15. Divide by 3: x = 5.",
+      },
+      {
+        question: "Divide: Solve 5x + 2 = 22.",
+        options: ["x = 4", "x = 5", "x = 20", "x = 24"],
+        correctIndex: 0,
+        explanation: "Subtract 2: 5x = 20. Divide by 5: x = 4.",
+      },
+      {
+        question: "Stretch: Solve 4(x − 2) + 3 = 19.",
+        options: ["x = 5", "x = 4", "x = 8", "x = 6"],
+        correctIndex: 3,
+        explanation: "Distribute: 4x − 8 + 3 = 19 → 4x − 5 = 19 → 4x = 24 → x = 6.",
+      },
+    ]);
+  }
+  if (lower.includes("photosynthesis")) {
+    return buildDemoQuiz("Photosynthesis", [
+      {
+        question: "Which three inputs does a plant need for photosynthesis?",
+        options: [
+          "Carbon dioxide, water, and light energy",
+          "Oxygen, glucose, and water",
+          "Carbon dioxide, oxygen, and soil",
+          "Sunlight, sugar, and nitrogen",
+        ],
+        correctIndex: 0,
+        explanation: "Photosynthesis uses CO₂, water, and light energy to make glucose and oxygen.",
+      },
+      {
+        question: "In which organelle does photosynthesis happen?",
+        options: ["Mitochondrion", "Nucleus", "Chloroplast", "Ribosome"],
+        correctIndex: 2,
+        explanation: "Chloroplasts contain chlorophyll and are the site of photosynthesis.",
+      },
+      {
+        question: "Where does the oxygen released during photosynthesis come from?",
+        options: ["Splitting water", "Splitting carbon dioxide", "Glucose", "Chlorophyll"],
+        correctIndex: 0,
+        explanation: "Water molecules are split, releasing oxygen as a byproduct.",
+      },
+      {
+        question: "What do the light-dependent reactions supply to the Calvin cycle?",
+        options: ["Glucose and oxygen", "ATP and NADPH", "Carbon dioxide and water", "Chlorophyll and light"],
+        correctIndex: 1,
+        explanation: "The light reactions make ATP and NADPH, which power the Calvin cycle.",
+      },
+      {
+        question: "A plant gets less sunlight for a week. What happens to its glucose production?",
+        options: [
+          "It rises because the plant works harder",
+          "It stays the same",
+          "It drops because less ATP and NADPH are made",
+          "It stops completely on the first day",
+        ],
+        correctIndex: 2,
+        explanation: "Less light means less ATP/NADPH from the light reactions, so the Calvin cycle makes less glucose.",
+      },
+    ]);
+  }
+  if (lower.includes("water cycle")) {
+    return buildDemoQuiz("The water cycle", [
+      {
+        question: "Which process moves water from the ground into the atmosphere as vapor?",
+        options: ["Condensation", "Evaporation", "Precipitation", "Collection"],
+        correctIndex: 1,
+        explanation: "Evaporation turns liquid water into water vapor; transpiration does the same from plants.",
+      },
+      {
+        question: "What cools water vapor enough to form clouds?",
+        options: ["Rising air cooling", "The sun heating it", "Groundwater", "Runoff"],
+        correctIndex: 0,
+        explanation: "As moist air rises and cools, vapor condenses into tiny droplets that form clouds.",
+      },
+      {
+        question: "Put the water cycle in order.",
+        options: [
+          "Evaporation → precipitation → condensation → collection",
+          "Precipitation → evaporation → collection → condensation",
+          "Evaporation → condensation → precipitation → collection",
+          "Condensation → evaporation → precipitation → collection",
+        ],
+        correctIndex: 2,
+        explanation: "Water evaporates, condenses into clouds, falls as precipitation, then collects and runs off.",
+      },
+      {
+        question: "How do plants add water vapor to the air?",
+        options: ["Respiration", "Transpiration", "Infiltration", "Condensation"],
+        correctIndex: 1,
+        explanation: "Plants release water vapor through stomata — that's transpiration.",
+      },
+      {
+        question: "Why can a drought persist after one heavy storm?",
+        options: [
+          "One storm rarely refills soil moisture and groundwater fully",
+          "Rain does not soak into soil",
+          "Clouds block all rainfall afterward",
+          "Evaporation stops after storms",
+        ],
+        correctIndex: 0,
+        explanation: "A single storm may not make up for long-term deficits in soil moisture, groundwater and reservoirs.",
+      },
+    ]);
+  }
+  if (/(animal|vertebrate|invertebrate|adaptation|metamorphosis)/.test(lower)) {
+    return buildDemoQuiz("Animals", [
+      {
+        question: "What is the main difference between a structural and a behavioral adaptation?",
+        options: [
+          "Structural is inherited; behavioral is learned",
+          "Structural is a body part; behavioral is an action",
+          "Structural helps only plants; behavioral helps only animals",
+          "There is no difference",
+        ],
+        correctIndex: 1,
+        explanation: "Structural adaptations are body parts (blubber, webbed feet); behavioral adaptations are actions (migration, hibernation).",
+      },
+      {
+        question: "Is a frog a vertebrate or an invertebrate?",
+        options: [
+          "Invertebrate, because it has no scales",
+          "Vertebrate, because it has a backbone",
+          "Invertebrate, because it lays eggs",
+          "Vertebrate, because it lives in water",
+        ],
+        correctIndex: 1,
+        explanation: "Frogs have an internal skeleton and a backbone, so they are vertebrates.",
+      },
+      {
+        question: "Which sequence shows complete metamorphosis?",
+        options: ["Egg → nymph → adult", "Egg → larva → pupa → adult", "Egg → adult", "Larva → egg → pupa → adult"],
+        correctIndex: 1,
+        explanation: "Complete metamorphosis has four stages: egg, larva, pupa, adult.",
+      },
+      {
+        question: "How does blubber help a seal?",
+        options: [
+          "It helps the seal breathe underwater",
+          "It insulates and stores energy for cold water",
+          "It makes the seal faster on land",
+          "It digests fish",
+        ],
+        correctIndex: 1,
+        explanation: "Blubber insulates the seal and stores energy, keeping body temperature stable in cold water.",
+      },
+      {
+        question: "Over many generations in a colder climate, which adaptation is most likely to become more common in a bird species?",
+        options: ["Thinner feathers", "Brighter beak colors", "Thicker feathers or more body fat", "Smaller wings"],
+        correctIndex: 2,
+        explanation: "Birds with better insulation survive and reproduce more often, so those traits become more common.",
+      },
+    ]);
+  }
+  const topic = topicOf(q, req.subject);
+  return buildDemoQuiz(topic, [
+    {
+      question: `Which is the best first step when starting a new ${topic.toLowerCase()} problem?`,
+      options: [
+        "Read the question and name what it is asking",
+        "Skip straight to the answer key",
+        "Copy a classmate's worked answer",
+        "Reread the chapter without pausing",
+      ],
+      correctIndex: 0,
+      explanation: "Naming the goal first tells you which information and method matter.",
+    },
+    {
+      question: `Which study move builds the strongest memory for ${topic.toLowerCase()}?`,
+      options: ["Highlighting everything", "Explaining it out loud from memory", "Rereading notes twice", "Watching a video at 2× speed"],
+      correctIndex: 1,
+      explanation: "Trying to recall and explain the idea without notes is active recall — stronger than rereading.",
+    },
+    {
+      question: `What should you do after you finish a ${req.subject === "Other" ? "study" : req.subject.toLowerCase()} practice problem?`,
+      options: [
+        "Move on immediately",
+        "Check each step and ask if the answer makes sense",
+        "Delete your work",
+        "Only check whether the answer is a nice number",
+      ],
+      correctIndex: 1,
+      explanation: "Checking each step catches sign and setup mistakes before they become habits.",
+    },
+    {
+      question: "What is the best way to use a mistake on a practice question?",
+      options: [
+        "Ignore it and do the next one",
+        "Write what trapped you and fix that step next time",
+        "Memorize only the final answer",
+        "Erase it",
+      ],
+      correctIndex: 1,
+      explanation: "Naming the trap turns one mistake into a rule you can use on the next problem.",
+    },
+    {
+      question: `Which is a stretch goal for ${topic.toLowerCase()}?`,
+      options: [
+        "Define one term",
+        "Copy one example",
+        "Solve one step",
+        "Explain the idea to someone else and solve a new problem",
+      ],
+      correctIndex: 3,
+      explanation: "Explaining it to someone else and transferring it to a new problem shows real understanding.",
+    },
+  ]);
+}
+
+export async function askTutor(req: TutorRequest): Promise<{
+  answer: string;
+  source: AiSource;
+  quiz?: QuizQuestion[];
+  flashcards?: Flashcard[];
+}> {
   const runtime = getAiRuntime();
   if (!runtime.configured) {
-    return { answer: demoTutorAnswer(req), source: "demo" };
+    if (req.mode === "quiz") {
+      const demo = demoQuizFor(req);
+      return { answer: quizToMarkdown(demo.title, demo.questions), source: "demo", quiz: demo.questions };
+    }
+    const answer = demoTutorAnswer(req);
+    if (req.mode === "flashcards") {
+      const flashcards = parseFlashcardMarkdown(answer);
+      return { answer, source: "demo", flashcards: flashcards.length > 0 ? flashcards : undefined };
+    }
+    return { answer, source: "demo" };
+  }
+
+  if (req.mode === "quiz") {
+    try {
+      const generator = await askLiveQuiz(req);
+      return {
+        answer: quizToMarkdown(generator.title, generator.questions),
+        source: "live",
+        quiz: generator.questions,
+      };
+    } catch (error) {
+      console.error("[mindwick] Structured quiz failed; falling back to markdown quiz", error);
+      const fallback = await askLiveAi(req);
+      return { ...fallback };
+    }
+  }
+  if (req.mode === "flashcards") {
+    const fallback = await askLiveAi(req);
+    const flashcards = parseFlashcardMarkdown(fallback.answer);
+    return { ...fallback, flashcards: flashcards.length > 0 ? flashcards : undefined };
   }
   return askLiveAi(req);
 }
